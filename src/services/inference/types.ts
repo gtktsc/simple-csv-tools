@@ -37,11 +37,7 @@ export type TimeDeltaPart = {
 
 /** Strategy used to anchor a relative natural-language date expression. */
 export type RelativeDateAnchorKind =
-  | 'absolute'
-  | 'day-offset'
-  | 'weekday'
-  | 'calendar'
-  | 'boundary';
+  'absolute' | 'day-offset' | 'weekday' | 'calendar' | 'boundary';
 
 /** Concrete date from which relative components are applied. */
 export type RelativeDateAnchor = {

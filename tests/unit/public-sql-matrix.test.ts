@@ -20,9 +20,8 @@ vi.mock('@adapters/sql/sqlite', () => ({
   prepareSqliteQuery: prepareQuery,
 }));
 
-const { CsvRangeError, CsvSqlError, executeSql, querySql, querySqlite, streamSql } = await import(
-  '../../src/adapters/sql/index.js'
-);
+const { CsvRangeError, CsvSqlError, executeSql, querySql, querySqlite, streamSql } =
+  await import('../../src/adapters/sql/index.js');
 
 beforeEach(() => {
   vi.clearAllMocks();

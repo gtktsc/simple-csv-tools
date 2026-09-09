@@ -108,8 +108,7 @@ const xlsSheet = (name: string, sheet: XLSX.WorkSheet | undefined, date1904: boo
     const datetimeRow: boolean[] = [];
     for (let column = 0; column <= range.e.c; column += 1) {
       const cell = sheet[XLSX.utils.encode_cell({ r: row, c: column })] as
-        | XLSX.CellObject
-        | undefined;
+        XLSX.CellObject | undefined;
       const value = xlsCellText(cell, date1904);
       values.push(value.text);
       datetimeRow.push(value.datetime);

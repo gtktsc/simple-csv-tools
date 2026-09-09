@@ -2,6 +2,10 @@ import { parse as parseCsvSync } from 'csv-parse/sync';
 
 import { geoJsonCoordinate, resolveGeoJsonSelectorIndex } from '@cli/commands/csvjson/geojson';
 import { parseGeoJsonGeometry } from '@cli/commands/csvjson/geometry';
+import {
+  prepareRawCsvInitialSpace,
+  restoreRawCsvErrorLines,
+} from '@cli/commands/csvjson/raw-source';
 import { jsonFloat, jsonStringify } from '@cli/commands/csvjson/serialization';
 import {
   orderedJsonObject,
@@ -131,15 +135,17 @@ const parseRawCsvRecords = (input: string, dialect: CsvDialectOptions): RawCsvCe
   }
 
   const quote = prepared.options.quotechar ?? '"';
+  const initialSpaceSource = prepared.options.skipInitialSpace
+    ? prepareRawCsvInitialSpace(source, prepared.options)
+    : undefined;
   const completedRecords: RawCsvCell[][] = [];
   let parsed: RawCsvRecordInfo[];
   try {
-    parsed = parseCsvSync(prepared.source, {
-      bom: true,
+    parsed = parseCsvSync(initialSpaceSource?.source ?? prepared.source, {
+      bom: initialSpaceSource === undefined,
       delimiter: prepared.options.delimiter,
       quote,
       escape: prepared.options.escapechar ?? quote,
-      ltrim: prepared.options.skipInitialSpace,
       relax_column_count: true,
       relax_quotes: true,
       skip_empty_lines: false,
@@ -160,11 +166,13 @@ const parseRawCsvRecords = (input: string, dialect: CsvDialectOptions): RawCsvCe
       },
       on_record: (recordInfo) => {
         const item = recordInfo as unknown as RawCsvRecordInfo;
+        item.raw = initialSpaceSource?.records[completedRecords.length] ?? item.raw;
         completedRecords.push(isBlankRawCsvRecord(item.raw) ? [] : item.record);
         return recordInfo;
       },
     }) as unknown as RawCsvRecordInfo[];
   } catch (error) {
+    restoreRawCsvErrorLines(error, initialSpaceSource?.removedLines ?? 0);
     throw new RawCsvParseError(asErrorMessage(error), completedRecords, { cause: error });
   }
   const records = parsed.map((item) => (isBlankRawCsvRecord(item.raw) ? [] : item.record));

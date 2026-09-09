@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 import { ESLint } from 'eslint';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import config from '../../eslint.config.mjs';
 
@@ -50,7 +50,12 @@ beforeAll(async () => {
       {
         files: ['**/*.ts'],
         languageOptions: {
-          parserOptions: { project: ['./tsconfig.json'], tsconfigRootDir: fixtureRoot },
+          parserOptions: {
+            // Each lintText call needs current source and full types, even in CI.
+            disallowAutomaticSingleRunInference: true,
+            project: ['./tsconfig.json'],
+            tsconfigRootDir: fixtureRoot,
+          },
         },
       },
     ],
@@ -68,7 +73,16 @@ const reportedRules = async (code, filePath = 'src/services/example.ts') => {
   return messages.map(({ ruleId }) => ruleId);
 };
 
-describe('ESLint effective behavior', () => {
+describe.each(['false', 'true'])('ESLint effective behavior (CI=%s)', (ci) => {
+  beforeAll(() => {
+    vi.stubEnv('CI', ci);
+    vi.stubEnv('TSESTREE_SINGLE_RUN', undefined);
+  });
+
+  afterAll(() => {
+    vi.unstubAllEnvs();
+  });
+
   it('rejects unhandled promises and unsafe types in production', async () => {
     const rules = await reportedRules('const value: any = 1;\nPromise.resolve(value);\n');
     expect(rules).toContain('@typescript-eslint/no-explicit-any');

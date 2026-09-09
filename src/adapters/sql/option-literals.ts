@@ -148,7 +148,7 @@ const splitContainerEntries = (body: string): string[] => {
 
 const validateLiteralSyntax = (value: string): void => {
   const delimiters: string[] = [];
-  for (let index = 0; index < value.length; ) {
+  for (let index = 0; index < value.length;) {
     const stringToken = readStringToken(value, index);
     if (stringToken) {
       index = stringToken.end;
@@ -210,7 +210,7 @@ const splitTopLevelWhitespace = (value: string): string[] => {
   const parts: string[] = [];
   let start = 0;
   let depth = 0;
-  for (let index = 0; index < value.length; ) {
+  for (let index = 0; index < value.length;) {
     const stringToken = readStringToken(value, index);
     if (stringToken) {
       index = stringToken.end;

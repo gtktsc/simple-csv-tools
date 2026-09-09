@@ -46,7 +46,7 @@ const dateFormatTokens = (
 ): { readonly pattern: RegExp; readonly names: string[] } => {
   const names: string[] = [];
   let pattern = '^';
-  for (let index = 0; index < format.length; ) {
+  for (let index = 0; index < format.length;) {
     const token = ['yyyy', 'MM', 'dd', 'HH', 'mm', 'ss'].find((candidate) =>
       format.startsWith(candidate, index),
     );

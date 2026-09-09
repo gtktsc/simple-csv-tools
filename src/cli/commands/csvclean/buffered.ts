@@ -81,11 +81,11 @@ const csvcleanEarlyResult = (args: CsvcleanArgs): CliResult | undefined => {
   }
   const enabled = Boolean(
     args.lengthMismatch ||
-      args.enableAllChecks ||
-      args.emptyColumns ||
-      args.fillShortRows ||
-      args.headerNormalizeSpace ||
-      args.joinShortRows,
+    args.enableAllChecks ||
+    args.emptyColumns ||
+    args.fillShortRows ||
+    args.headerNormalizeSpace ||
+    args.joinShortRows,
   );
   return enabled
     ? undefined

@@ -1526,9 +1526,9 @@ See [large files](#large-files) for memory limits and [dependencies](#dependenci
 
 ## Dependencies
 
-A clean macOS arm64 installation contained 60 production packages, including this package,
-and about 17 MiB of file contents. The measurement excludes consumer-test TypeScript and Node
-declarations; other platforms select different native binaries.
+An earlier clean macOS arm64 installation contained 60 production packages, including this package,
+and about 17 MiB of file contents. This measurement predates the 2026-09-09 dependency update and
+excludes consumer-test TypeScript and Node declarations; other platforms select different native binaries.
 
 ### Runtime
 
@@ -1536,10 +1536,10 @@ These versions come from the reviewed lockfile. npm consumers resolve the declar
 
 | Package            | Locked version | Role                                                            | License / installation                                                            |
 | ------------------ | -------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `csv-parse`        | 6.2.1          | CSV parser and streaming fast path.                             | MIT; JavaScript.                                                                  |
-| `csv-stringify`    | 6.8.1          | CSV serialization.                                              | MIT; JavaScript.                                                                  |
+| `csv-parse`        | 7.0.2          | CSV parser and streaming fast path.                             | MIT; JavaScript.                                                                  |
+| `csv-stringify`    | 6.8.3          | CSV serialization.                                              | MIT; JavaScript.                                                                  |
 | `iconv-lite`       | 0.7.3          | Non-UTF-8 input decoding.                                       | MIT; JavaScript, `safer-buffer` dependency.                                       |
-| `yargs`            | 18.0.0         | CLI argument parsing.                                           | MIT; includes argument/help/terminal-width utilities.                             |
+| `yargs`            | 18.1.0         | CLI argument parsing.                                           | MIT; includes argument/help/terminal-width utilities.                             |
 | `@e965/xlsx`       | 0.20.3         | SheetJS legacy spreadsheet compatibility.                       | Apache-2.0; JavaScript, no runtime dependencies.                                  |
 | `@napi-rs/lzma`    | 1.4.5          | XZ decompression.                                               | MIT; selects an optional prebuilt native package for the platform.                |
 | `@mongodb-js/zstd` | 7.0.0          | Zstandard fallback when Node's built-in decoder is unavailable. | Apache-2.0; install script downloads a native prebuild or invokes a source build. |
@@ -1579,16 +1579,22 @@ See [Contributing](#development) for full and focused checks.
 
 ### Security and license evidence
 
-On 2026-09-06, `npm audit --omit=dev --omit=peer --json` reported **0 known vulnerabilities**
-for the reviewed production lockfile. This dated registry result does not guarantee later versions.
+On 2026-09-09, `npm audit --json` and `npm audit --omit=dev --omit=peer --json` both reported
+**0 known vulnerabilities** for the reviewed lockfile. This dated registry result does not guarantee later versions.
+
+`@mongodb-js/zstd` still depends on the deprecated `prebuild-install` package.
+The warning does not prevent installation.
 
 Third-party notices for help text, diagnostics, and fixtures are included in [LICENSE](./LICENSE).
 
 ## Development
 
-Use Node.js 22.18.0 or newer and npm. `.nvmrc` pins the minimum tested runtime.
+Use Node.js 22.18.0 or newer and npm. `.nvmrc` pins Node 22.23.2 for development; CI also tests
+the minimum supported runtime. With nvm installed, select the pinned version before installing dependencies:
 
 ```sh
+nvm install
+nvm use
 npm ci
 npm test
 npm run lint

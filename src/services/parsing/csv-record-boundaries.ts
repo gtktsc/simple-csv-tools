@@ -5,8 +5,7 @@ import type { CsvRecordBoundary } from '@services/parsing/types';
 export type { CsvRecordBoundary } from '@services/parsing/types';
 
 type BoundaryScanStep =
-  | { kind: 'advance'; index: number; record?: CsvRecordBoundary }
-  | { kind: 'wait' };
+  { kind: 'advance'; index: number; record?: CsvRecordBoundary } | { kind: 'wait' };
 
 /**
  * Splits CSV input into logical records without decoding their fields.

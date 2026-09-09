@@ -17,8 +17,7 @@ type MockExternalResult = {
 };
 
 type MockExternalEvent =
-  | { kind: 'headers'; headers: string[] }
-  | { kind: 'row'; row: MockExternalCell[] };
+  { kind: 'headers'; headers: string[] } | { kind: 'row'; row: MockExternalCell[] };
 
 type ExternalExecuteCall = {
   connectionString: string;

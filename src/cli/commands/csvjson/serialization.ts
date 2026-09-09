@@ -44,8 +44,7 @@ export const jsonFloat = (value: number): RawJson => {
 };
 
 type GeoJsonSerialization =
-  | { kind: 'success'; text: string }
-  | { kind: 'error'; partial: string; message: string };
+  { kind: 'success'; text: string } | { kind: 'error'; partial: string; message: string };
 
 /**
  * Serializes GeoJSON and reports the precise valid prefix before a timedelta failure.

@@ -12,7 +12,7 @@ export const splitTopLevel = (value: string, delimiter: string): string[] => {
   const parts: string[] = [];
   let start = 0;
   let depth = 0;
-  for (let index = 0; index < value.length; ) {
+  for (let index = 0; index < value.length;) {
     const stringToken = readStringToken(value, index);
     if (stringToken) {
       index = stringToken.end;

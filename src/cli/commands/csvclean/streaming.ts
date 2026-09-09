@@ -32,8 +32,7 @@ type StreamState = {
   input: AbortController;
 };
 type StreamPreparation =
-  | { kind: 'stream'; state: StreamState }
-  | { kind: 'buffered'; result: Promise<CliResult> };
+  { kind: 'stream'; state: StreamState } | { kind: 'buffered'; result: Promise<CliResult> };
 
 const pendingReplayLimit = 64;
 
@@ -111,22 +110,22 @@ const isStreamable = (args: CsvcleanArgs, context: CliContext): boolean =>
 const hasCheckOrFix = (args: CsvcleanArgs): boolean =>
   Boolean(
     args.lengthMismatch ||
-      args.enableAllChecks ||
-      args.emptyColumns ||
-      args.fillShortRows ||
-      args.headerNormalizeSpace ||
-      args.joinShortRows,
+    args.enableAllChecks ||
+    args.emptyColumns ||
+    args.fillShortRows ||
+    args.headerNormalizeSpace ||
+    args.joinShortRows,
   );
 
 const streamUnsupported = (args: CsvcleanArgs, context: CliContext): boolean =>
   Boolean(
     args.emptyColumns ||
-      args.enableAllChecks ||
-      args.joinShortRows ||
-      !streamSafeEncoding(resolveInputEncoding(args.encoding, context)) ||
-      [2, 4, 5].includes(args.quoting ?? 0) ||
-      args.skipInitialSpace ||
-      args.skipinitialspace,
+    args.enableAllChecks ||
+    args.joinShortRows ||
+    !streamSafeEncoding(resolveInputEncoding(args.encoding, context)) ||
+    [2, 4, 5].includes(args.quoting ?? 0) ||
+    args.skipInitialSpace ||
+    args.skipinitialspace,
   );
 
 const startStream = (args: CsvcleanArgs, context: CliContext): StreamState => {

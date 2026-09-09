@@ -61,6 +61,7 @@ export const normalizeTypedHeaders = (
   headers: readonly string[],
   cwd: string,
 ): { headers: string[]; stderr: string } => {
+  // eslint-disable-next-line @typescript-eslint/no-meaningless-void-operator -- Preserve the reserved parameter without side effects.
   void cwd;
   const defaults = makeDefaultHeaders(headers.length);
   const used = new Set<string>();

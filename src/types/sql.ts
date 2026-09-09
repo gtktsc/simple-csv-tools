@@ -1,12 +1,6 @@
 /** Value accepted in parsed SQL option objects. */
 export type SqlOptionValue =
-  | string
-  | number
-  | bigint
-  | boolean
-  | null
-  | SqlOptionValue[]
-  | { [key: string]: SqlOptionValue };
+  string | number | bigint | boolean | null | SqlOptionValue[] | { [key: string]: SqlOptionValue };
 
 /** SQL backends supported by command option parsing. */
 export type SupportedSqlBackend = 'sqlite' | 'postgresql' | 'mysql' | 'mssql' | 'oracle';

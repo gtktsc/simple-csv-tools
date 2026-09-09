@@ -10,13 +10,7 @@ export type ParsedDecimal = {
 
 /** Column kinds accepted by an explicit input schema. */
 export type InputSchemaType =
-  | 'text'
-  | 'integer'
-  | 'number'
-  | 'boolean'
-  | 'date'
-  | 'datetime'
-  | 'decimal';
+  'text' | 'integer' | 'number' | 'boolean' | 'date' | 'datetime' | 'decimal';
 
 /** Validated definition for one logical input column. */
 export type InputSchemaColumn = {

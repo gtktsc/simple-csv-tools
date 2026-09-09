@@ -59,13 +59,7 @@ export type TimeDeltaStatValue = {
 
 /** Exact JSON value used by statistics output. */
 export type JsonValue =
-  | boolean
-  | number
-  | string
-  | RawJson
-  | null
-  | JsonValue[]
-  | { [key: string]: JsonValue };
+  boolean | number | string | RawJson | null | JsonValue[] | { [key: string]: JsonValue };
 
 /** Exact pre-serialized JSON token. */
 export type RawJson = {

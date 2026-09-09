@@ -1,10 +1,6 @@
 /** Stable machine-readable CSV failure categories. */
 export type CsvErrorCode =
-  | 'ERR_CSV_INVALID_TYPE'
-  | 'ERR_CSV_INVALID_VALUE'
-  | 'ERR_CSV_PARSE'
-  | 'ERR_CSV_IO'
-  | 'ERR_CSV_SQL';
+  'ERR_CSV_INVALID_TYPE' | 'ERR_CSV_INVALID_VALUE' | 'ERR_CSV_PARSE' | 'ERR_CSV_IO' | 'ERR_CSV_SQL';
 
 /** Optional location and cause metadata shared by public CSV errors. */
 export type CsvErrorOptions = ErrorOptions & {

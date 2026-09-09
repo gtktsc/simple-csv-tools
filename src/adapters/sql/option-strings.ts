@@ -152,7 +152,7 @@ export const readStringToken = (value: string, start: number): StringToken | und
 const decodeStringToken = (token: StringToken): string => {
   if (token.prefix.toLowerCase() === 'r') return token.content;
   let decoded = '';
-  for (let index = 0; index < token.content.length; ) {
+  for (let index = 0; index < token.content.length;) {
     const char = token.content[index];
     if (char !== '\\') {
       decoded += char;

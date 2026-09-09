@@ -62,8 +62,8 @@ const csvjsonUsage = (): string => {
 export const canStreamCsvjson = (args: CsvjsonArgs): boolean => {
   return Boolean(
     args.stream &&
-      args.noInference &&
-      lastOptionValue(args.snifflimit) === 0 &&
-      !(lastOptionValue(args.skipLines) ?? 0),
+    args.noInference &&
+    lastOptionValue(args.snifflimit) === 0 &&
+    !(lastOptionValue(args.skipLines) ?? 0),
   );
 };
