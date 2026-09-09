@@ -1,5 +1,5 @@
 import { readdir, readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { resolve, sep } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
@@ -98,6 +98,7 @@ describe('CLI snapshot catalog', () => {
   it('contains no stale snapshot files outside the catalog', async () => {
     const files = (await readdir(snapshotDirectory, { recursive: true }))
       .filter((path) => path.endsWith('.txt'))
+      .map((path) => path.split(sep).join('/'))
       .sort();
     const expected = cliSnapshotExamples.map(getSnapshotRelativePath).sort();
 

@@ -148,6 +148,37 @@ const argparsePlusValueCount = (argv: readonly string[], startIndex: number): nu
   return count;
 };
 
+/**
+ * Counts following option values without changing the original token spelling.
+ *
+ * @param {string} command - Public command name or executable alias.
+ * @param {readonly string[]} argv - Raw argument tokens.
+ * @param {number} index - Position of the option token.
+ * @returns {number} Following values consumed by the manifest-backed option.
+ */
+export const argparseOptionValueCount = (
+  command: string,
+  argv: readonly string[],
+  index: number,
+): number => {
+  command = cliCommandName(command);
+  const info = argparseOptionInfo(command);
+  if (!info) return 0;
+  const normalized = normalizeShortOptionClusters(
+    command,
+    normalizeLongOptionAbbreviations(command, [argv[index]]),
+  );
+  for (let offset = 0; offset < normalized.length; offset += 1) {
+    const parsed = parseOptionToken(normalized[offset], info);
+    const value = parsed.option === undefined ? undefined : info.valueOptions.get(parsed.option);
+    if (!value) continue;
+    if (value.arity.kind === 'plus') return argparsePlusValueCount(argv, index + 1);
+    const inlineValues = parsed.hasInlineValue ? 1 : normalized.length - offset - 1;
+    return Math.max(0, value.arity.count - inlineValues);
+  }
+  return 0;
+};
+
 const restoreProtectedArgparseValues = <T extends PositionalArgs>(parsed: T): T => {
   const values = parsed as unknown as Record<string, unknown>;
   for (const key of Object.keys(values)) {

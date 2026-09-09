@@ -1,4 +1,5 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import fs, { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -530,14 +531,23 @@ describe('sql2csv edge behavior', () => {
       await expect(sql2csv([directory], context)).rejects.toThrow(
         `IsADirectoryError: [Errno 21] Is a directory: '${directory}'`,
       );
-      await expect(
-        readQuery('x'.repeat(300), { ...context, cwd: directory }),
-      ).rejects.toMatchObject({ code: 'ENAMETOOLONG' });
       await expect(sql2csv(['--encoding', 'not-a-codec', queryPath], context)).rejects.toThrow(
         'LookupError: unknown encoding: not-a-codec',
       );
     } finally {
       await rm(directory, { force: true, recursive: true });
+    }
+  });
+
+  it('preserves unexpected filesystem failures when reading query files', async () => {
+    const failure = Object.assign(new Error('query read failed'), { code: 'EIO' });
+    const readFile = vi.spyOn(fs, 'readFile').mockRejectedValueOnce(failure);
+    syncBuiltinESMExports();
+    try {
+      await expect(readQuery('query.sql', context)).rejects.toBe(failure);
+    } finally {
+      readFile.mockRestore();
+      syncBuiltinESMExports();
     }
   });
 

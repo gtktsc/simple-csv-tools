@@ -1,4 +1,14 @@
-import { mkdir, mkdtemp, readdir, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises';
+import fs, {
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  stat,
+  symlink,
+  writeFile,
+} from 'node:fs/promises';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -21,6 +31,7 @@ const temporaryDirectories: string[] = [];
 
 afterEach(async () => {
   vi.restoreAllMocks();
+  syncBuiltinESMExports();
   vi.resetModules();
   process.argv.splice(0, process.argv.length, ...originalArgv);
   process.exitCode = originalExitCode;
@@ -376,13 +387,16 @@ describe('global output options', () => {
         mkdir: false,
       }),
     ).rejects.toThrow('output parent does not exist; use --mkdir');
+    const failure = Object.assign(new Error('output lookup failed'), { code: 'EIO' });
+    vi.spyOn(fs, 'lstat').mockRejectedValueOnce(failure);
+    syncBuiltinESMExports();
     await expect(
-      prepareAtomicOutputTarget('x'.repeat(300), {
+      prepareAtomicOutputTarget('result.csv', {
         cwd: directory,
         force: false,
         mkdir: false,
       }),
-    ).rejects.toMatchObject({ code: 'ENAMETOOLONG' });
+    ).rejects.toBe(failure);
   });
 
   it('closes atomic writers exactly once', async () => {
@@ -416,23 +430,25 @@ describe('global output options', () => {
 
   it('preserves generic publication and cleanup failures', async () => {
     const directory = await tempDirectory();
-    const targetPath = join(directory, 'x'.repeat(300));
+    const targetPath = join(directory, 'result.csv');
     const temporaryPath = join(directory, 'staged.csv');
     await writeFile(temporaryPath, 'value\n');
+    const failure = Object.assign(new Error('output publication failed'), { code: 'EIO' });
+    vi.spyOn(fs, 'rename').mockRejectedValue(failure);
+    syncBuiltinESMExports();
 
     await expect(
       publishAtomicOutput({ path: targetPath, temporaryPath, force: true }),
-    ).rejects.toMatchObject({ code: 'ENAMETOOLONG' });
-    await expect(readFile(temporaryPath, 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+    ).rejects.toBe(failure);
+    expect(await readdir(directory)).toEqual([]);
 
-    const temporaryDirectory = join(directory, 'staged-directory');
-    await import('node:fs/promises').then(({ mkdir }) => mkdir(temporaryDirectory));
+    await writeFile(temporaryPath, 'value\n');
+    const cleanupFailure = Object.assign(new Error('output cleanup failed'), { code: 'EACCES' });
+    vi.spyOn(fs, 'unlink').mockRejectedValueOnce(cleanupFailure);
+    syncBuiltinESMExports();
     await expect(
-      publishAtomicOutput({
-        path: targetPath,
-        temporaryPath: temporaryDirectory,
-        force: true,
-      }),
-    ).rejects.toBeInstanceOf(Error);
+      publishAtomicOutput({ path: targetPath, temporaryPath, force: true }),
+    ).rejects.toBe(cleanupFailure);
+    expect(await readFile(temporaryPath, 'utf8')).toBe('value\n');
   });
 });

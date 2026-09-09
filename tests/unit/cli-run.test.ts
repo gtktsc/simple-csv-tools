@@ -1,3 +1,6 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { PassThrough, Readable } from 'node:stream';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -392,6 +395,31 @@ describe('runCli', () => {
     }
 
     expect(Buffer.concat(stdout).toString('utf8')).toBe('expanded.csv');
+  });
+
+  it('filters through the Windows runner with a literal regex matching existing dotfiles', async () => {
+    command('csvgrep');
+    const cwd = await mkdtemp(join(tmpdir(), 'simple-csv-tools-run-windows-'));
+    const stdout: Buffer[] = [];
+    const stderr: Buffer[] = [];
+    captureWrites(process.stdout, stdout);
+    captureWrites(process.stderr, stderr);
+    try {
+      await writeFile(join(cwd, '.hidden'), 'hidden\n');
+      await writeFile(join(cwd, 'input.csv'), 'name\nAda\nGrace\n');
+      const { runCli } = await import('@cli/run');
+      const { csvgrepStream } = await import('@cli/commands/csvgrep');
+      vi.spyOn(process, 'platform', 'get').mockReturnValue('win32');
+      vi.spyOn(process, 'cwd').mockReturnValue(cwd);
+
+      await runCli(csvgrepStream, ['-c', '1', '-r', '.*', '*.csv']);
+
+      expect(process.exitCode).toBe(0);
+      expect(Buffer.concat(stdout).toString('utf8')).toBe('name\nAda\nGrace\n');
+      expect(Buffer.concat(stderr).toString('utf8')).toBe('');
+    } finally {
+      await rm(cwd, { recursive: true, force: true });
+    }
   });
 
   it('uses an empty command name when argv has no executable', async () => {

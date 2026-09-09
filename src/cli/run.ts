@@ -119,11 +119,11 @@ export const runCli = async (
   handler: CommandHandler | StreamingCommandHandler,
   argv = process.argv.slice(2),
 ): Promise<void> => {
+  const command = commandName();
   const commandArgv =
     process.platform === 'win32'
-      ? await expandWindowsArguments(argv, { cwd: process.cwd(), env: process.env })
+      ? await expandWindowsArguments(argv, { command, cwd: process.cwd(), env: process.env })
       : argv;
-  const command = commandName();
 
   let errorArgv = commandArgv;
   try {

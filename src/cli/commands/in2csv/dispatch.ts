@@ -123,7 +123,7 @@ export const normalizeIn2csvHeaders = (
 
 /** Stable source path embedded in compatibility warnings from workbook libraries. */
 export const in2csvSourcePath = fileURLToPath(import.meta.url).replace(
-  /in2csv\/dispatch(\.[^.]+)$/u,
+  /in2csv[/\\]dispatch(\.[^.]+)$/u,
   'in2csv$1',
 );
 

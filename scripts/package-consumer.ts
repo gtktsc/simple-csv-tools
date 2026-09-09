@@ -1,6 +1,5 @@
 import { writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { join, resolve } from 'node:path';
 
 import { execa } from 'execa';
 
@@ -22,7 +21,7 @@ export const installPackedPackage = async (
       private: true,
       type: 'module',
       dependencies: {
-        [packageName]: pathToFileURL(artifactPath).href,
+        [packageName]: `file:${resolve(artifactPath)}`,
       },
       devDependencies: options.devDependencies,
     }),
