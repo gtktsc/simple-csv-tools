@@ -70,6 +70,13 @@ describe('csvstat domain collection', () => {
     expect(infinity.stdev).toBeUndefined();
   });
 
+  it('collects precision and sample deviation for decimals without an integer part', () => {
+    const stat = collect('fraction', 'number', ['.1', '.3']);
+
+    expect(stat).toMatchObject({ min: 0.1, max: 0.3, sum: 0.4, mean: 0.2, maxprecision: 1 });
+    expect(stat.stdev).toBeCloseTo(Math.SQRT1_2 * 0.2, 14);
+  });
+
   it('collects text, boolean, date, and datetime columns', () => {
     expect(collect('text', 'text', ['😀a', '', undefined])).toMatchObject({
       type: 'Text',
@@ -200,6 +207,28 @@ describe('csvstat output and validation', () => {
     expect(output).toContain('Sum:');
     expect(output).toContain('Longest value:');
     expect(output).toContain('Most common values:');
+  });
+
+  it('reports that null values are excluded from text statistics', () => {
+    const stat = collect('number', 'number', ['1', 'NA', undefined]);
+    const output = formatTextStat(stat, args());
+
+    expect(output).toContain('Contains null values:  True (excluded from calculations)');
+    expect(output).toMatch(/Non-null values: +1\n/);
+  });
+
+  it('preserves duration bounds while omitting overflowing JSON aggregates', () => {
+    const stat = collect('duration', 'timedelta', ['999999999 days', '999999999 days']);
+    const [output] = JSON.parse(statJson([stat], {})) as Array<Record<string, unknown>>;
+
+    expect(output).toMatchObject({
+      type: 'TimeDelta',
+      min: 86_399_999_913_600,
+      max: 86_399_999_913_600,
+      nonnulls: 2,
+    });
+    expect(output).not.toHaveProperty('sum');
+    expect(output).not.toHaveProperty('mean');
   });
 
   it('omits unavailable numeric and duration aggregates from JSON and text', () => {
