@@ -1,10 +1,11 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import fs, { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 import { xz } from '@napi-rs/lzma';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   decompressZstandardBuffer,
@@ -20,6 +21,8 @@ import { fixturePath, repoRoot } from '../helpers/run-command.js';
 const temporaryDirectories: string[] = [];
 
 afterEach(async () => {
+  vi.restoreAllMocks();
+  syncBuiltinESMExports();
   await Promise.all(
     temporaryDirectories.splice(0).map((path) => rm(path, { recursive: true, force: true })),
   );
@@ -522,7 +525,26 @@ describe('input file errors', () => {
     await expect(collect(readRawInputStream('missing.csv.gz', { cwd: directory }))).rejects.toThrow(
       "FileNotFoundError: [Errno 2] No such file or directory: 'missing.csv.gz'",
     );
-    await expect(readFileBuffer('/dev/null/child', 'device-child')).rejects.toBeInstanceOf(Error);
+  });
+
+  it.each(['EACCES', 'EIO', 'ENOTDIR'])(
+    'preserves the original %s file read error',
+    async (code) => {
+      const failure = Object.assign(new Error('file read failed'), { code });
+      vi.spyOn(fs, 'readFile').mockRejectedValueOnce(failure);
+      syncBuiltinESMExports();
+
+      await expect(readFileBuffer('input.csv', 'input.csv')).rejects.toBe(failure);
+    },
+  );
+
+  it('normalizes non-Error file read failures', async () => {
+    vi.spyOn(fs, 'readFile').mockRejectedValueOnce('file read failed');
+    syncBuiltinESMExports();
+
+    await expect(readFileBuffer('input.csv', 'input.csv')).rejects.toEqual(
+      new Error('file read failed'),
+    );
   });
 
   it('reads gzip buffers produced by the platform compressor', async () => {
