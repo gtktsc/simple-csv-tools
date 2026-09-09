@@ -1,0 +1,9 @@
+$ simple-csv-sql2csv --query 'select '\''first'\'' || char(10) || '\''second'\'' as note'
+exit code: 0
+stdout:
+note
+"first
+second"
+
+stderr:
+<empty>

@@ -1,0 +1,14 @@
+$ simple-csv-clean --enable-all-checks
+stdin:
+a,b
+1,2
+3,4
+
+exit code: 0
+stdout:
+a,b
+1,2
+3,4
+
+stderr:
+<empty>

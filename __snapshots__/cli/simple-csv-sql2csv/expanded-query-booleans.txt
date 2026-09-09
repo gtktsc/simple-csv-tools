@@ -1,0 +1,9 @@
+$ simple-csv-sql2csv --query 'select true as enabled union all select false'
+exit code: 0
+stdout:
+enabled
+1
+0
+
+stderr:
+<empty>

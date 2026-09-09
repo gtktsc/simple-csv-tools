@@ -1,0 +1,11 @@
+$ simple-csv-js tests/fixtures/snapshot_events.csv
+stdin:
+(() => { const rows = [...reader]; return rows.flat().reduce((total, value) => total + String(value).length, 0); })()
+
+exit code: 0
+stdout:
+simple-csv-js> 135
+simple-csv-js> 
+
+stderr:
+simple-csv-js: loaded "tests/fixtures/snapshot_events.csv" as reader. JavaScript REPL; use .exit or Ctrl-D to quit.

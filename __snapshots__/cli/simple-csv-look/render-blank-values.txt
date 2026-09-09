@@ -1,0 +1,15 @@
+$ simple-csv-look --blanks
+stdin:
+name,note
+Ada,
+Grace,none
+
+exit code: 0
+stdout:
+| name  | note |
+| ----- | ---- |
+| Ada   |      |
+| Grace | none |
+
+stderr:
+<empty>

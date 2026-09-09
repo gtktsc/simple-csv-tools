@@ -1,0 +1,17 @@
+$ simple-csv-grep -c 1 -r '.*' --no-header-row
+stdin:
+name,symbol
+success,✅
+warning,⚠️
+rocket,🚀
+
+exit code: 0
+stdout:
+a,b
+name,symbol
+success,✅
+warning,⚠️
+rocket,🚀
+
+stderr:
+<empty>

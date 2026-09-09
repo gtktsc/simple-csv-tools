@@ -1,0 +1,15 @@
+$ simple-csv-sort --names
+stdin:
+name,value
+beta,2
+Alpha,10
+alpha,1
+gamma,
+
+exit code: 0
+stdout:
+  1: name
+  2: value
+
+stderr:
+<empty>

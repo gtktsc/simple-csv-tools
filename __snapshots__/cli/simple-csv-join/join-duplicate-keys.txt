@@ -1,0 +1,11 @@
+$ simple-csv-join -c id tests/fixtures/join_dup_a.csv tests/fixtures/join_dup_b.csv
+exit code: 0
+stdout:
+id,name,score
+True,A,10
+True,A,20
+True,B,10
+True,B,20
+
+stderr:
+<empty>

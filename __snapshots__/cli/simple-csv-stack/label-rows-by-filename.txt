@@ -1,0 +1,9 @@
+$ simple-csv-stack --filenames tests/fixtures/dummy.csv tests/fixtures/dates.csv
+exit code: 0
+stdout:
+group,a,b,c,d,dt
+dummy.csv,1,2,3,,
+dates.csv,,,,2020-01-02,2020-01-02T03:04:05
+
+stderr:
+<empty>

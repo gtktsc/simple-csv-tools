@@ -1,0 +1,11 @@
+$ simple-csv-in2csv --format json --no-inference
+stdin:
+[{"city":"Łódź"},{"city":"東京"}]
+exit code: 0
+stdout:
+city
+Łódź
+東京
+
+stderr:
+<empty>

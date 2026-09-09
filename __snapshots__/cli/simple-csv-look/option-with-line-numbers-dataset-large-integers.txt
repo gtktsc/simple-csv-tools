@@ -1,0 +1,15 @@
+$ simple-csv-look --no-inference --max-rows 5 --linenumbers
+stdin:
+name,value
+max-safe,9007199254740991
+beyond-safe,9007199254740993
+
+exit code: 0
+stdout:
+| line_numbers | name        | value            |
+| ------------ | ----------- | ---------------- |
+| 1            | max-safe    | 9007199254740991 |
+| 2            | beyond-safe | 9007199254740993 |
+
+stderr:
+<empty>

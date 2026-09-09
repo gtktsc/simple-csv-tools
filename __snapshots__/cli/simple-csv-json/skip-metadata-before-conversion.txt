@@ -1,0 +1,13 @@
+$ simple-csv-json --skip-lines 1 --no-inference
+stdin:
+generated report
+name,score
+Ada,10
+
+exit code: 0
+stdout:
+[{"name": "Ada", "score": "10"}]
+
+stderr:
+<package>: RuntimeWarning: Error sniffing CSV dialect: Could not determine delimiter
+  kwargs['dialect'] = csv.Sniffer().sniff(sample)

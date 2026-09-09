@@ -1,0 +1,12 @@
+$ simple-csv-stat --count --snifflimit 0
+stdin:
+speaker,quote
+Ada,"That ""engine"" works"
+Grace,"Ship it"
+
+exit code: 0
+stdout:
+2
+
+stderr:
+<empty>

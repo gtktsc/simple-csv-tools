@@ -1,0 +1,16 @@
+$ simple-csv-grep -c 1 -r '.*' --linenumbers
+stdin:
+name,count
+alpha,1
+beta,42
+gamma,9000
+
+exit code: 0
+stdout:
+line_numbers,name,count
+1,alpha,1
+2,beta,42
+3,gamma,9000
+
+stderr:
+<empty>

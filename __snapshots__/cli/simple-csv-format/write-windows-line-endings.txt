@@ -1,0 +1,17 @@
+$ simple-csv-format --out-lineterminator '
+'
+stdin:
+name,status,score
+Ada,active,10
+Grace,inactive,12
+Linus,active,8
+
+exit code: 0
+stdout:
+name,status,score\r
+Ada,active,10\r
+Grace,inactive,12\r
+Linus,active,8\r
+
+stderr:
+<empty>

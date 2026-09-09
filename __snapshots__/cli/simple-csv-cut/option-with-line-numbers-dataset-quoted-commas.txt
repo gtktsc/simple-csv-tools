@@ -1,0 +1,14 @@
+$ simple-csv-cut -c 1 --linenumbers
+stdin:
+name,address
+Ada,"London, England"
+Grace,"New York, USA"
+
+exit code: 0
+stdout:
+line_number,name
+1,Ada
+2,Grace
+
+stderr:
+<empty>

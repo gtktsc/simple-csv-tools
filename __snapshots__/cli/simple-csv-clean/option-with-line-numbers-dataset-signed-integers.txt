@@ -1,0 +1,16 @@
+$ simple-csv-clean --length-mismatch --linenumbers
+stdin:
+name,delta
+loss,-12
+flat,0
+gain,+8
+
+exit code: 0
+stdout:
+line_number,name,delta
+1,loss,-12
+2,flat,0
+3,gain,+8
+
+stderr:
+<empty>

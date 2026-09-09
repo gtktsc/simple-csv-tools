@@ -1,0 +1,14 @@
+$ simple-csv-in2csv --format csv --no-inference --snifflimit 0
+stdin:
+name,value,note
+Ada,10,
+Grace,12,ready
+
+exit code: 0
+stdout:
+name,value,note
+Ada,10,
+Grace,12,ready
+
+stderr:
+<empty>

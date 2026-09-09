@@ -1,0 +1,39 @@
+$ simple-csv-js --typed tests/fixtures/snapshot_entities.csv
+stdin:
+table.rows
+
+exit code: 0
+stdout:
+simple-csv-js> [
+  {
+    id: '001',
+    name: 'Łukasz',
+    active: 'true',
+    joined: '2024-02-29',
+    created_at: '2024-02-29T12:00:00Z',
+    balance: '12.50',
+    note: 'first line\nsecond line'
+  },
+  {
+    id: '002',
+    name: '東京',
+    active: 'false',
+    joined: '2026-07-22',
+    created_at: '2026-07-22T08:15:30Z',
+    balance: '',
+    note: 'NA'
+  },
+  {
+    id: '003',
+    name: 'Ada',
+    active: 'true',
+    joined: '1970-01-01',
+    created_at: '1970-01-01T00:00:00Z',
+    balance: '-3.25',
+    note: ''
+  }
+]
+simple-csv-js> 
+
+stderr:
+simple-csv-js: loaded "tests/fixtures/snapshot_entities.csv" as table. JavaScript REPL; use .exit or Ctrl-D to quit.

@@ -1,0 +1,16 @@
+$ simple-csv-sql --snifflimit 0 --query 'select * from stdin' --linenumbers
+stdin:
+name,left,right
+Ada,,
+Grace,,
+Linus,value,
+
+exit code: 0
+stdout:
+name,left,right
+Ada,,
+Grace,,
+Linus,value,
+
+stderr:
+<empty>

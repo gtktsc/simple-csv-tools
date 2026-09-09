@@ -1,0 +1,16 @@
+$ simple-csv-sort --delimiter ';' -c score -y 0
+stdin:
+name;score
+Ada;10
+Grace;12
+Linus;8
+
+exit code: 0
+stdout:
+name,score
+Linus,8
+Ada,10
+Grace,12
+
+stderr:
+<empty>

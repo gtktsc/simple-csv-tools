@@ -1,0 +1,14 @@
+$ simple-csv-sql --snifflimit 0 --query 'select * from stdin' --linenumbers
+stdin:
+name,address
+Ada,"London, England"
+Grace,"New York, USA"
+
+exit code: 0
+stdout:
+name,address
+Ada,"London, England"
+Grace,"New York, USA"
+
+stderr:
+<empty>

@@ -1,0 +1,16 @@
+$ simple-csv-cut -c 1 --linenumbers
+stdin:
+sample,value
+tiny,1.2e-7
+large,6.022e23
+negative,-4.5E+3
+
+exit code: 0
+stdout:
+line_number,sample
+1,tiny
+2,large
+3,negative
+
+stderr:
+<empty>

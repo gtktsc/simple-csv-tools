@@ -1,0 +1,13 @@
+$ simple-csv-stat --count --snifflimit 0 --add-bom
+stdin:
+code,name
+001,Ada
+010,Grace
+100,Linus
+
+exit code: 0
+stdout:
+﻿3
+
+stderr:
+<empty>

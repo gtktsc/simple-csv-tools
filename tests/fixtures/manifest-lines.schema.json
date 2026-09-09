@@ -1,0 +1,7 @@
+{
+  "source_key": { "type": "text" },
+  "month": { "type": "integer" },
+  "one_off": { "type": "boolean" },
+  "id": { "type": "text", "required": true },
+  "amount": { "type": "decimal", "scale": 2 }
+}

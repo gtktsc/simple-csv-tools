@@ -1,0 +1,15 @@
+$ simple-csv-sql --snifflimit 0 --query 'select name, score from stdin where score >= 10 order by name'
+stdin:
+name,status,score
+Ada,active,10
+Grace,inactive,12
+Linus,active,8
+
+exit code: 0
+stdout:
+name,score
+Ada,10.0
+Grace,12.0
+
+stderr:
+<empty>

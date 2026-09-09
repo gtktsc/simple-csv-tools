@@ -1,0 +1,13 @@
+$ simple-csv-stat --count --snifflimit 0 --add-bom
+stdin:
+item,amount
+book,12.50
+pen,0.75
+refund,-3.25
+
+exit code: 0
+stdout:
+﻿3
+
+stderr:
+<empty>

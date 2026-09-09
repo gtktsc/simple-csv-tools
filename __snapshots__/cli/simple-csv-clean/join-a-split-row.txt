@@ -1,0 +1,16 @@
+$ simple-csv-clean --join-short-rows --separator ' / '
+stdin:
+name,note
+Ada,first
+continued
+Grace,done
+
+exit code: 0
+stdout:
+name,note
+Ada,first
+continued
+Grace,done
+
+stderr:
+<empty>

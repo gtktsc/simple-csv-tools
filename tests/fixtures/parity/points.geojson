@@ -1,0 +1,1 @@
+{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[21,52]},"properties":{"name":"Warsaw"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[8,47]},"properties":{"name":"Zürich"}}]}

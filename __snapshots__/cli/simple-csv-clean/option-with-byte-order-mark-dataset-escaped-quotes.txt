@@ -1,0 +1,14 @@
+$ simple-csv-clean --length-mismatch --add-bom
+stdin:
+speaker,quote
+Ada,"That ""engine"" works"
+Grace,"Ship it"
+
+exit code: 0
+stdout:
+﻿speaker,quote
+Ada,"That ""engine"" works"
+Grace,Ship it
+
+stderr:
+<empty>

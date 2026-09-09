@@ -1,0 +1,14 @@
+$ simple-csv-cut -c 1 --linenumbers
+stdin:
+event,at
+start,2026-07-22T08:15:30Z
+offset,2024-01-01T12:30:00+02:00
+
+exit code: 0
+stdout:
+line_number,event
+1,start
+2,offset
+
+stderr:
+<empty>

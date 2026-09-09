@@ -1,0 +1,12 @@
+$ simple-csv-stat --count --snifflimit 0 --no-header-row
+stdin:
+name,category
+Ada,engineer
+Grace,scientist
+
+exit code: 0
+stdout:
+3
+
+stderr:
+<empty>

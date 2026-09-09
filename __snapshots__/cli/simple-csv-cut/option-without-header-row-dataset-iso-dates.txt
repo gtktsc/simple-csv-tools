@@ -1,0 +1,17 @@
+$ simple-csv-cut -c 1 --no-header-row
+stdin:
+event,on
+launch,2026-07-22
+epoch,1970-01-01
+leap,2024-02-29
+
+exit code: 0
+stdout:
+a
+event
+launch
+epoch
+leap
+
+stderr:
+<empty>

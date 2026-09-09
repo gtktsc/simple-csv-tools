@@ -1,0 +1,11 @@
+$ simple-csv-js --typed tests/fixtures/dummy.csv
+stdin:
+table.columnTypes
+
+exit code: 0
+stdout:
+simple-csv-js> [ 'boolean', 'number', 'number' ]
+simple-csv-js> 
+
+stderr:
+simple-csv-js: loaded "tests/fixtures/dummy.csv" as table. JavaScript REPL; use .exit or Ctrl-D to quit.

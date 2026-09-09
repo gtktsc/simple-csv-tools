@@ -1,0 +1,18 @@
+$ simple-csv-clean --length-mismatch
+stdin:
+city,country
+Łódź,Polska
+東京,日本
+القاهرة,مصر
+Zürich,Schweiz
+
+exit code: 0
+stdout:
+city,country
+Łódź,Polska
+東京,日本
+القاهرة,مصر
+Zürich,Schweiz
+
+stderr:
+<empty>

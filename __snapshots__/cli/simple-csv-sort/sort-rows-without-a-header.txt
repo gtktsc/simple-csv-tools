@@ -1,0 +1,15 @@
+$ simple-csv-sort --no-header-row -c 2 -y 0
+stdin:
+Ada,10
+Grace,12
+Linus,8
+
+exit code: 0
+stdout:
+a,b
+Linus,8
+Ada,10
+Grace,12
+
+stderr:
+<empty>

@@ -1,0 +1,14 @@
+$ simple-csv-clean --length-mismatch --fill-short-rows --fillvalue missing
+stdin:
+name,score
+Ada
+Grace,12
+
+exit code: 0
+stdout:
+name,score
+Ada,missing
+Grace,12
+
+stderr:
+<empty>

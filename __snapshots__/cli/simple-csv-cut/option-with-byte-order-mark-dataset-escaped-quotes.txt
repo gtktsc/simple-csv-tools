@@ -1,0 +1,14 @@
+$ simple-csv-cut -c 1 --add-bom
+stdin:
+speaker,quote
+Ada,"That ""engine"" works"
+Grace,"Ship it"
+
+exit code: 0
+stdout:
+﻿speaker
+Ada
+Grace
+
+stderr:
+<empty>

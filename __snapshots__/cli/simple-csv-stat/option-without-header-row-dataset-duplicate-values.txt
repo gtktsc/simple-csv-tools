@@ -1,0 +1,14 @@
+$ simple-csv-stat --count --snifflimit 0 --no-header-row
+stdin:
+group,value
+alpha,1
+alpha,1
+beta,2
+beta,2
+
+exit code: 0
+stdout:
+5
+
+stderr:
+<empty>

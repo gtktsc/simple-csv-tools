@@ -1,0 +1,13 @@
+$ simple-csv-json --no-inference
+stdin:
+name,delta
+loss,-12
+flat,0
+gain,+8
+
+exit code: 0
+stdout:
+[{"name": "loss", "delta": "-12"}, {"name": "flat", "delta": "0"}, {"name": "gain", "delta": "+8"}]
+
+stderr:
+<empty>

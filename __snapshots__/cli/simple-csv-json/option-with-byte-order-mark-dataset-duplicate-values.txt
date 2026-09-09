@@ -1,0 +1,14 @@
+$ simple-csv-json --no-inference --add-bom
+stdin:
+group,value
+alpha,1
+alpha,1
+beta,2
+beta,2
+
+exit code: 0
+stdout:
+﻿[{"group": "alpha", "value": "1"}, {"group": "alpha", "value": "1"}, {"group": "beta", "value": "2"}, {"group": "beta", "value": "2"}]
+
+stderr:
+<empty>

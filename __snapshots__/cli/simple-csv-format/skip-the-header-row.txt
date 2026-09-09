@@ -1,0 +1,15 @@
+$ simple-csv-format --skip-header
+stdin:
+name,status,score
+Ada,active,10
+Grace,inactive,12
+Linus,active,8
+
+exit code: 0
+stdout:
+Ada,active,10
+Grace,inactive,12
+Linus,active,8
+
+stderr:
+<empty>

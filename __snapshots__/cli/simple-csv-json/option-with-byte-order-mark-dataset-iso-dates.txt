@@ -1,0 +1,13 @@
+$ simple-csv-json --no-inference --add-bom
+stdin:
+event,on
+launch,2026-07-22
+epoch,1970-01-01
+leap,2024-02-29
+
+exit code: 0
+stdout:
+﻿[{"event": "launch", "on": "2026-07-22"}, {"event": "epoch", "on": "1970-01-01"}, {"event": "leap", "on": "2024-02-29"}]
+
+stderr:
+<empty>

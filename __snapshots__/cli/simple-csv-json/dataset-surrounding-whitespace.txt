@@ -1,0 +1,12 @@
+$ simple-csv-json --no-inference
+stdin:
+name,note
+ Ada , padded 
+Grace,"  preserved  "
+
+exit code: 0
+stdout:
+[{"name": " Ada ", "note": " padded "}, {"name": "Grace", "note": "  preserved  "}]
+
+stderr:
+<empty>

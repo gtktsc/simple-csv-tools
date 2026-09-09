@@ -1,0 +1,14 @@
+$ simple-csv-sort --no-inference -c 1 --linenumbers
+stdin:
+name,note
+ Ada , padded 
+Grace,"  preserved  "
+
+exit code: 0
+stdout:
+line_number,name,note
+1, Ada , padded 
+2,Grace,  preserved  
+
+stderr:
+<empty>

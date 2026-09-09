@@ -1,0 +1,12 @@
+$ simple-csv-json --null-value NA
+stdin:
+name,score
+Ada,NA
+Grace,12
+
+exit code: 0
+stdout:
+[{"name": "Ada", "score": null}, {"name": "Grace", "score": 12.0}]
+
+stderr:
+<empty>

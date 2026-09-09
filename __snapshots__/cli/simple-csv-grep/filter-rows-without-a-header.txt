@@ -1,0 +1,13 @@
+$ simple-csv-grep --no-header-row -c 2 -m active
+stdin:
+Ada,active
+Grace,inactive
+
+exit code: 0
+stdout:
+a,b
+Ada,active
+Grace,inactive
+
+stderr:
+<empty>

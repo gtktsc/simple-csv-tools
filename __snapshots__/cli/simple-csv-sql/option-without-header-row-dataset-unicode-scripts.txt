@@ -1,0 +1,19 @@
+$ simple-csv-sql --snifflimit 0 --query 'select * from stdin' --no-header-row
+stdin:
+city,country
+Łódź,Polska
+東京,日本
+القاهرة,مصر
+Zürich,Schweiz
+
+exit code: 0
+stdout:
+a,b
+city,country
+Łódź,Polska
+東京,日本
+القاهرة,مصر
+Zürich,Schweiz
+
+stderr:
+<empty>

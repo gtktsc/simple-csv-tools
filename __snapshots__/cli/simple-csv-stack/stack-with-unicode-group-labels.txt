@@ -1,0 +1,9 @@
+$ simple-csv-stack --groups 'północ,東京' tests/fixtures/dummy.csv tests/fixtures/dummy.csv
+exit code: 0
+stdout:
+group,a,b,c
+północ,1,2,3
+東京,1,2,3
+
+stderr:
+<empty>

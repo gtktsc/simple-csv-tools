@@ -1,0 +1,11 @@
+$ simple-csv-js --typed tests/fixtures/snapshot_labels.csv
+stdin:
+(() => { const rows = table.rows; return rows.at(-1); })()
+
+exit code: 0
+stdout:
+simple-csv-js> { code: '004', label: 'γεια', description: 'unicode' }
+simple-csv-js> 
+
+stderr:
+simple-csv-js: loaded "tests/fixtures/snapshot_labels.csv" as table. JavaScript REPL; use .exit or Ctrl-D to quit.

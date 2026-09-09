@@ -1,0 +1,17 @@
+$ simple-csv-sort --no-inference -c 1 --no-header-row
+stdin:
+name,count
+alpha,1
+beta,42
+gamma,9000
+
+exit code: 0
+stdout:
+a,b
+alpha,1
+beta,42
+gamma,9000
+name,count
+
+stderr:
+<empty>

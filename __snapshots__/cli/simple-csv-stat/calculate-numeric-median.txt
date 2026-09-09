@@ -1,0 +1,13 @@
+$ simple-csv-stat --columns score --median --snifflimit 0
+stdin:
+name,status,score
+Ada,active,10
+Grace,inactive,12
+Linus,active,8
+
+exit code: 0
+stdout:
+10
+
+stderr:
+<empty>

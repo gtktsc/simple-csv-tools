@@ -1,0 +1,16 @@
+$ simple-csv-cut -C 1
+stdin:
+name,status,score
+Ada,active,10
+Grace,inactive,12
+Linus,active,8
+
+exit code: 0
+stdout:
+status,score
+active,10
+inactive,12
+active,8
+
+stderr:
+<empty>

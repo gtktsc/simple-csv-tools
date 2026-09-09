@@ -1,0 +1,16 @@
+$ simple-csv-clean --length-mismatch --linenumbers
+stdin:
+feature,enabled
+alpha,true
+beta,false
+gamma,TRUE
+
+exit code: 0
+stdout:
+line_number,feature,enabled
+1,alpha,true
+2,beta,false
+3,gamma,TRUE
+
+stderr:
+<empty>

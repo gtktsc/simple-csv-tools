@@ -1,0 +1,8 @@
+$ simple-csv-sql2csv --query 'select 1 < 2 as enabled, 2 < 1 as disabled'
+exit code: 0
+stdout:
+enabled,disabled
+1,0
+
+stderr:
+<empty>

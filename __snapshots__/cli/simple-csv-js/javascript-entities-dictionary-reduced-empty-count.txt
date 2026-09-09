@@ -1,0 +1,11 @@
+$ simple-csv-js --dict tests/fixtures/snapshot_entities.csv
+stdin:
+(() => { const rows = [...reader]; return rows.reduce((count, row) => count + Object.values(row).filter((value) => value === '').length, 0); })()
+
+exit code: 0
+stdout:
+simple-csv-js> 2
+simple-csv-js> 
+
+stderr:
+simple-csv-js: loaded "tests/fixtures/snapshot_entities.csv" as reader. JavaScript REPL; use .exit or Ctrl-D to quit.

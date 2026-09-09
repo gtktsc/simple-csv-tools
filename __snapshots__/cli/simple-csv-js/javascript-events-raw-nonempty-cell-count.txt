@@ -1,0 +1,11 @@
+$ simple-csv-js tests/fixtures/snapshot_events.csv
+stdin:
+(() => { const rows = [...reader]; return rows.flat().filter((value) => value !== '').length; })()
+
+exit code: 0
+stdout:
+simple-csv-js> 15
+simple-csv-js> 
+
+stderr:
+simple-csv-js: loaded "tests/fixtures/snapshot_events.csv" as reader. JavaScript REPL; use .exit or Ctrl-D to quit.

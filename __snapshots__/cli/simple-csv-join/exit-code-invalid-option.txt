@@ -1,0 +1,16 @@
+$ simple-csv-join --snapshot-invalid-option
+exit code: 2
+stdout:
+<empty>
+
+stderr:
+usage: simple-csv-join [-h] [-d DELIMITER] [-t] [-q QUOTECHAR] [-u {0,1,2,3,4,5}] [-b]
+               [-p ESCAPECHAR] [-z FIELD_SIZE_LIMIT] [-e ENCODING] [-L LOCALE]
+               [-S] [--blanks] [--null-value NULL_VALUES [NULL_VALUES ...]]
+               [--date-format DATE_FORMAT] [--datetime-format DATETIME_FORMAT]
+               [--no-leading-zeroes] [-H] [-K SKIP_LINES] [-v] [-l]
+               [--add-bom] [--zero] [-V] [-c COLUMNS] [--outer] [--left]
+               [--right] [-y SNIFF_LIMIT] [-I]
+               [FILE ...]
+              [--output PATH] [--force] [--mkdir]
+simple-csv-join: error: unrecognized arguments: --snapshot-invalid-option

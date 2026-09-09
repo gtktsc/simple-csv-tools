@@ -1,0 +1,6 @@
+coverage
+dist
+node_modules
+.tmp
+__snapshots__
+tests/fixtures

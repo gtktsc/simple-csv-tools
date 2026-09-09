@@ -1,0 +1,16 @@
+$ simple-csv-in2csv --format csv --snifflimit 0
+stdin:
+name,count,ratio,active,on,at,note
+Łukasz,7,3.14,true,2026-07-22,2026-07-22T08:15:30Z,"line one
+line two"
+東京,,0.5,false,1970-01-01,1970-01-01T00:00:00Z,
+
+exit code: 0
+stdout:
+name,count,ratio,active,on,at,note
+Łukasz,7,3.14,True,2026-07-22,2026-07-22T08:15:30+00:00,"line one
+line two"
+東京,,0.5,False,1970-01-01,1970-01-01T00:00:00+00:00,
+
+stderr:
+<empty>

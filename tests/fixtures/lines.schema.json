@@ -1,0 +1,7 @@
+{
+  "IDENTFAK": { "type": "text", "required": true },
+  "DATA_WYST": { "type": "date", "format": "yyyyMMdd" },
+  "ZAPLATAB": { "type": "decimal", "scale": 2 },
+  "ILOSC": { "type": "decimal", "scale": 5 },
+  "OPTIONAL": { "type": "text" }
+}

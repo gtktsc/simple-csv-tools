@@ -1,0 +1,16 @@
+$ simple-csv-clean --fill-short-rows --fillvalue NA
+stdin:
+a,b,c,d
+1
+2,3
+4,5,6
+
+exit code: 0
+stdout:
+a,b,c,d
+1,NA,NA,NA
+2,3,NA,NA
+4,5,6,NA
+
+stderr:
+<empty>

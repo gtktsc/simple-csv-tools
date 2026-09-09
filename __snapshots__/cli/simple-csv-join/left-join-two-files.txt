@@ -1,0 +1,9 @@
+$ simple-csv-join -c id --left tests/fixtures/join_a.csv tests/fixtures/join_b.csv
+exit code: 0
+stdout:
+id,name,color
+1,Alice,red
+2,Bob,
+
+stderr:
+<empty>

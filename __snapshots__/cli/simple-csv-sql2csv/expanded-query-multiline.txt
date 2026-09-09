@@ -1,0 +1,9 @@
+$ simple-csv-sql2csv --query 'select '\''line one'\'' || char(10) || '\''line two'\'' as note'
+exit code: 0
+stdout:
+note
+"line one
+line two"
+
+stderr:
+<empty>

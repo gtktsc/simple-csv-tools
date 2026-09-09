@@ -1,0 +1,13 @@
+$ simple-csv-stack tests/fixtures/join_a.csv tests/fixtures/join_b.csv tests/fixtures/join_c.csv
+exit code: 0
+stdout:
+id,name,color,code,extra
+1,Alice,,,
+2,Bob,,,
+1,,red,,
+3,,blue,,
+,,,1,x
+,,,3,z
+
+stderr:
+<empty>

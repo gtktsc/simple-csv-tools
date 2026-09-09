@@ -1,0 +1,14 @@
+$ simple-csv-format --out-quoting 3 --out-escapechar '\'
+stdin:
+name,note
+Ada,plain
+Grace,done
+
+exit code: 0
+stdout:
+name,note
+Ada,plain
+Grace,done
+
+stderr:
+<empty>

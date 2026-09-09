@@ -1,0 +1,15 @@
+$ simple-csv-grep -c 1 -r '.*' --no-header-row
+stdin:
+name,value
+max-safe,9007199254740991
+beyond-safe,9007199254740993
+
+exit code: 0
+stdout:
+a,b
+name,value
+max-safe,9007199254740991
+beyond-safe,9007199254740993
+
+stderr:
+<empty>

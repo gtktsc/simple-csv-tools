@@ -1,0 +1,16 @@
+$ simple-csv-format --add-bom
+stdin:
+feature,enabled
+alpha,true
+beta,false
+gamma,TRUE
+
+exit code: 0
+stdout:
+﻿feature,enabled
+alpha,true
+beta,false
+gamma,TRUE
+
+stderr:
+<empty>

@@ -1,0 +1,15 @@
+$ simple-csv-grep -c name -r '^(Łukasz|Zoë)$'
+stdin:
+name,status
+Łukasz,active
+Zoë,inactive
+李,active
+
+exit code: 0
+stdout:
+name,status
+Łukasz,active
+Zoë,inactive
+
+stderr:
+<empty>

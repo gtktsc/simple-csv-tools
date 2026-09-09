@@ -1,0 +1,17 @@
+$ simple-csv-sort --no-inference -c 1 --no-header-row
+stdin:
+name,delta
+loss,-12
+flat,0
+gain,+8
+
+exit code: 0
+stdout:
+a,b
+flat,0
+gain,+8
+loss,-12
+name,delta
+
+stderr:
+<empty>

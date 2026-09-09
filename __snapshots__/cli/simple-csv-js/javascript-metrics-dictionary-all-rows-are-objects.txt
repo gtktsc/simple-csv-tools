@@ -1,0 +1,11 @@
+$ simple-csv-js --dict tests/fixtures/snapshot_metrics.csv
+stdin:
+(() => { const rows = [...reader]; return rows.every((row) => typeof row === 'object' && row !== null); })()
+
+exit code: 0
+stdout:
+simple-csv-js> true
+simple-csv-js> 
+
+stderr:
+simple-csv-js: loaded "tests/fixtures/snapshot_metrics.csv" as reader. JavaScript REPL; use .exit or Ctrl-D to quit.

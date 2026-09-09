@@ -1,0 +1,15 @@
+$ simple-csv-sql --snifflimit 0 --query 'select name from stdin order by name limit 2'
+stdin:
+name,status,score
+Ada,active,10
+Grace,inactive,12
+Linus,active,8
+
+exit code: 0
+stdout:
+name
+Ada
+Grace
+
+stderr:
+<empty>

@@ -1,0 +1,12 @@
+$ simple-csv-stat --count --snifflimit 0 --add-bom
+stdin:
+name,address
+Ada,"London, England"
+Grace,"New York, USA"
+
+exit code: 0
+stdout:
+﻿2
+
+stderr:
+<empty>

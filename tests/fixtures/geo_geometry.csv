@@ -1,0 +1,2 @@
+id,name,lat,lon,shape
+abc,A,1,2,"{""type"": ""Point"", ""coordinates"": [3.0, 4.0]}"

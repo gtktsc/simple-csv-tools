@@ -1,0 +1,16 @@
+$ simple-csv-grep -c 1 -r '.*' --add-bom
+stdin:
+name,symbol
+success,✅
+warning,⚠️
+rocket,🚀
+
+exit code: 0
+stdout:
+﻿name,symbol
+success,✅
+warning,⚠️
+rocket,🚀
+
+stderr:
+<empty>

@@ -1,0 +1,9 @@
+$ simple-csv-sql2csv --query 'select date('\''2024-02-29'\'') as value union all select date('\''2026-07-22'\'')'
+exit code: 0
+stdout:
+value
+2024-02-29
+2026-07-22
+
+stderr:
+<empty>

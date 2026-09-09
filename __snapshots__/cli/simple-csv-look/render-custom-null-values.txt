@@ -1,0 +1,15 @@
+$ simple-csv-look --null-value NA
+stdin:
+name,score
+Ada,NA
+Grace,12
+
+exit code: 0
+stdout:
+| name  | score |
+| ----- | ----- |
+| Ada   |       |
+| Grace |    12 |
+
+stderr:
+<empty>

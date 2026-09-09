@@ -1,0 +1,14 @@
+$ simple-csv-stack --snapshot-invalid-option
+exit code: 2
+stdout:
+<empty>
+
+stderr:
+usage: simple-csv-stack [-h] [-d DELIMITER] [-t] [-q QUOTECHAR] [-u {0,1,2,3,4,5}]
+                [-b] [-p ESCAPECHAR] [-z FIELD_SIZE_LIMIT] [-e ENCODING] [-S]
+                [-H] [-K SKIP_LINES] [-v] [-l] [--add-bom] [--zero] [-V]
+                [-g GROUPS] [-n GROUP_NAME] [--filenames]
+                [FILE ...]
+              [--output PATH] [--force] [--mkdir]
+              [schema and workflow options]
+simple-csv-stack: error: unrecognized arguments: --snapshot-invalid-option

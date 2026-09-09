@@ -1,0 +1,13 @@
+$ simple-csv-json --no-inference --no-header-row
+stdin:
+text,integer,decimal,boolean,date,datetime,nullish,unicode,multiline
+alpha,7,3.14,true,2026-07-22,2026-07-22T10:00:00Z,,Łódź,"line one
+line two"
+beta,-1,-0.01,false,1970-01-01,1970-01-01T00:00:00Z,NA,東京,done
+
+exit code: 0
+stdout:
+[{"a": "text", "b": "integer", "c": "decimal", "d": "boolean", "e": "date", "f": "datetime", "g": "nullish", "h": "unicode", "i": "multiline"}, {"a": "alpha", "b": "7", "c": "3.14", "d": "true", "e": "2026-07-22", "f": "2026-07-22T10:00:00Z", "g": null, "h": "Łódź", "i": "line one\nline two"}, {"a": "beta", "b": "-1", "c": "-0.01", "d": "false", "e": "1970-01-01", "f": "1970-01-01T00:00:00Z", "g": null, "h": "東京", "i": "done"}]
+
+stderr:
+<empty>

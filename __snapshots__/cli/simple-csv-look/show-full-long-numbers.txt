@@ -1,0 +1,13 @@
+$ simple-csv-look --no-number-ellipsis
+stdin:
+name,value
+large,12345678901234567890
+
+exit code: 0
+stdout:
+| name  |                      value |
+| ----- | -------------------------- |
+| large | 12,345,678,901,234,567,890 |
+
+stderr:
+<empty>

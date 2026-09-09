@@ -1,0 +1,16 @@
+$ simple-csv-grep -c 1 -r '.*' --linenumbers
+stdin:
+item,amount
+book,12.50
+pen,0.75
+refund,-3.25
+
+exit code: 0
+stdout:
+line_numbers,item,amount
+1,book,12.50
+2,pen,0.75
+3,refund,-3.25
+
+stderr:
+<empty>

@@ -1,0 +1,17 @@
+$ simple-csv-sort --no-inference -c 1 --no-header-row
+stdin:
+name,symbol
+success,✅
+warning,⚠️
+rocket,🚀
+
+exit code: 0
+stdout:
+a,b
+name,symbol
+rocket,🚀
+success,✅
+warning,⚠️
+
+stderr:
+<empty>

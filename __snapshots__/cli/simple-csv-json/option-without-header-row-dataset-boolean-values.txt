@@ -1,0 +1,13 @@
+$ simple-csv-json --no-inference --no-header-row
+stdin:
+feature,enabled
+alpha,true
+beta,false
+gamma,TRUE
+
+exit code: 0
+stdout:
+[{"a": "feature", "b": "enabled"}, {"a": "alpha", "b": "true"}, {"a": "beta", "b": "false"}, {"a": "gamma", "b": "TRUE"}]
+
+stderr:
+<empty>

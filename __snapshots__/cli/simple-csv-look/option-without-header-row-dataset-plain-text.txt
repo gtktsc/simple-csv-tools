@@ -1,0 +1,16 @@
+$ simple-csv-look --no-inference --max-rows 5 --no-header-row
+stdin:
+name,category
+Ada,engineer
+Grace,scientist
+
+exit code: 0
+stdout:
+| a     | b         |
+| ----- | --------- |
+| name  | category  |
+| Ada   | engineer  |
+| Grace | scientist |
+
+stderr:
+<empty>

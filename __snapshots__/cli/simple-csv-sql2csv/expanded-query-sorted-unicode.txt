@@ -1,0 +1,10 @@
+$ simple-csv-sql2csv --query 'select '\''東京'\'' as value union all select '\''Łódź'\'' union all select '\''Ada'\'' order by value'
+exit code: 0
+stdout:
+value
+Ada
+Łódź
+東京
+
+stderr:
+<empty>

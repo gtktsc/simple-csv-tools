@@ -1,0 +1,14 @@
+$ simple-csv-stack tests/fixtures/snapshot_events.csv tests/fixtures/snapshot_metrics.csv
+exit code: 0
+stdout:
+entity_id,event,at,detail,count,ratio,observed_at
+001,created,2024-02-29T12:00:00Z,ready,,,
+001,updated,2026-07-22T10:30:00Z,"line one
+line two",,,
+003,disabled,1970-01-01T00:00:00Z,,,,
+001,,,,10,0.50,2026-07-22T08:15:30Z
+002,,,,-2,3.14159,2024-02-29T23:59:59Z
+004,,,,0,,1970-01-01T00:00:00Z
+
+stderr:
+<empty>

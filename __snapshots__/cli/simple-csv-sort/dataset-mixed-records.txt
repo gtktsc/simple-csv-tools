@@ -1,0 +1,14 @@
+$ simple-csv-sort --no-inference -c 1
+stdin:
+name,count,ratio,enabled,on,at,note
+Ada,10,0.25,true,2026-07-22,2026-07-22T08:15:30Z,ready
+東京,-2,3.5,false,2024-02-29,2024-02-29T23:59:59Z,
+
+exit code: 0
+stdout:
+name,count,ratio,enabled,on,at,note
+Ada,10,0.25,true,2026-07-22,2026-07-22T08:15:30Z,ready
+東京,-2,3.5,false,2024-02-29,2024-02-29T23:59:59Z,
+
+stderr:
+<empty>

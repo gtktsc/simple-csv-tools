@@ -1,0 +1,16 @@
+$ simple-csv-clean --length-mismatch
+stdin:
+name,delta
+loss,-12
+flat,0
+gain,+8
+
+exit code: 0
+stdout:
+name,delta
+loss,-12
+flat,0
+gain,+8
+
+stderr:
+<empty>

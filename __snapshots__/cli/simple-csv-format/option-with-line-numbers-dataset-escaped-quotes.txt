@@ -1,0 +1,14 @@
+$ simple-csv-format --linenumbers
+stdin:
+speaker,quote
+Ada,"That ""engine"" works"
+Grace,"Ship it"
+
+exit code: 0
+stdout:
+line_number,speaker,quote
+1,Ada,"That ""engine"" works"
+2,Grace,Ship it
+
+stderr:
+<empty>

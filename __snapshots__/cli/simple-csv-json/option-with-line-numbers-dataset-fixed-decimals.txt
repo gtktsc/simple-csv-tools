@@ -1,0 +1,13 @@
+$ simple-csv-json --no-inference --linenumbers
+stdin:
+item,amount
+book,12.50
+pen,0.75
+refund,-3.25
+
+exit code: 0
+stdout:
+[{"item": "book", "amount": "12.50"}, {"item": "pen", "amount": "0.75"}, {"item": "refund", "amount": "-3.25"}]
+
+stderr:
+<empty>

@@ -1,0 +1,17 @@
+$ simple-csv-look --max-rows 2 --max-columns 2
+stdin:
+region,product,amount
+north,book,12.50
+south,pen,3.25
+north,pen,4.75
+west,book,8.00
+
+exit code: 0
+stdout:
+| region | product | ... |
+| ------ | ------- | --- |
+| north  | book    | ... |
+| south  | pen     | ... |
+
+stderr:
+<empty>

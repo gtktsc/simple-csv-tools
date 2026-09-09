@@ -1,0 +1,12 @@
+$ simple-csv-cut --tabs -c 'name,score'
+stdin:
+name	status	score
+Ada	active	10
+
+exit code: 0
+stdout:
+name,score
+Ada,10
+
+stderr:
+<empty>

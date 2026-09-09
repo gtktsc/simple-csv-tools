@@ -1,0 +1,16 @@
+$ simple-csv-sort --no-inference -c 1 --add-bom
+stdin:
+name,count
+alpha,1
+beta,42
+gamma,9000
+
+exit code: 0
+stdout:
+﻿name,count
+alpha,1
+beta,42
+gamma,9000
+
+stderr:
+<empty>

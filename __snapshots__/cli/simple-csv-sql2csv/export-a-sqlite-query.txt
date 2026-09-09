@@ -1,0 +1,9 @@
+$ simple-csv-sql2csv --query 'select 1 as value union all select 2 as value'
+exit code: 0
+stdout:
+value
+1
+2
+
+stderr:
+<empty>

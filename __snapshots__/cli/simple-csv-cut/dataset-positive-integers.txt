@@ -1,0 +1,16 @@
+$ simple-csv-cut -c 1
+stdin:
+name,count
+alpha,1
+beta,42
+gamma,9000
+
+exit code: 0
+stdout:
+name
+alpha
+beta
+gamma
+
+stderr:
+<empty>

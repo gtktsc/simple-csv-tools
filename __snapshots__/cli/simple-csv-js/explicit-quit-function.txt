@@ -1,0 +1,13 @@
+$ simple-csv-js tests/fixtures/dummy.csv
+stdin:
+reader.lineNumber
+quit()
+
+exit code: 0
+stdout:
+simple-csv-js> 0
+simple-csv-js> undefined
+simple-csv-js> 
+
+stderr:
+simple-csv-js: loaded "tests/fixtures/dummy.csv" as reader. JavaScript REPL; use .exit or Ctrl-D to quit.

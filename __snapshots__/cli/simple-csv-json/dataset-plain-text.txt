@@ -1,0 +1,12 @@
+$ simple-csv-json --no-inference
+stdin:
+name,category
+Ada,engineer
+Grace,scientist
+
+exit code: 0
+stdout:
+[{"name": "Ada", "category": "engineer"}, {"name": "Grace", "category": "scientist"}]
+
+stderr:
+<empty>

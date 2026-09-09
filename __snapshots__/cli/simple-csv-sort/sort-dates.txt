@@ -1,0 +1,16 @@
+$ simple-csv-sort -c date -y 0
+stdin:
+name,date
+new,2026-07-22
+old,2020-01-01
+mid,2024-05-10
+
+exit code: 0
+stdout:
+name,date
+old,2020-01-01
+mid,2024-05-10
+new,2026-07-22
+
+stderr:
+<empty>

@@ -1,0 +1,8 @@
+$ simple-csv-sql2csv --query 'select '\''left,right'\'' as comma, '\''quoted "value"'\'' as quote'
+exit code: 0
+stdout:
+comma,quote
+"left,right","quoted ""value"""
+
+stderr:
+<empty>

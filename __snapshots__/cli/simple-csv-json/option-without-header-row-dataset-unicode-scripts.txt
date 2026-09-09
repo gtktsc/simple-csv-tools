@@ -1,0 +1,14 @@
+$ simple-csv-json --no-inference --no-header-row
+stdin:
+city,country
+Łódź,Polska
+東京,日本
+القاهرة,مصر
+Zürich,Schweiz
+
+exit code: 0
+stdout:
+[{"a": "city", "b": "country"}, {"a": "Łódź", "b": "Polska"}, {"a": "東京", "b": "日本"}, {"a": "القاهرة", "b": "مصر"}, {"a": "Zürich", "b": "Schweiz"}]
+
+stderr:
+<empty>

@@ -1,0 +1,13 @@
+$ simple-csv-json --no-inference --no-header-row
+stdin:
+event,on
+launch,2026-07-22
+epoch,1970-01-01
+leap,2024-02-29
+
+exit code: 0
+stdout:
+[{"a": "event", "b": "on"}, {"a": "launch", "b": "2026-07-22"}, {"a": "epoch", "b": "1970-01-01"}, {"a": "leap", "b": "2024-02-29"}]
+
+stderr:
+<empty>

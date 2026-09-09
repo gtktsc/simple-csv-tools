@@ -1,0 +1,16 @@
+$ simple-csv-sql --snifflimit 0 --query 'select * from stdin'
+stdin:
+sample,value
+tiny,1.2e-7
+large,6.022e23
+negative,-4.5E+3
+
+exit code: 0
+stdout:
+sample,value
+tiny,1.2e-07
+large,6.022e+23
+negative,-4500.0
+
+stderr:
+<empty>

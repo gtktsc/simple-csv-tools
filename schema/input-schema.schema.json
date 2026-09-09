@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/gtktsc/simple-csv-tools/schema/input-schema.schema.json",
+  "title": "simple-csv-tools input schema",
+  "type": "object",
+  "additionalProperties": {
+    "oneOf": [
+      { "$ref": "#/$defs/text" },
+      { "$ref": "#/$defs/integer" },
+      { "$ref": "#/$defs/number" },
+      { "$ref": "#/$defs/boolean" },
+      { "$ref": "#/$defs/date" },
+      { "$ref": "#/$defs/datetime" },
+      { "$ref": "#/$defs/decimal" }
+    ]
+  },
+  "$defs": {
+    "base": {
+      "type": "object",
+      "properties": {
+        "required": { "type": "boolean", "default": false }
+      }
+    },
+    "text": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "properties": { "type": { "const": "text" } },
+          "required": ["type"]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "integer": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "properties": { "type": { "const": "integer" } },
+          "required": ["type"]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "number": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "properties": { "type": { "const": "number" } },
+          "required": ["type"]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "boolean": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "properties": { "type": { "const": "boolean" } },
+          "required": ["type"]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "date": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "properties": {
+            "type": { "const": "date" },
+            "format": { "type": "string", "minLength": 1 }
+          },
+          "required": ["type", "format"]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "datetime": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "properties": {
+            "type": { "const": "datetime" },
+            "format": { "type": "string", "minLength": 1 }
+          },
+          "required": ["type", "format"]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "decimal": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "properties": {
+            "type": { "const": "decimal" },
+            "scale": { "type": "integer", "minimum": 0, "maximum": 38 }
+          },
+          "required": ["type", "scale"]
+        }
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}

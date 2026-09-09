@@ -1,0 +1,12 @@
+$ simple-csv-json --no-inference --add-bom
+stdin:
+name,count,ratio,enabled,on,at,note
+Ada,10,0.25,true,2026-07-22,2026-07-22T08:15:30Z,ready
+東京,-2,3.5,false,2024-02-29,2024-02-29T23:59:59Z,
+
+exit code: 0
+stdout:
+﻿[{"name": "Ada", "count": "10", "ratio": "0.25", "enabled": "true", "on": "2026-07-22", "at": "2026-07-22T08:15:30Z", "note": "ready"}, {"name": "東京", "count": "-2", "ratio": "3.5", "enabled": "false", "on": "2024-02-29", "at": "2024-02-29T23:59:59Z", "note": null}]
+
+stderr:
+<empty>

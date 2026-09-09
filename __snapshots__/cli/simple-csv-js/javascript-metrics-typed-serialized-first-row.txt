@@ -1,0 +1,11 @@
+$ simple-csv-js --typed tests/fixtures/snapshot_metrics.csv
+stdin:
+(() => { const rows = table.rows; return JSON.stringify(rows[0]); })()
+
+exit code: 0
+stdout:
+simple-csv-js> '{"entity_id":"001","count":"10","ratio":"0.50","observed_at":"2026-07-22T08:15:30Z"}'
+simple-csv-js> 
+
+stderr:
+simple-csv-js: loaded "tests/fixtures/snapshot_metrics.csv" as table. JavaScript REPL; use .exit or Ctrl-D to quit.

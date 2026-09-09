@@ -1,0 +1,85 @@
+$ simple-csv-stat --json --indent 2 --snifflimit 0
+stdin:
+name,status,score
+Ada,active,10
+Grace,inactive,12
+Linus,active,8
+
+exit code: 0
+stdout:
+[
+  {
+    "column_id": 1,
+    "column_name": "name",
+    "type": "Text",
+    "nulls": false,
+    "nonnulls": 3,
+    "unique": 3,
+    "len": 5.0,
+    "freq": [
+      {
+        "value": "Ada",
+        "count": 1
+      },
+      {
+        "value": "Grace",
+        "count": 1
+      },
+      {
+        "value": "Linus",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "column_id": 2,
+    "column_name": "status",
+    "type": "Text",
+    "nulls": false,
+    "nonnulls": 3,
+    "unique": 2,
+    "len": 8.0,
+    "freq": [
+      {
+        "value": "active",
+        "count": 2
+      },
+      {
+        "value": "inactive",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "column_id": 3,
+    "column_name": "score",
+    "type": "Number",
+    "nulls": false,
+    "nonnulls": 3,
+    "unique": 3,
+    "min": 8.0,
+    "max": 12.0,
+    "sum": 30.0,
+    "mean": 10.0,
+    "median": 10.0,
+    "stdev": 2.0,
+    "maxprecision": 0,
+    "freq": [
+      {
+        "value": 10.0,
+        "count": 1
+      },
+      {
+        "value": 12.0,
+        "count": 1
+      },
+      {
+        "value": 8.0,
+        "count": 1
+      }
+    ]
+  }
+]
+
+stderr:
+<empty>

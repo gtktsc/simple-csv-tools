@@ -1,0 +1,12 @@
+$ simple-csv-clean --header-normalize-space
+stdin:
+ first   name , last name 
+Ada,Lovelace
+
+exit code: 0
+stdout:
+first name,last name
+Ada,Lovelace
+
+stderr:
+<empty>

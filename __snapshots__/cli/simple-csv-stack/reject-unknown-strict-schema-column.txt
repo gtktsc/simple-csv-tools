@@ -1,0 +1,12 @@
+$ simple-csv-stack --schema tests/fixtures/manifest-lines.schema.json --strict-schema
+stdin:
+id,extra
+01,x
+
+exit code: 1
+stdout:
+<empty>
+
+stderr:
+column is not described by schema: extra
+records: read=0 accepted=0 rejected=0

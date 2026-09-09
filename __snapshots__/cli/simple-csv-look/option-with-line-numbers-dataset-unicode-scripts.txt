@@ -1,0 +1,19 @@
+$ simple-csv-look --no-inference --max-rows 5 --linenumbers
+stdin:
+city,country
+Łódź,Polska
+東京,日本
+القاهرة,مصر
+Zürich,Schweiz
+
+exit code: 0
+stdout:
+| line_numbers | city    | country |
+| ------------ | ------- | ------- |
+| 1            | Łódź    | Polska  |
+| 2            | 東京      | 日本      |
+| 3            | القاهرة | مصر     |
+| 4            | Zürich  | Schweiz |
+
+stderr:
+<empty>

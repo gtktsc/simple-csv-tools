@@ -1,0 +1,16 @@
+$ simple-csv-cut -c 1 --linenumbers
+stdin:
+event,on
+launch,2026-07-22
+epoch,1970-01-01
+leap,2024-02-29
+
+exit code: 0
+stdout:
+line_number,event
+1,launch
+2,epoch
+3,leap
+
+stderr:
+<empty>

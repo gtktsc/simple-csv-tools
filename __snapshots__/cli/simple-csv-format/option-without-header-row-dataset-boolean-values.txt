@@ -1,0 +1,17 @@
+$ simple-csv-format --no-header-row
+stdin:
+feature,enabled
+alpha,true
+beta,false
+gamma,TRUE
+
+exit code: 0
+stdout:
+a,b
+feature,enabled
+alpha,true
+beta,false
+gamma,TRUE
+
+stderr:
+<empty>

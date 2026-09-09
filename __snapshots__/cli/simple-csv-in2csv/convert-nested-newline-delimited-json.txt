@@ -1,0 +1,8 @@
+$ simple-csv-in2csv --format ndjson --no-inference tests/fixtures/nested_records.ndjson
+exit code: 0
+stdout:
+id,user/name,user/age,tags/0,tags/1
+1,Ann,5,x,y
+
+stderr:
+<empty>

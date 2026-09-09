@@ -1,0 +1,18 @@
+$ simple-csv-sort -c name --no-inference
+stdin:
+name,value
+beta,2
+Alpha,10
+alpha,1
+gamma,
+
+exit code: 0
+stdout:
+name,value
+Alpha,10
+alpha,1
+beta,2
+gamma,
+
+stderr:
+<empty>

@@ -1,0 +1,16 @@
+$ simple-csv-sql --snifflimit 0 --query 'select * from stdin' --add-bom
+stdin:
+name,count
+alpha,1
+beta,42
+gamma,9000
+
+exit code: 0
+stdout:
+﻿name,count
+alpha,1.0
+beta,42.0
+gamma,9000.0
+
+stderr:
+<empty>

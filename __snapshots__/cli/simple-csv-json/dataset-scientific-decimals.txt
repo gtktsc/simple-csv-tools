@@ -1,0 +1,13 @@
+$ simple-csv-json --no-inference
+stdin:
+sample,value
+tiny,1.2e-7
+large,6.022e23
+negative,-4.5E+3
+
+exit code: 0
+stdout:
+[{"sample": "tiny", "value": "1.2e-7"}, {"sample": "large", "value": "6.022e23"}, {"sample": "negative", "value": "-4.5E+3"}]
+
+stderr:
+<empty>

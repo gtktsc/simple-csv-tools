@@ -1,0 +1,11 @@
+$ simple-csv-stack --no-header-row tests/fixtures/no_header_two_col.csv tests/fixtures/no_header_two_col.csv
+exit code: 0
+stdout:
+a,b
+c,d
+e,f
+c,d
+e,f
+
+stderr:
+<empty>

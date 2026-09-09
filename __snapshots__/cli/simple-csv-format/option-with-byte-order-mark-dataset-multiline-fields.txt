@@ -1,0 +1,16 @@
+$ simple-csv-format --add-bom
+stdin:
+id,note
+1,"first line
+second line"
+2,"single line"
+
+exit code: 0
+stdout:
+﻿id,note
+1,"first line
+second line"
+2,single line
+
+stderr:
+<empty>

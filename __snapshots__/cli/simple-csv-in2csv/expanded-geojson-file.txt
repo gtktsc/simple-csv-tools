@@ -1,0 +1,9 @@
+$ simple-csv-in2csv --format geojson --add-bom tests/fixtures/points.geojson
+exit code: 0
+stdout:
+﻿id,name,value,geojson,type,longitude,latitude
+,Warsaw,1,"{""type"": ""Point"", ""coordinates"": [21.01, 52.23]}",Point,21.01,52.23
+,Paris,2,"{""type"": ""Point"", ""coordinates"": [2.35, 48.85]}",Point,2.35,48.85
+
+stderr:
+<empty>

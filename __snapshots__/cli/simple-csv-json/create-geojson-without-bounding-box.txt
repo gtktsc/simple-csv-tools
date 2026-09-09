@@ -1,0 +1,12 @@
+$ simple-csv-json --lat lat --lon lon --no-bbox
+stdin:
+name,lat,lon
+Warsaw,52.23,21.01
+Paris,48.85,2.35
+
+exit code: 0
+stdout:
+{"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {"name": "Warsaw"}, "geometry": {"type": "Point", "coordinates": [21.01, 52.23]}}, {"type": "Feature", "properties": {"name": "Paris"}, "geometry": {"type": "Point", "coordinates": [2.35, 48.85]}}]}
+
+stderr:
+<empty>

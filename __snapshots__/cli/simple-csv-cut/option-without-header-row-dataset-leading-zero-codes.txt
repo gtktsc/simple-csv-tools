@@ -1,0 +1,17 @@
+$ simple-csv-cut -c 1 --no-header-row
+stdin:
+code,name
+001,Ada
+010,Grace
+100,Linus
+
+exit code: 0
+stdout:
+a
+code
+001
+010
+100
+
+stderr:
+<empty>

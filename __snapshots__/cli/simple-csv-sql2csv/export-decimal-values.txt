@@ -1,0 +1,8 @@
+$ simple-csv-sql2csv --query 'select 3.14159 as pi, 2.71828 as e'
+exit code: 0
+stdout:
+pi,e
+3.14159,2.71828
+
+stderr:
+<empty>

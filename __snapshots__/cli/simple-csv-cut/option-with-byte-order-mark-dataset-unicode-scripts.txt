@@ -1,0 +1,18 @@
+$ simple-csv-cut -c 1 --add-bom
+stdin:
+city,country
+Łódź,Polska
+東京,日本
+القاهرة,مصر
+Zürich,Schweiz
+
+exit code: 0
+stdout:
+﻿city
+Łódź
+東京
+القاهرة
+Zürich
+
+stderr:
+<empty>

@@ -1,0 +1,9 @@
+$ simple-csv-in2csv --format fixed --schema tests/fixtures/fixed_schema.csv --add-bom tests/fixtures/fixed_width.txt
+exit code: 0
+stdout:
+﻿name,age
+Alice,030
+Bob,041
+
+stderr:
+<empty>

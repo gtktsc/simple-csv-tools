@@ -1,0 +1,12 @@
+$ simple-csv-stat --count --snifflimit 0 --add-bom
+stdin:
+name,value\r
+alpha,1\r
+beta,2\r
+
+exit code: 0
+stdout:
+﻿2
+
+stderr:
+<empty>

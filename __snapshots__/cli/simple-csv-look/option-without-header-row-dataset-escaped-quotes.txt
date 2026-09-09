@@ -1,0 +1,16 @@
+$ simple-csv-look --no-inference --max-rows 5 --no-header-row
+stdin:
+speaker,quote
+Ada,"That ""engine"" works"
+Grace,"Ship it"
+
+exit code: 0
+stdout:
+| a       | b                   |
+| ------- | ------------------- |
+| speaker | quote               |
+| Ada     | That "engine" works |
+| Grace   | Ship it             |
+
+stderr:
+<empty>

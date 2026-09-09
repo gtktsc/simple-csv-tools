@@ -1,0 +1,14 @@
+$ simple-csv-sql --snifflimit 0 --query 'select * from stdin'
+stdin:
+name,note
+ Ada , padded 
+Grace,"  preserved  "
+
+exit code: 0
+stdout:
+name,note
+ Ada , padded 
+Grace,  preserved  
+
+stderr:
+<empty>

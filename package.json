@@ -1,0 +1,131 @@
+{
+  "name": "simple-csv-tools",
+  "version": "1.0.0",
+  "description": "TypeScript CSV command-line tools and utilities",
+  "keywords": [
+    "csv",
+    "cli",
+    "data",
+    "typescript"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gtktsc/simple-csv-tools.git"
+  },
+  "homepage": "https://github.com/gtktsc/simple-csv-tools#readme",
+  "bugs": {
+    "url": "https://github.com/gtktsc/simple-csv-tools/issues"
+  },
+  "type": "module",
+  "bin": {
+    "simple-csv-clean": "dist/bin/csvclean.js",
+    "simple-csv-cut": "dist/bin/csvcut.js",
+    "simple-csv-format": "dist/bin/csvformat.js",
+    "simple-csv-grep": "dist/bin/csvgrep.js",
+    "simple-csv-join": "dist/bin/csvjoin.js",
+    "simple-csv-json": "dist/bin/csvjson.js",
+    "simple-csv-js": "dist/bin/csvjs.js",
+    "simple-csv-look": "dist/bin/csvlook.js",
+    "simple-csv-sort": "dist/bin/csvsort.js",
+    "simple-csv-sql": "dist/bin/csvsql.js",
+    "simple-csv-stack": "dist/bin/csvstack.js",
+    "simple-csv-stat": "dist/bin/csvstat.js",
+    "simple-csv-in2csv": "dist/bin/in2csv.js",
+    "simple-csv-sql2csv": "dist/bin/sql2csv.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./convert": {
+      "types": "./dist/convert.d.ts",
+      "import": "./dist/convert.js"
+    },
+    "./sql": {
+      "types": "./dist/adapters/sql/index.d.ts",
+      "import": "./dist/adapters/sql/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "schema"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "check": "npm run lint && npm test && npm run check-exports",
+    "check-exports": "node --import tsx scripts/test-package.ts",
+    "examples": "node --import tsx src/scripts/show-examples.ts",
+    "lint": "prettier --check . && tsc -p tsconfig.json --noEmit && eslint . --max-warnings 0",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run check",
+    "snapshots": "node --import tsx scripts/generate-snapshot-baseline.ts",
+    "test": "vitest run tests/unit tests/integration --coverage.enabled --coverage.provider=v8 && npm run build && vitest run tests/e2e && node --import tsx scripts/test-bounded-memory.ts",
+    "test:watch": "vitest tests/unit tests/integration"
+  },
+  "dependencies": {
+    "@e965/xlsx": "^0.20.3",
+    "@mongodb-js/zstd": "^7.0.0",
+    "@napi-rs/lzma": "^1.4.5",
+    "csv-parse": "^6.1.0",
+    "csv-stringify": "^6.6.0",
+    "iconv-lite": "^0.7.0",
+    "yargs": "^18.0.0"
+  },
+  "peerDependencies": {
+    "mssql": "^12.7.0",
+    "mysql2": "^3.22.6",
+    "oracledb": "^7.0.0",
+    "pg": "^8.22.0"
+  },
+  "peerDependenciesMeta": {
+    "mssql": {
+      "optional": true
+    },
+    "mysql2": {
+      "optional": true
+    },
+    "oracledb": {
+      "optional": true
+    },
+    "pg": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@eslint/js": "^10.0.1",
+    "@types/mssql": "^12.3.0",
+    "@types/node": "^22.20.1",
+    "@types/oracledb": "^7.0.1",
+    "@types/pg": "^8.20.0",
+    "@types/yargs": "^17.0.35",
+    "@vitest/coverage-v8": "^4.1.10",
+    "eslint": "^10.6.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-import-x": "^4.17.1",
+    "eslint-plugin-jsdoc": "^63.2.0",
+    "execa": "^9.6.0",
+    "globals": "^17.7.0",
+    "mssql": "^12.7.0",
+    "mysql2": "^3.22.6",
+    "oracledb": "^7.0.0",
+    "pg": "^8.22.0",
+    "prettier": "^3.5.3",
+    "tsdown": "^0.21.7",
+    "tsx": "^4.21.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.63.0",
+    "vitest": "^4.0.0"
+  }
+}

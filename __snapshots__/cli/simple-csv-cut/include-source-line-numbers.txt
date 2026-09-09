@@ -1,0 +1,16 @@
+$ simple-csv-cut --linenumbers -c 'name,score'
+stdin:
+name,status,score
+Ada,active,10
+Grace,inactive,12
+Linus,active,8
+
+exit code: 0
+stdout:
+line_number,name,score
+1,Ada,10
+2,Grace,12
+3,Linus,8
+
+stderr:
+<empty>

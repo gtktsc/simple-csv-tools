@@ -1,0 +1,14 @@
+$ simple-csv-sql --snifflimit 0 --query 'select * from stdin' --add-bom
+stdin:
+speaker,quote
+Ada,"That ""engine"" works"
+Grace,"Ship it"
+
+exit code: 0
+stdout:
+﻿speaker,quote
+Ada,"That ""engine"" works"
+Grace,Ship it
+
+stderr:
+<empty>

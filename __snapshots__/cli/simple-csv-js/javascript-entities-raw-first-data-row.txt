@@ -1,0 +1,19 @@
+$ simple-csv-js tests/fixtures/snapshot_entities.csv
+stdin:
+(() => { const rows = [...reader]; return rows[1]; })()
+
+exit code: 0
+stdout:
+simple-csv-js> [
+  '001',
+  'Łukasz',
+  'true',
+  '2024-02-29',
+  '2024-02-29T12:00:00Z',
+  '12.50',
+  'first line\nsecond line'
+]
+simple-csv-js> 
+
+stderr:
+simple-csv-js: loaded "tests/fixtures/snapshot_entities.csv" as reader. JavaScript REPL; use .exit or Ctrl-D to quit.

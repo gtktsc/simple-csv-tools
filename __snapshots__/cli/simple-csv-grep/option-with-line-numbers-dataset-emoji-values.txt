@@ -1,0 +1,16 @@
+$ simple-csv-grep -c 1 -r '.*' --linenumbers
+stdin:
+name,symbol
+success,✅
+warning,⚠️
+rocket,🚀
+
+exit code: 0
+stdout:
+line_numbers,name,symbol
+1,success,✅
+2,warning,⚠️
+3,rocket,🚀
+
+stderr:
+<empty>

@@ -1,0 +1,11 @@
+$ simple-csv-in2csv --format json
+stdin:
+[{"item":"book","amount":12.5},{"item":"pen","amount":0.75}]
+exit code: 0
+stdout:
+item,amount
+book,12.5
+pen,0.75
+
+stderr:
+<empty>

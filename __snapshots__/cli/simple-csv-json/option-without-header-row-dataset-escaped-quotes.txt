@@ -1,0 +1,12 @@
+$ simple-csv-json --no-inference --no-header-row
+stdin:
+speaker,quote
+Ada,"That ""engine"" works"
+Grace,"Ship it"
+
+exit code: 0
+stdout:
+[{"a": "speaker", "b": "quote"}, {"a": "Ada", "b": "That \"engine\" works"}, {"a": "Grace", "b": "Ship it"}]
+
+stderr:
+<empty>

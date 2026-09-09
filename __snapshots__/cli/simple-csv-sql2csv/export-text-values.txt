@@ -1,0 +1,9 @@
+$ simple-csv-sql2csv --query 'select '\''Ada'\'' as name union all select '\''Grace'\'' as name'
+exit code: 0
+stdout:
+name
+Ada
+Grace
+
+stderr:
+<empty>

@@ -1,0 +1,14 @@
+$ simple-csv-sql --snifflimit 0 --query 'select count(*) as total from stdin'
+stdin:
+name,status,score
+Ada,active,10
+Grace,inactive,12
+Linus,active,8
+
+exit code: 0
+stdout:
+total
+3
+
+stderr:
+<empty>

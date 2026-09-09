@@ -1,0 +1,10 @@
+$ simple-csv-in2csv --format geojson
+stdin:
+{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"name":"Łódź","count":2},"geometry":{"type":"Point","coordinates":[19.46,51.76]}}]}
+exit code: 0
+stdout:
+id,name,count,geojson,type,longitude,latitude
+,Łódź,2,"{""type"": ""Point"", ""coordinates"": [19.46, 51.76]}",Point,19.46,51.76
+
+stderr:
+<empty>

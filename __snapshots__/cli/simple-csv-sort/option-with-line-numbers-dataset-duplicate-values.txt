@@ -1,0 +1,18 @@
+$ simple-csv-sort --no-inference -c 1 --linenumbers
+stdin:
+group,value
+alpha,1
+alpha,1
+beta,2
+beta,2
+
+exit code: 0
+stdout:
+line_number,group,value
+1,alpha,1
+2,alpha,1
+3,beta,2
+4,beta,2
+
+stderr:
+<empty>

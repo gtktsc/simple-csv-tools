@@ -1,0 +1,14 @@
+$ simple-csv-sql --snifflimit 0 --query 'select * from stdin' --linenumbers
+stdin:
+name,value
+max-safe,9007199254740991
+beyond-safe,9007199254740993
+
+exit code: 0
+stdout:
+name,value
+max-safe,9007199254740991.0
+beyond-safe,9007199254740992.0
+
+stderr:
+<empty>

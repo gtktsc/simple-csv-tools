@@ -1,0 +1,8 @@
+$ simple-csv-sql2csv --query 'select null as missing, '\'''\'' as empty_value'
+exit code: 0
+stdout:
+missing,empty_value
+,
+
+stderr:
+<empty>

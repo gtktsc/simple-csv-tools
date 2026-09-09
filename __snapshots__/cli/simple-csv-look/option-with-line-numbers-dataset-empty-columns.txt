@@ -1,0 +1,17 @@
+$ simple-csv-look --no-inference --max-rows 5 --linenumbers
+stdin:
+name,left,right
+Ada,,
+Grace,,
+Linus,value,
+
+exit code: 0
+stdout:
+| line_numbers | name  | left  | right |
+| ------------ | ----- | ----- | ----- |
+| 1            | Ada   |       |       |
+| 2            | Grace |       |       |
+| 3            | Linus | value |       |
+
+stderr:
+<empty>

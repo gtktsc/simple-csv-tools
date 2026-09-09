@@ -1,0 +1,16 @@
+$ simple-csv-cut -c 1 --add-bom
+stdin:
+name,symbol
+success,✅
+warning,⚠️
+rocket,🚀
+
+exit code: 0
+stdout:
+﻿name
+success
+warning
+rocket
+
+stderr:
+<empty>

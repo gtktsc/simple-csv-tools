@@ -1,0 +1,15 @@
+$ simple-csv-look --no-inference --max-rows 5 --add-bom
+stdin:
+name,address
+Ada,"London, England"
+Grace,"New York, USA"
+
+exit code: 0
+stdout:
+﻿| name  | address         |
+| ----- | --------------- |
+| Ada   | London, England |
+| Grace | New York, USA   |
+
+stderr:
+<empty>

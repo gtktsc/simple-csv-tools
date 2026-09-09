@@ -1,0 +1,17 @@
+$ simple-csv-sort --no-inference -c 1 --no-header-row
+stdin:
+name,note,value
+Ada,,10
+Grace,NA,
+Linus,null,0
+
+exit code: 0
+stdout:
+a,b,c
+Ada,,10
+Grace,,
+Linus,,0
+name,note,value
+
+stderr:
+<empty>

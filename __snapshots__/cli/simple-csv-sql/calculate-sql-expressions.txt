@@ -1,0 +1,16 @@
+$ simple-csv-sql --snifflimit 0 --query 'select name, score * 2 as doubled from stdin order by name'
+stdin:
+name,status,score
+Ada,active,10
+Grace,inactive,12
+Linus,active,8
+
+exit code: 0
+stdout:
+name,doubled
+Ada,20
+Grace,24
+Linus,16
+
+stderr:
+<empty>

@@ -1,0 +1,18 @@
+$ simple-csv-sort -c value -y 0
+stdin:
+name,value
+beta,2
+Alpha,10
+alpha,1
+gamma,
+
+exit code: 0
+stdout:
+name,value
+alpha,1
+beta,2
+Alpha,10
+gamma,
+
+stderr:
+<empty>

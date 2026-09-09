@@ -1,0 +1,9 @@
+$ simple-csv-sql2csv --linenumbers --query 'select '\''Ada'\'' as name, 10 as score union all select '\''Grace'\'', 12'
+exit code: 0
+stdout:
+line_number,name,score
+1,Ada,10
+2,Grace,12
+
+stderr:
+<empty>

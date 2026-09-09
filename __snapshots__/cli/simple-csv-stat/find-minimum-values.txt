@@ -1,0 +1,15 @@
+$ simple-csv-stat --min --snifflimit 0
+stdin:
+name,status,score
+Ada,active,10
+Grace,inactive,12
+Linus,active,8
+
+exit code: 0
+stdout:
+  1. name: None
+  2. status: None
+  3. score: 8
+
+stderr:
+<empty>

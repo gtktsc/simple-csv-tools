@@ -1,0 +1,9 @@
+$ simple-csv-stack --inputs tests/fixtures/manifest-sources.csv --path-column line_file --metadata 'source_key,month,one_off' --schema tests/fixtures/manifest-lines.schema.json
+exit code: 0
+stdout:
+source_key,month,one_off,id,amount,b_only,a_only
+B,8,False,02,2.34,B,
+A,7,True,01,1.20,,A
+
+stderr:
+records: read=2 accepted=2 rejected=0

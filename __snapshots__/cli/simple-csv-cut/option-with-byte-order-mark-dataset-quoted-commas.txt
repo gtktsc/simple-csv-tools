@@ -1,0 +1,14 @@
+$ simple-csv-cut -c 1 --add-bom
+stdin:
+name,address
+Ada,"London, England"
+Grace,"New York, USA"
+
+exit code: 0
+stdout:
+﻿name
+Ada
+Grace
+
+stderr:
+<empty>

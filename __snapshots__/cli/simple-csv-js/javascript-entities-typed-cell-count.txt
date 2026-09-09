@@ -1,0 +1,11 @@
+$ simple-csv-js --typed tests/fixtures/snapshot_entities.csv
+stdin:
+(() => { const rows = table.rows; return rows.flatMap((row) => Object.values(row)).length; })()
+
+exit code: 0
+stdout:
+simple-csv-js> 21
+simple-csv-js> 
+
+stderr:
+simple-csv-js: loaded "tests/fixtures/snapshot_entities.csv" as table. JavaScript REPL; use .exit or Ctrl-D to quit.

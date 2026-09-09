@@ -1,0 +1,15 @@
+$ simple-csv-js --typed tests/fixtures/snapshot_labels.csv
+stdin:
+(() => { const rows = table.rows; return rows.map((row) => Object.fromEntries(Object.entries(row).sort())); })()
+
+exit code: 0
+stdout:
+simple-csv-js> [
+  { code: '001', description: 'quoted, value', label: 'alpha' },
+  { code: '002', description: '', label: 'beta' },
+  { code: '004', description: 'unicode', label: 'γεια' }
+]
+simple-csv-js> 
+
+stderr:
+simple-csv-js: loaded "tests/fixtures/snapshot_labels.csv" as table. JavaScript REPL; use .exit or Ctrl-D to quit.

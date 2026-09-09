@@ -1,0 +1,17 @@
+$ simple-csv-sql --snifflimit 0 --query 'select region, printf('\''%.2f'\'', sum(amount)) as total from stdin group by region order by region'
+stdin:
+region,product,amount
+north,book,12.50
+south,pen,3.25
+north,pen,4.75
+west,book,8.00
+
+exit code: 0
+stdout:
+region,total
+north,17.25
+south,3.25
+west,8.00
+
+stderr:
+<empty>

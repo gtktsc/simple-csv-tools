@@ -1,0 +1,13 @@
+$ simple-csv-clean --length-mismatch --skip-lines 1
+stdin:
+generated report
+a,b
+1,2
+
+exit code: 0
+stdout:
+a,b
+1,2
+
+stderr:
+<empty>

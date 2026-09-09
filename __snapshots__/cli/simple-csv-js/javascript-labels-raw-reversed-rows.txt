@@ -1,0 +1,16 @@
+$ simple-csv-js tests/fixtures/snapshot_labels.csv
+stdin:
+(() => { const rows = [...reader]; return rows.toReversed(); })()
+
+exit code: 0
+stdout:
+simple-csv-js> [
+  [ '004', 'γεια', 'unicode' ],
+  [ '002', 'beta', '' ],
+  [ '001', 'alpha', 'quoted, value' ],
+  [ 'code', 'label', 'description' ]
+]
+simple-csv-js> 
+
+stderr:
+simple-csv-js: loaded "tests/fixtures/snapshot_labels.csv" as reader. JavaScript REPL; use .exit or Ctrl-D to quit.

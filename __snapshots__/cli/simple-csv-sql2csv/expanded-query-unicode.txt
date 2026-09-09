@@ -1,0 +1,10 @@
+$ simple-csv-sql2csv --query 'select '\''Łódź'\'' as city union all select '\''東京'\'' union all select '\''القاهرة'\'''
+exit code: 0
+stdout:
+city
+Łódź
+東京
+القاهرة
+
+stderr:
+<empty>

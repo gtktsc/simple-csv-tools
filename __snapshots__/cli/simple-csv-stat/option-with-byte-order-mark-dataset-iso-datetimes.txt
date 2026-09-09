@@ -1,0 +1,12 @@
+$ simple-csv-stat --count --snifflimit 0 --add-bom
+stdin:
+event,at
+start,2026-07-22T08:15:30Z
+offset,2024-01-01T12:30:00+02:00
+
+exit code: 0
+stdout:
+﻿2
+
+stderr:
+<empty>

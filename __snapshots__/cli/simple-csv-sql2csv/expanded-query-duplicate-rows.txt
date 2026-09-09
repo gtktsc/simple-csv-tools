@@ -1,0 +1,10 @@
+$ simple-csv-sql2csv --query 'select '\''same'\'' as value union all select '\''same'\'' union all select '\''different'\'''
+exit code: 0
+stdout:
+value
+same
+same
+different
+
+stderr:
+<empty>

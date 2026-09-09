@@ -1,0 +1,16 @@
+$ simple-csv-clean --length-mismatch --no-header-row
+stdin:
+name,left,right
+Ada,,
+Grace,,
+Linus,value,
+
+exit code: 0
+stdout:
+name,left,right
+Ada,,
+Grace,,
+Linus,value,
+
+stderr:
+<empty>

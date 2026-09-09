@@ -1,0 +1,15 @@
+$ simple-csv-look --no-inference --max-rows 5 --linenumbers
+stdin:
+name,count,ratio,enabled,on,at,note
+Ada,10,0.25,true,2026-07-22,2026-07-22T08:15:30Z,ready
+東京,-2,3.5,false,2024-02-29,2024-02-29T23:59:59Z,
+
+exit code: 0
+stdout:
+| line_numbers | name | count | ratio | enabled | on         | at                   | note  |
+| ------------ | ---- | ----- | ----- | ------- | ---------- | -------------------- | ----- |
+| 1            | Ada  | 10    | 0.25  | true    | 2026-07-22 | 2026-07-22T08:15:30Z | ready |
+| 2            | 東京   | -2    | 3.5   | false   | 2024-02-29 | 2024-02-29T23:59:59Z |       |
+
+stderr:
+<empty>

@@ -1,0 +1,11 @@
+$ simple-csv-js --dict tests/fixtures/snapshot_events.csv
+stdin:
+(() => { const rows = [...reader]; return rows.map((row) => JSON.stringify(row).length); })()
+
+exit code: 0
+stdout:
+simple-csv-js> [ 82, 95, 78 ]
+simple-csv-js> 
+
+stderr:
+simple-csv-js: loaded "tests/fixtures/snapshot_events.csv" as reader. JavaScript REPL; use .exit or Ctrl-D to quit.

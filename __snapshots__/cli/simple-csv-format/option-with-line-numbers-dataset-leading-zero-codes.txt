@@ -1,0 +1,16 @@
+$ simple-csv-format --linenumbers
+stdin:
+code,name
+001,Ada
+010,Grace
+100,Linus
+
+exit code: 0
+stdout:
+line_number,code,name
+1,001,Ada
+2,010,Grace
+3,100,Linus
+
+stderr:
+<empty>

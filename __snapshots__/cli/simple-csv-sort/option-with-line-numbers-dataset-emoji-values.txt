@@ -1,0 +1,16 @@
+$ simple-csv-sort --no-inference -c 1 --linenumbers
+stdin:
+name,symbol
+success,✅
+warning,⚠️
+rocket,🚀
+
+exit code: 0
+stdout:
+line_number,name,symbol
+1,rocket,🚀
+2,success,✅
+3,warning,⚠️
+
+stderr:
+<empty>

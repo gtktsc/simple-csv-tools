@@ -1,0 +1,11 @@
+$ simple-csv-in2csv --format json
+stdin:
+[{"name":"Ada","count":7},{"name":"Grace","count":9}]
+exit code: 0
+stdout:
+name,count
+Ada,7
+Grace,9
+
+stderr:
+<empty>

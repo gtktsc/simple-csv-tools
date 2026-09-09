@@ -1,0 +1,12 @@
+$ simple-csv-in2csv --format json --no-inference
+stdin:
+[["name","score"],["Ada",10],["Grace",12]]
+exit code: 0
+stdout:
+0,1
+name,score
+Ada,10
+Grace,12
+
+stderr:
+<empty>

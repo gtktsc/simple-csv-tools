@@ -1,0 +1,13 @@
+$ simple-csv-join -c 'id,entity_id' tests/fixtures/snapshot_entities.csv tests/fixtures/snapshot_events.csv
+exit code: 0
+stdout:
+id,name,active,joined,created_at,balance,note,event,at,detail
+1,Łukasz,True,2024-02-29,2024-02-29T12:00:00+00:00,12.50,"first line
+second line",created,2024-02-29T12:00:00+00:00,ready
+1,Łukasz,True,2024-02-29,2024-02-29T12:00:00+00:00,12.50,"first line
+second line",updated,2026-07-22T10:30:00+00:00,"line one
+line two"
+3,Ada,True,1970-01-01,1970-01-01T00:00:00+00:00,-3.25,,disabled,1970-01-01T00:00:00+00:00,
+
+stderr:
+<empty>

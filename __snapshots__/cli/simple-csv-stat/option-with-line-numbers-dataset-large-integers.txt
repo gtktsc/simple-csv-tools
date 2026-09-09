@@ -1,0 +1,12 @@
+$ simple-csv-stat --count --snifflimit 0 --linenumbers
+stdin:
+name,value
+max-safe,9007199254740991
+beyond-safe,9007199254740993
+
+exit code: 0
+stdout:
+2
+
+stderr:
+<empty>

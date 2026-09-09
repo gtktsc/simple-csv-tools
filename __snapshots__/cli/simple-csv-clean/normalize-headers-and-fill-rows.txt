@@ -1,0 +1,14 @@
+$ simple-csv-clean --header-normalize-space --fill-short-rows --fillvalue unknown
+stdin:
+ first name , score 
+Ada
+Grace,12
+
+exit code: 0
+stdout:
+first name,score
+Ada,unknown
+Grace,12
+
+stderr:
+<empty>

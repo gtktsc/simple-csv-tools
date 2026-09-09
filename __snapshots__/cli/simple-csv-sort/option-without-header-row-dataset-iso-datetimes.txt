@@ -1,0 +1,15 @@
+$ simple-csv-sort --no-inference -c 1 --no-header-row
+stdin:
+event,at
+start,2026-07-22T08:15:30Z
+offset,2024-01-01T12:30:00+02:00
+
+exit code: 0
+stdout:
+a,b
+event,at
+offset,2024-01-01T12:30:00+02:00
+start,2026-07-22T08:15:30Z
+
+stderr:
+<empty>

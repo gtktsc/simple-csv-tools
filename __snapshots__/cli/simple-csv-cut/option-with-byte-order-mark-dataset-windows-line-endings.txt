@@ -1,0 +1,14 @@
+$ simple-csv-cut -c 1 --add-bom
+stdin:
+name,value\r
+alpha,1\r
+beta,2\r
+
+exit code: 0
+stdout:
+﻿name
+alpha
+beta
+
+stderr:
+<empty>

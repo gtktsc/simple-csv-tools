@@ -1,0 +1,14 @@
+$ simple-csv-format --delimiter ';'
+stdin:
+name;score
+Ada;10
+Grace;12
+
+exit code: 0
+stdout:
+name,score
+Ada,10
+Grace,12
+
+stderr:
+<empty>

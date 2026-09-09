@@ -1,0 +1,13 @@
+$ simple-csv-stat --count --snifflimit 0
+stdin:
+name,left,right
+Ada,,
+Grace,,
+Linus,value,
+
+exit code: 0
+stdout:
+3
+
+stderr:
+<empty>

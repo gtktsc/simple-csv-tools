@@ -1,0 +1,13 @@
+$ simple-csv-cut --skip-lines 1 -c name
+stdin:
+generated report
+name,score
+Ada,10
+
+exit code: 0
+stdout:
+name
+Ada
+
+stderr:
+<empty>

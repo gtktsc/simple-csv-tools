@@ -1,0 +1,28 @@
+$ simple-csv-js tests/fixtures/snapshot_events.csv
+stdin:
+(() => { const rows = [...reader]; return rows.flatMap((row, rowIndex) => row.map((value, columnIndex) => [rowIndex, columnIndex, value])); })()
+
+exit code: 0
+stdout:
+simple-csv-js> [
+  [ 0, 0, 'entity_id' ],
+  [ 0, 1, 'event' ],
+  [ 0, 2, 'at' ],
+  [ 0, 3, 'detail' ],
+  [ 1, 0, '001' ],
+  [ 1, 1, 'created' ],
+  [ 1, 2, '2024-02-29T12:00:00Z' ],
+  [ 1, 3, 'ready' ],
+  [ 2, 0, '001' ],
+  [ 2, 1, 'updated' ],
+  [ 2, 2, '2026-07-22T10:30:00Z' ],
+  [ 2, 3, 'line one\nline two' ],
+  [ 3, 0, '003' ],
+  [ 3, 1, 'disabled' ],
+  [ 3, 2, '1970-01-01T00:00:00Z' ],
+  [ 3, 3, '' ]
+]
+simple-csv-js> 
+
+stderr:
+simple-csv-js: loaded "tests/fixtures/snapshot_events.csv" as reader. JavaScript REPL; use .exit or Ctrl-D to quit.

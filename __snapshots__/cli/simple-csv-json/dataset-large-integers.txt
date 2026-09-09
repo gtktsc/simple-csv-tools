@@ -1,0 +1,12 @@
+$ simple-csv-json --no-inference
+stdin:
+name,value
+max-safe,9007199254740991
+beyond-safe,9007199254740993
+
+exit code: 0
+stdout:
+[{"name": "max-safe", "value": "9007199254740991"}, {"name": "beyond-safe", "value": "9007199254740993"}]
+
+stderr:
+<empty>

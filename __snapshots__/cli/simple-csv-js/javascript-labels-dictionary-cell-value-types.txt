@@ -1,0 +1,11 @@
+$ simple-csv-js --dict tests/fixtures/snapshot_labels.csv
+stdin:
+(() => { const rows = [...reader]; return [...new Set(rows.flatMap((row) => Object.values(row)).map((value) => typeof value))]; })()
+
+exit code: 0
+stdout:
+simple-csv-js> [ 'string' ]
+simple-csv-js> 
+
+stderr:
+simple-csv-js: loaded "tests/fixtures/snapshot_labels.csv" as reader. JavaScript REPL; use .exit or Ctrl-D to quit.

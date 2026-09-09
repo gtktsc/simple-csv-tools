@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "declaration": true,
+    "paths": {
+      "@adapters/*": ["./src/adapters/*.ts"],
+      "@api/*": ["./src/api/*.ts"],
+      "@cli/*": ["./src/cli/*.ts"],
+      "@constants": ["./src/constants/index.ts"],
+      "@constants/*": ["./src/constants/*.ts"],
+      "@helpers/*": ["./src/helpers/*.ts"],
+      "@package-version": ["./src/version.ts"],
+      "@services/*": ["./src/services/*.ts"],
+      "@csv-types": ["./src/types/index.ts"],
+      "@csv-types/*": ["./src/types/*.ts"],
+      "@examples/*": ["./src/examples/*.ts"]
+    },
+    "types": ["node"]
+  },
+  "include": [
+    "src/**/*.ts",
+    "scripts/**/*.ts",
+    "tests/**/*.ts",
+    "tsdown.config.ts",
+    "vitest.config.ts"
+  ]
+}

@@ -1,0 +1,13 @@
+$ simple-csv-cut --no-header-row -c 2
+stdin:
+Ada,active,10
+Grace,inactive,12
+
+exit code: 0
+stdout:
+b
+active
+inactive
+
+stderr:
+<empty>

@@ -1,0 +1,18 @@
+$ simple-csv-cut -c 1 --linenumbers
+stdin:
+city,country
+Łódź,Polska
+東京,日本
+القاهرة,مصر
+Zürich,Schweiz
+
+exit code: 0
+stdout:
+line_number,city
+1,Łódź
+2,東京
+3,القاهرة
+4,Zürich
+
+stderr:
+<empty>

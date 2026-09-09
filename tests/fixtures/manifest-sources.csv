@@ -1,0 +1,3 @@
+line_file,source_key,month,one_off
+manifest-lines-b.csv,B,8,false
+manifest-lines-a.csv,A,7,true

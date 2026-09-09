@@ -1,0 +1,14 @@
+$ simple-csv-json --no-inference --add-bom
+stdin:
+city,country
+Łódź,Polska
+東京,日本
+القاهرة,مصر
+Zürich,Schweiz
+
+exit code: 0
+stdout:
+﻿[{"city": "Łódź", "country": "Polska"}, {"city": "東京", "country": "日本"}, {"city": "القاهرة", "country": "مصر"}, {"city": "Zürich", "country": "Schweiz"}]
+
+stderr:
+<empty>

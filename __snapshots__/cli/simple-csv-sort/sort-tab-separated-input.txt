@@ -1,0 +1,16 @@
+$ simple-csv-sort --tabs -c 2 -y 0
+stdin:
+name	score
+Ada	10
+Grace	12
+Linus	8
+
+exit code: 0
+stdout:
+name,score
+Linus,8
+Ada,10
+Grace,12
+
+stderr:
+<empty>

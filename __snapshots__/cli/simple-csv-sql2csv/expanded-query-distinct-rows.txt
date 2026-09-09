@@ -1,0 +1,9 @@
+$ simple-csv-sql2csv --query 'select distinct value from (select 1 as value union all select 1 union all select 2) order by value'
+exit code: 0
+stdout:
+value
+1
+2
+
+stderr:
+<empty>

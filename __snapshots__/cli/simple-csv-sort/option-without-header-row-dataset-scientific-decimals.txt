@@ -1,0 +1,17 @@
+$ simple-csv-sort --no-inference -c 1 --no-header-row
+stdin:
+sample,value
+tiny,1.2e-7
+large,6.022e23
+negative,-4.5E+3
+
+exit code: 0
+stdout:
+a,b
+large,6.022e23
+negative,-4.5E+3
+sample,value
+tiny,1.2e-7
+
+stderr:
+<empty>

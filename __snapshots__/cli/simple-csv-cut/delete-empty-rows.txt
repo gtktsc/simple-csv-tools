@@ -1,0 +1,15 @@
+$ simple-csv-cut -c 'name,score' --delete-empty-rows
+stdin:
+name,status,score
+Ada,active,10
+,,
+Grace,inactive,12
+
+exit code: 0
+stdout:
+name,score
+Ada,10
+Grace,12
+
+stderr:
+<empty>

@@ -1,0 +1,12 @@
+$ simple-csv-clean --length-mismatch --add-bom
+stdin:
+a,b
+1,2
+
+exit code: 0
+stdout:
+﻿a,b
+1,2
+
+stderr:
+<empty>

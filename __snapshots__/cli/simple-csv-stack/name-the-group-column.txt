@@ -1,0 +1,9 @@
+$ simple-csv-stack --groups 'first,second' --group-name source tests/fixtures/dummy.csv tests/fixtures/dummy.csv
+exit code: 0
+stdout:
+source,a,b,c
+first,1,2,3
+second,1,2,3
+
+stderr:
+<empty>

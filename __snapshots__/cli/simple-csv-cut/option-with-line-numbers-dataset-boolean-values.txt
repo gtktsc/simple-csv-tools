@@ -1,0 +1,16 @@
+$ simple-csv-cut -c 1 --linenumbers
+stdin:
+feature,enabled
+alpha,true
+beta,false
+gamma,TRUE
+
+exit code: 0
+stdout:
+line_number,feature
+1,alpha
+2,beta
+3,gamma
+
+stderr:
+<empty>

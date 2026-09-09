@@ -1,0 +1,11 @@
+$ simple-csv-in2csv --format json --no-inference
+stdin:
+[{"id":1,"note":"line one\nline two"}]
+exit code: 0
+stdout:
+id,note
+1,"line one
+line two"
+
+stderr:
+<empty>

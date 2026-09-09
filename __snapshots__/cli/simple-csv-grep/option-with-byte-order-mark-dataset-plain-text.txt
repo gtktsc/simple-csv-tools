@@ -1,0 +1,14 @@
+$ simple-csv-grep -c 1 -r '.*' --add-bom
+stdin:
+name,category
+Ada,engineer
+Grace,scientist
+
+exit code: 0
+stdout:
+﻿name,category
+Ada,engineer
+Grace,scientist
+
+stderr:
+<empty>

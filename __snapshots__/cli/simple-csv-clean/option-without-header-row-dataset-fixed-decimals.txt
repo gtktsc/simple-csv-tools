@@ -1,0 +1,16 @@
+$ simple-csv-clean --length-mismatch --no-header-row
+stdin:
+item,amount
+book,12.50
+pen,0.75
+refund,-3.25
+
+exit code: 0
+stdout:
+item,amount
+book,12.50
+pen,0.75
+refund,-3.25
+
+stderr:
+<empty>

@@ -1,0 +1,20 @@
+$ simple-csv-look --no-inference --max-rows 5 --no-header-row
+stdin:
+city,country
+Łódź,Polska
+東京,日本
+القاهرة,مصر
+Zürich,Schweiz
+
+exit code: 0
+stdout:
+| a       | b       |
+| ------- | ------- |
+| city    | country |
+| Łódź    | Polska  |
+| 東京      | 日本      |
+| القاهرة | مصر     |
+| Zürich  | Schweiz |
+
+stderr:
+<empty>

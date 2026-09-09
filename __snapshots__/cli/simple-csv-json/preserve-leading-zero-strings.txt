@@ -1,0 +1,12 @@
+$ simple-csv-json --no-leading-zeroes
+stdin:
+code,name
+001,Ada
+010,Grace
+
+exit code: 0
+stdout:
+[{"code": "001", "name": "Ada"}, {"code": "010", "name": "Grace"}]
+
+stderr:
+<empty>

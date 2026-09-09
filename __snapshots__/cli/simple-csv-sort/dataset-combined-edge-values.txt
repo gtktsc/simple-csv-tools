@@ -1,0 +1,16 @@
+$ simple-csv-sort --no-inference -c 1
+stdin:
+text,integer,decimal,boolean,date,datetime,nullish,unicode,multiline
+alpha,7,3.14,true,2026-07-22,2026-07-22T10:00:00Z,,Łódź,"line one
+line two"
+beta,-1,-0.01,false,1970-01-01,1970-01-01T00:00:00Z,NA,東京,done
+
+exit code: 0
+stdout:
+text,integer,decimal,boolean,date,datetime,nullish,unicode,multiline
+alpha,7,3.14,true,2026-07-22,2026-07-22T10:00:00Z,,Łódź,"line one
+line two"
+beta,-1,-0.01,false,1970-01-01,1970-01-01T00:00:00Z,,東京,done
+
+stderr:
+<empty>

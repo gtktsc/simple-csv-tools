@@ -1,0 +1,15 @@
+$ simple-csv-look --max-column-width 8 --no-inference
+stdin:
+name,description
+Ada,analytical engine pioneer
+Grace,compiler pioneer
+
+exit code: 0
+stdout:
+| name  | descr... |
+| ----- | -------- |
+| Ada   | analy... |
+| Grace | compi... |
+
+stderr:
+<empty>

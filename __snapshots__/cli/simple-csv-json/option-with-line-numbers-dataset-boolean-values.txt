@@ -1,0 +1,13 @@
+$ simple-csv-json --no-inference --linenumbers
+stdin:
+feature,enabled
+alpha,true
+beta,false
+gamma,TRUE
+
+exit code: 0
+stdout:
+[{"feature": "alpha", "enabled": "true"}, {"feature": "beta", "enabled": "false"}, {"feature": "gamma", "enabled": "TRUE"}]
+
+stderr:
+<empty>

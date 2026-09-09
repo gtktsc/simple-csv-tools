@@ -1,0 +1,12 @@
+$ simple-csv-stack --schema tests/fixtures/manifest-lines.schema.json
+stdin:
+id,amount
+01,1.2
+
+exit code: 0
+stdout:
+id,amount,source_key,month,one_off
+01,1.20,,,
+
+stderr:
+records: read=1 accepted=1 rejected=0

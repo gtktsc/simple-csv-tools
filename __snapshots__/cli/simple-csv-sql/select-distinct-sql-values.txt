@@ -1,0 +1,15 @@
+$ simple-csv-sql --snifflimit 0 --query 'select distinct status from stdin order by status'
+stdin:
+name,status,score
+Ada,active,10
+Grace,inactive,12
+Linus,active,8
+
+exit code: 0
+stdout:
+status
+active
+inactive
+
+stderr:
+<empty>

@@ -1,0 +1,11 @@
+$ simple-csv-in2csv --format json --no-inference tests/fixtures/scalar_records.json
+exit code: 0
+stdout:
+a
+1
+2
+3
+
+stderr:
+<package>: UnnamedColumnWarning: Column 0 has no name. Using "a".
+  warn_unnamed_column(i, new_value)

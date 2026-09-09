@@ -1,0 +1,9 @@
+$ simple-csv-sql --inputs tests/fixtures/manifest-sources.csv --path-column line_file --metadata 'source_key,month,one_off' --schema tests/fixtures/manifest-lines.schema.json --snifflimit 0 --query 'select source_key, id, amount from lines order by rowid'
+exit code: 0
+stdout:
+source_key,id,amount
+B,02,2.34
+A,01,1.20
+
+stderr:
+records: read=2 accepted=2 rejected=0

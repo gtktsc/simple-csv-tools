@@ -1,0 +1,40 @@
+$ simple-csv-js tests/fixtures/snapshot_entities.csv
+stdin:
+(() => { const rows = [...reader]; return rows.flatMap((row, rowIndex) => row.map((value, columnIndex) => [rowIndex, columnIndex, value])); })()
+
+exit code: 0
+stdout:
+simple-csv-js> [
+  [ 0, 0, 'id' ],
+  [ 0, 1, 'name' ],
+  [ 0, 2, 'active' ],
+  [ 0, 3, 'joined' ],
+  [ 0, 4, 'created_at' ],
+  [ 0, 5, 'balance' ],
+  [ 0, 6, 'note' ],
+  [ 1, 0, '001' ],
+  [ 1, 1, 'Łukasz' ],
+  [ 1, 2, 'true' ],
+  [ 1, 3, '2024-02-29' ],
+  [ 1, 4, '2024-02-29T12:00:00Z' ],
+  [ 1, 5, '12.50' ],
+  [ 1, 6, 'first line\nsecond line' ],
+  [ 2, 0, '002' ],
+  [ 2, 1, '東京' ],
+  [ 2, 2, 'false' ],
+  [ 2, 3, '2026-07-22' ],
+  [ 2, 4, '2026-07-22T08:15:30Z' ],
+  [ 2, 5, '' ],
+  [ 2, 6, 'NA' ],
+  [ 3, 0, '003' ],
+  [ 3, 1, 'Ada' ],
+  [ 3, 2, 'true' ],
+  [ 3, 3, '1970-01-01' ],
+  [ 3, 4, '1970-01-01T00:00:00Z' ],
+  [ 3, 5, '-3.25' ],
+  [ 3, 6, '' ]
+]
+simple-csv-js> 
+
+stderr:
+simple-csv-js: loaded "tests/fixtures/snapshot_entities.csv" as reader. JavaScript REPL; use .exit or Ctrl-D to quit.

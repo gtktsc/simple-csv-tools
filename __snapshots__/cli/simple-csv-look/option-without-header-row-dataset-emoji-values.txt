@@ -1,0 +1,18 @@
+$ simple-csv-look --no-inference --max-rows 5 --no-header-row
+stdin:
+name,symbol
+success,✅
+warning,⚠️
+rocket,🚀
+
+exit code: 0
+stdout:
+| a       | b      |
+| ------- | ------ |
+| name    | symbol |
+| success | ✅      |
+| warning | ⚠️     |
+| rocket  | 🚀      |
+
+stderr:
+<empty>

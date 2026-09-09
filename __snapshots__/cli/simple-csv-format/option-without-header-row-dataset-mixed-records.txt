@@ -1,0 +1,15 @@
+$ simple-csv-format --no-header-row
+stdin:
+name,count,ratio,enabled,on,at,note
+Ada,10,0.25,true,2026-07-22,2026-07-22T08:15:30Z,ready
+東京,-2,3.5,false,2024-02-29,2024-02-29T23:59:59Z,
+
+exit code: 0
+stdout:
+a,b,c,d,e,f,g
+name,count,ratio,enabled,on,at,note
+Ada,10,0.25,true,2026-07-22,2026-07-22T08:15:30Z,ready
+東京,-2,3.5,false,2024-02-29,2024-02-29T23:59:59Z,
+
+stderr:
+<empty>

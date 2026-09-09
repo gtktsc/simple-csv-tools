@@ -1,0 +1,14 @@
+$ simple-csv-format --linenumbers
+stdin:
+name,value\r
+alpha,1\r
+beta,2\r
+
+exit code: 0
+stdout:
+line_number,name,value
+1,alpha,1
+2,beta,2
+
+stderr:
+<empty>

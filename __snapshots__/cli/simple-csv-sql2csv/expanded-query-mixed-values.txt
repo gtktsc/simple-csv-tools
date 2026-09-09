@@ -1,0 +1,8 @@
+$ simple-csv-sql2csv --query 'select '\''Ada'\'' as name, 7 as count, 3.14 as ratio, true as active, null as note'
+exit code: 0
+stdout:
+name,count,ratio,active,note
+Ada,7,3.14,1,
+
+stderr:
+<empty>

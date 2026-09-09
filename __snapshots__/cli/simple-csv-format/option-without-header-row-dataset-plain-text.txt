@@ -1,0 +1,15 @@
+$ simple-csv-format --no-header-row
+stdin:
+name,category
+Ada,engineer
+Grace,scientist
+
+exit code: 0
+stdout:
+a,b
+name,category
+Ada,engineer
+Grace,scientist
+
+stderr:
+<empty>

@@ -1,0 +1,16 @@
+$ simple-csv-cut --add-bom -c name
+stdin:
+name,status,score
+Ada,active,10
+Grace,inactive,12
+Linus,active,8
+
+exit code: 0
+stdout:
+﻿name
+Ada
+Grace
+Linus
+
+stderr:
+<empty>

@@ -1,0 +1,16 @@
+$ simple-csv-sort --no-inference -c 1 --add-bom
+stdin:
+event,on
+launch,2026-07-22
+epoch,1970-01-01
+leap,2024-02-29
+
+exit code: 0
+stdout:
+﻿event,on
+epoch,1970-01-01
+launch,2026-07-22
+leap,2024-02-29
+
+stderr:
+<empty>

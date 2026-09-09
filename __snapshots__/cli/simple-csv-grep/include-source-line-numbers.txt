@@ -1,0 +1,16 @@
+$ simple-csv-grep --linenumbers -c status -m active
+stdin:
+name,status,score
+Ada,active,10
+Grace,inactive,12
+Linus,active,8
+
+exit code: 0
+stdout:
+line_numbers,name,status,score
+1,Ada,active,10
+2,Grace,inactive,12
+3,Linus,active,8
+
+stderr:
+<empty>

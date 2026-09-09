@@ -1,0 +1,5 @@
+* text=auto eol=lf
+/__snapshots__/cli/simple-csv-format/write-windows-line-endings.txt -text
+examples/*.csv -text
+examples/realdata/** -text
+examples/testfixed* -text

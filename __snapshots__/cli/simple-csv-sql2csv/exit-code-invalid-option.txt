@@ -1,0 +1,13 @@
+$ simple-csv-sql2csv --snapshot-invalid-option
+exit code: 2
+stdout:
+<empty>
+
+stderr:
+usage: simple-csv-sql2csv [-h] [-v] [-l] [-V] [--db CONNECTION_STRING]
+               [--engine-option ENGINE_OPTION ENGINE_OPTION]
+               [--execution-option EXECUTION_OPTION EXECUTION_OPTION]
+               [--query QUERY] [-e ENCODING] [-H]
+               [FILE]
+              [--output PATH] [--force] [--mkdir]
+simple-csv-sql2csv: error: unrecognized arguments: --snapshot-invalid-option

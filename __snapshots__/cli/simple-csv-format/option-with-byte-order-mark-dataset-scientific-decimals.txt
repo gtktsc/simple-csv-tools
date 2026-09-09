@@ -1,0 +1,16 @@
+$ simple-csv-format --add-bom
+stdin:
+sample,value
+tiny,1.2e-7
+large,6.022e23
+negative,-4.5E+3
+
+exit code: 0
+stdout:
+﻿sample,value
+tiny,1.2e-7
+large,6.022e23
+negative,-4.5E+3
+
+stderr:
+<empty>

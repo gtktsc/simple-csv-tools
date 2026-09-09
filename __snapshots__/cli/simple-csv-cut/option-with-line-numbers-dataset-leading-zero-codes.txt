@@ -1,0 +1,16 @@
+$ simple-csv-cut -c 1 --linenumbers
+stdin:
+code,name
+001,Ada
+010,Grace
+100,Linus
+
+exit code: 0
+stdout:
+line_number,code
+1,001
+2,010
+3,100
+
+stderr:
+<empty>

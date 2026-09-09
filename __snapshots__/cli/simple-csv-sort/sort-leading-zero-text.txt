@@ -1,0 +1,16 @@
+$ simple-csv-sort -c code --no-leading-zeroes -y 0
+stdin:
+code,name
+010,Grace
+002,Ada
+100,Linus
+
+exit code: 0
+stdout:
+code,name
+002,Ada
+010,Grace
+100,Linus
+
+stderr:
+<empty>

@@ -1,0 +1,15 @@
+$ simple-csv-stat --nulls --snifflimit 0
+stdin:
+name,value
+beta,2
+Alpha,10
+alpha,1
+gamma,
+
+exit code: 0
+stdout:
+  1. name: False
+  2. value: True
+
+stderr:
+<empty>

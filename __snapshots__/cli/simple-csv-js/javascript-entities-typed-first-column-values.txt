@@ -1,0 +1,11 @@
+$ simple-csv-js --typed tests/fixtures/snapshot_entities.csv
+stdin:
+(() => { const rows = table.rows; return rows.map((row) => Object.values(row)[0]); })()
+
+exit code: 0
+stdout:
+simple-csv-js> [ '001', '002', '003' ]
+simple-csv-js> 
+
+stderr:
+simple-csv-js: loaded "tests/fixtures/snapshot_entities.csv" as table. JavaScript REPL; use .exit or Ctrl-D to quit.

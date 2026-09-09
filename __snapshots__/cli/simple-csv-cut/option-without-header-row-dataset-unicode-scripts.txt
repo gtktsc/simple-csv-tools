@@ -1,0 +1,19 @@
+$ simple-csv-cut -c 1 --no-header-row
+stdin:
+city,country
+Łódź,Polska
+東京,日本
+القاهرة,مصر
+Zürich,Schweiz
+
+exit code: 0
+stdout:
+a
+city
+Łódź
+東京
+القاهرة
+Zürich
+
+stderr:
+<empty>

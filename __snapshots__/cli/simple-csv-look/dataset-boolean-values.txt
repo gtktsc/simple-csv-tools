@@ -1,0 +1,17 @@
+$ simple-csv-look --no-inference --max-rows 5
+stdin:
+feature,enabled
+alpha,true
+beta,false
+gamma,TRUE
+
+exit code: 0
+stdout:
+| feature | enabled |
+| ------- | ------- |
+| alpha   | true    |
+| beta    | false   |
+| gamma   | TRUE    |
+
+stderr:
+<empty>

@@ -1,0 +1,11 @@
+$ simple-csv-in2csv --format csv --snifflimit 0 tests/fixtures/snapshot_entities.csv
+exit code: 0
+stdout:
+id,name,active,joined,created_at,balance,note
+1,Łukasz,True,2024-02-29,2024-02-29T12:00:00+00:00,12.50,"first line
+second line"
+2,東京,False,2026-07-22,2026-07-22T08:15:30+00:00,,
+3,Ada,True,1970-01-01,1970-01-01T00:00:00+00:00,-3.25,
+
+stderr:
+<empty>

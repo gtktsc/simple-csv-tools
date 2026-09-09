@@ -1,0 +1,17 @@
+$ simple-csv-format --no-header-row
+stdin:
+name,left,right
+Ada,,
+Grace,,
+Linus,value,
+
+exit code: 0
+stdout:
+a,b,c
+name,left,right
+Ada,,
+Grace,,
+Linus,value,
+
+stderr:
+<empty>

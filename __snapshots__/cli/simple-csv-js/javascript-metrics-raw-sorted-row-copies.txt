@@ -1,0 +1,16 @@
+$ simple-csv-js tests/fixtures/snapshot_metrics.csv
+stdin:
+(() => { const rows = [...reader]; return rows.map((row) => row.toSorted()); })()
+
+exit code: 0
+stdout:
+simple-csv-js> [
+  [ 'count', 'entity_id', 'observed_at', 'ratio' ],
+  [ '0.50', '001', '10', '2026-07-22T08:15:30Z' ],
+  [ '-2', '002', '2024-02-29T23:59:59Z', '3.14159' ],
+  [ '', '0', '004', '1970-01-01T00:00:00Z' ]
+]
+simple-csv-js> 
+
+stderr:
+simple-csv-js: loaded "tests/fixtures/snapshot_metrics.csv" as reader. JavaScript REPL; use .exit or Ctrl-D to quit.

@@ -1,0 +1,15 @@
+$ simple-csv-look --max-precision 2
+stdin:
+name,value
+pi,3.1415926
+e,2.7182818
+
+exit code: 0
+stdout:
+| name | value |
+| ---- | ----- |
+| pi   | 3.14… |
+| e    | 2.72… |
+
+stderr:
+<empty>

@@ -1,0 +1,15 @@
+$ simple-csv-format --no-header-row
+stdin:
+name,value\r
+alpha,1\r
+beta,2\r
+
+exit code: 0
+stdout:
+a,b
+name,value
+alpha,1
+beta,2
+
+stderr:
+<empty>

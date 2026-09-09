@@ -1,0 +1,13 @@
+$ simple-csv-sql --schema tests/fixtures/manifest-lines.schema.json --on-invalid skip --snifflimit 0 --query 'select count(*) as total from stdin'
+stdin:
+id,amount
+01,bad
+02,2.00
+
+exit code: 3
+stdout:
+total
+1
+
+stderr:
+records: read=2 accepted=1 rejected=1

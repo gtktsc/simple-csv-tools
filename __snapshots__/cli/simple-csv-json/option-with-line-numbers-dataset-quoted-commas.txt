@@ -1,0 +1,12 @@
+$ simple-csv-json --no-inference --linenumbers
+stdin:
+name,address
+Ada,"London, England"
+Grace,"New York, USA"
+
+exit code: 0
+stdout:
+[{"name": "Ada", "address": "London, England"}, {"name": "Grace", "address": "New York, USA"}]
+
+stderr:
+<empty>

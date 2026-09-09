@@ -1,0 +1,19 @@
+$ simple-csv-look --no-inference --max-rows 5
+stdin:
+group,value
+alpha,1
+alpha,1
+beta,2
+beta,2
+
+exit code: 0
+stdout:
+| group | value |
+| ----- | ----- |
+| alpha | 1     |
+| alpha | 1     |
+| beta  | 2     |
+| beta  | 2     |
+
+stderr:
+<empty>

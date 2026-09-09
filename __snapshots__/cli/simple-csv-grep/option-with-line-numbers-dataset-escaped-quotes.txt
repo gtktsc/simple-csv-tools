@@ -1,0 +1,14 @@
+$ simple-csv-grep -c 1 -r '.*' --linenumbers
+stdin:
+speaker,quote
+Ada,"That ""engine"" works"
+Grace,"Ship it"
+
+exit code: 0
+stdout:
+line_numbers,speaker,quote
+1,Ada,"That ""engine"" works"
+2,Grace,Ship it
+
+stderr:
+<empty>

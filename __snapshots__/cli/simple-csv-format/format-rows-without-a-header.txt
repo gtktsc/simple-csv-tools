@@ -1,0 +1,13 @@
+$ simple-csv-format --no-header-row
+stdin:
+Ada,10
+Grace,12
+
+exit code: 0
+stdout:
+a,b
+Ada,10
+Grace,12
+
+stderr:
+<empty>

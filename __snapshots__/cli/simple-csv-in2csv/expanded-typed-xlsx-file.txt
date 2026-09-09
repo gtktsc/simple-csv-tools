@@ -1,0 +1,8 @@
+$ simple-csv-in2csv --format xlsx --no-inference tests/fixtures/types.xlsx
+exit code: 0
+stdout:
+date,datetime,flag,blank,number
+2020-01-02,2020-01-02 03:04:05,True,,4.5
+
+stderr:
+<empty>

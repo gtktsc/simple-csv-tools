@@ -1,0 +1,11 @@
+$ simple-csv-js --typed tests/fixtures/snapshot_metrics.csv
+stdin:
+(() => { const rows = table.rows; return Object.hasOwn(rows[0] ?? {}, Object.keys(rows[0] ?? {})[0] ?? ''); })()
+
+exit code: 0
+stdout:
+simple-csv-js> true
+simple-csv-js> 
+
+stderr:
+simple-csv-js: loaded "tests/fixtures/snapshot_metrics.csv" as table. JavaScript REPL; use .exit or Ctrl-D to quit.

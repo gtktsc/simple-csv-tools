@@ -1,0 +1,17 @@
+$ simple-csv-format --no-header-row
+stdin:
+id,note
+1,"first line
+second line"
+2,"single line"
+
+exit code: 0
+stdout:
+a,b
+id,note
+1,"first line
+second line"
+2,single line
+
+stderr:
+<empty>

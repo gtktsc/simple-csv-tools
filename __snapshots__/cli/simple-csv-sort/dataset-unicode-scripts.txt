@@ -1,0 +1,18 @@
+$ simple-csv-sort --no-inference -c 1
+stdin:
+city,country
+Łódź,Polska
+東京,日本
+القاهرة,مصر
+Zürich,Schweiz
+
+exit code: 0
+stdout:
+city,country
+Zürich,Schweiz
+Łódź,Polska
+القاهرة,مصر
+東京,日本
+
+stderr:
+<empty>

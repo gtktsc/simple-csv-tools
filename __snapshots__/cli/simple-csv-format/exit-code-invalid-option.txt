@@ -1,0 +1,15 @@
+$ simple-csv-format --snapshot-invalid-option
+exit code: 2
+stdout:
+<empty>
+
+stderr:
+usage: simple-csv-format [-h] [-d DELIMITER] [-t] [-q QUOTECHAR] [-u {0,1,2,3,4,5}]
+                 [-b] [-p ESCAPECHAR] [-z FIELD_SIZE_LIMIT] [-e ENCODING]
+                 [-L LOCALE] [-S] [-H] [-K SKIP_LINES] [-v] [-l] [--add-bom]
+                 [--zero] [-V] [-E] [-D OUT_DELIMITER] [-T] [-A]
+                 [-Q OUT_QUOTECHAR] [-U {0,1,2,3,4,5}] [-B]
+                 [-P OUT_ESCAPECHAR] [-M OUT_LINETERMINATOR]
+                 [FILE]
+              [--output PATH] [--force] [--mkdir]
+simple-csv-format: error: unrecognized arguments: --snapshot-invalid-option

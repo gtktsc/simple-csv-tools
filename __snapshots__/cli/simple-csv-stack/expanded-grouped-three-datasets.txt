@@ -1,0 +1,18 @@
+$ simple-csv-stack --groups 'entities,metrics,events' tests/fixtures/snapshot_entities.csv tests/fixtures/snapshot_metrics.csv tests/fixtures/snapshot_events.csv
+exit code: 0
+stdout:
+group,id,name,active,joined,created_at,balance,note,entity_id,count,ratio,observed_at,event,at,detail
+entities,001,Łukasz,true,2024-02-29,2024-02-29T12:00:00Z,12.50,"first line
+second line",,,,,,,
+entities,002,東京,false,2026-07-22,2026-07-22T08:15:30Z,,NA,,,,,,,
+entities,003,Ada,true,1970-01-01,1970-01-01T00:00:00Z,-3.25,,,,,,,,
+metrics,,,,,,,,001,10,0.50,2026-07-22T08:15:30Z,,,
+metrics,,,,,,,,002,-2,3.14159,2024-02-29T23:59:59Z,,,
+metrics,,,,,,,,004,0,,1970-01-01T00:00:00Z,,,
+events,,,,,,,,001,,,,created,2024-02-29T12:00:00Z,ready
+events,,,,,,,,001,,,,updated,2026-07-22T10:30:00Z,"line one
+line two"
+events,,,,,,,,003,,,,disabled,1970-01-01T00:00:00Z,
+
+stderr:
+<empty>

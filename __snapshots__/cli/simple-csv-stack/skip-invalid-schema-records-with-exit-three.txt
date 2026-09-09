@@ -1,0 +1,13 @@
+$ simple-csv-stack --schema tests/fixtures/manifest-lines.schema.json --on-invalid skip
+stdin:
+id,amount
+01,bad
+02,2.00
+
+exit code: 3
+stdout:
+id,amount,source_key,month,one_off
+02,2.00,,,
+
+stderr:
+records: read=2 accepted=1 rejected=1

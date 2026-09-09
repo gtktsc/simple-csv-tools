@@ -1,0 +1,8 @@
+$ simple-csv-sql2csv --query 'select round(10.0 / 3, 4) as ratio, abs(-12.5) as magnitude'
+exit code: 0
+stdout:
+ratio,magnitude
+3.3333,12.5
+
+stderr:
+<empty>

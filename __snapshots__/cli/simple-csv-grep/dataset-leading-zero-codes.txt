@@ -1,0 +1,16 @@
+$ simple-csv-grep -c 1 -r '.*'
+stdin:
+code,name
+001,Ada
+010,Grace
+100,Linus
+
+exit code: 0
+stdout:
+code,name
+001,Ada
+010,Grace
+100,Linus
+
+stderr:
+<empty>

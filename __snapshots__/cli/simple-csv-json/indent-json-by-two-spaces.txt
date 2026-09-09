@@ -1,0 +1,29 @@
+$ simple-csv-json --indent 2
+stdin:
+name,status,score
+Ada,active,10
+Grace,inactive,12
+Linus,active,8
+
+exit code: 0
+stdout:
+[
+  {
+    "name": "Ada",
+    "status": "active",
+    "score": 10.0
+  },
+  {
+    "name": "Grace",
+    "status": "inactive",
+    "score": 12.0
+  },
+  {
+    "name": "Linus",
+    "status": "active",
+    "score": 8.0
+  }
+]
+
+stderr:
+<empty>

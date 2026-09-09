@@ -1,0 +1,18 @@
+$ simple-csv-js tests/fixtures/snapshot_labels.csv
+stdin:
+(() => { const rows = [...reader]; return rows.flat(); })()
+
+exit code: 0
+stdout:
+simple-csv-js> [
+  'code',        'label',
+  'description', '001',
+  'alpha',       'quoted, value',
+  '002',         'beta',
+  '',            '004',
+  'γεια',        'unicode'
+]
+simple-csv-js> 
+
+stderr:
+simple-csv-js: loaded "tests/fixtures/snapshot_labels.csv" as reader. JavaScript REPL; use .exit or Ctrl-D to quit.

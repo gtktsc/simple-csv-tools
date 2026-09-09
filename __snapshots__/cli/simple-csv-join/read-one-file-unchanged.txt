@@ -1,0 +1,9 @@
+$ simple-csv-join tests/fixtures/join_a.csv
+exit code: 0
+stdout:
+id,name
+1,Alice
+2,Bob
+
+stderr:
+<empty>

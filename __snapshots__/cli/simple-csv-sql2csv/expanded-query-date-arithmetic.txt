@@ -1,0 +1,8 @@
+$ simple-csv-sql2csv --query 'select date('\''2026-07-22'\'', '\''+10 days'\'') as later, julianday('\''2026-07-22'\'') - julianday('\''2026-07-01'\'') as days'
+exit code: 0
+stdout:
+later,days
+2026-08-01,21.0
+
+stderr:
+<empty>

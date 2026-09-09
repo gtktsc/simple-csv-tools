@@ -1,0 +1,14 @@
+$ simple-csv-sql --snifflimit 0 --query 'select round(avg(score), 2) as average_score from stdin'
+stdin:
+name,status,score
+Ada,active,10
+Grace,inactive,12
+Linus,active,8
+
+exit code: 0
+stdout:
+average_score
+10
+
+stderr:
+<empty>

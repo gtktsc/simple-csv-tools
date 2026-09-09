@@ -1,0 +1,13 @@
+$ simple-csv-json --no-inference --no-header-row
+stdin:
+name,symbol
+success,✅
+warning,⚠️
+rocket,🚀
+
+exit code: 0
+stdout:
+[{"a": "name", "b": "symbol"}, {"a": "success", "b": "✅"}, {"a": "warning", "b": "⚠️"}, {"a": "rocket", "b": "🚀"}]
+
+stderr:
+<empty>

@@ -1,0 +1,9 @@
+{
+  "id": { "type": "text", "required": true },
+  "month": { "type": "integer" },
+  "active": { "type": "boolean" },
+  "issued": { "type": "date", "format": "yyyyMMdd" },
+  "created": { "type": "datetime", "format": "yyyyMMddHHmmss" },
+  "amount": { "type": "decimal", "scale": 2 },
+  "ratio": { "type": "number" }
+}

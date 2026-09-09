@@ -1,0 +1,7 @@
+$ simple-csv-sql2csv --query 'select 1 as value where false'
+exit code: 0
+stdout:
+value
+
+stderr:
+<empty>

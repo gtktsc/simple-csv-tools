@@ -1,0 +1,9 @@
+$ simple-csv-stack --tabs tests/fixtures/dummy.tsv tests/fixtures/dummy.tsv
+exit code: 0
+stdout:
+a,b,c
+1,2,3
+1,2,3
+
+stderr:
+<empty>

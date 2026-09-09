@@ -1,0 +1,10 @@
+$ simple-csv-sql2csv --query 'select -3.25 as value union all select 0.5 union all select 12.50'
+exit code: 0
+stdout:
+value
+-3.25
+0.5
+12.5
+
+stderr:
+<empty>

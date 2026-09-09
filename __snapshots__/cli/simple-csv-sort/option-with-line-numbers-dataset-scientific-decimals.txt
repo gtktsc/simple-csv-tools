@@ -1,0 +1,16 @@
+$ simple-csv-sort --no-inference -c 1 --linenumbers
+stdin:
+sample,value
+tiny,1.2e-7
+large,6.022e23
+negative,-4.5E+3
+
+exit code: 0
+stdout:
+line_number,sample,value
+1,large,6.022e23
+2,negative,-4.5E+3
+3,tiny,1.2e-7
+
+stderr:
+<empty>

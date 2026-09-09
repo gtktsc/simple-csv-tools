@@ -1,0 +1,24 @@
+$ simple-csv-js tests/fixtures/snapshot_labels.csv
+stdin:
+(() => { const rows = [...reader]; return rows.flatMap((row, rowIndex) => row.map((value, columnIndex) => [rowIndex, columnIndex, value])); })()
+
+exit code: 0
+stdout:
+simple-csv-js> [
+  [ 0, 0, 'code' ],
+  [ 0, 1, 'label' ],
+  [ 0, 2, 'description' ],
+  [ 1, 0, '001' ],
+  [ 1, 1, 'alpha' ],
+  [ 1, 2, 'quoted, value' ],
+  [ 2, 0, '002' ],
+  [ 2, 1, 'beta' ],
+  [ 2, 2, '' ],
+  [ 3, 0, '004' ],
+  [ 3, 1, 'γεια' ],
+  [ 3, 2, 'unicode' ]
+]
+simple-csv-js> 
+
+stderr:
+simple-csv-js: loaded "tests/fixtures/snapshot_labels.csv" as reader. JavaScript REPL; use .exit or Ctrl-D to quit.

@@ -1,0 +1,15 @@
+$ simple-csv-grep --names
+stdin:
+name,status,score
+Ada,active,10
+Grace,inactive,12
+Linus,active,8
+
+exit code: 0
+stdout:
+  1: name
+  2: status
+  3: score
+
+stderr:
+<empty>

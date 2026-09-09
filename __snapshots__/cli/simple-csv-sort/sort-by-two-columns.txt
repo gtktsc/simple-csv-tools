@@ -1,0 +1,16 @@
+$ simple-csv-sort -c 'status,score' -y 0
+stdin:
+name,status,score
+Ada,active,10
+Linus,active,8
+Grace,inactive,12
+
+exit code: 0
+stdout:
+name,status,score
+Linus,active,8
+Ada,active,10
+Grace,inactive,12
+
+stderr:
+<empty>

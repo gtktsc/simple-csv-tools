@@ -1,0 +1,8 @@
+$ simple-csv-sql2csv --no-header-row --query 'select '\''Ada'\'' as name, 10 as score union all select '\''Grace'\'', 12'
+exit code: 0
+stdout:
+Ada,10
+Grace,12
+
+stderr:
+<empty>

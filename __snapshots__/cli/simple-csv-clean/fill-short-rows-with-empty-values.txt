@@ -1,0 +1,14 @@
+$ simple-csv-clean --fill-short-rows
+stdin:
+a,b,c
+1,2
+3,4,5
+
+exit code: 0
+stdout:
+a,b,c
+1,2,
+3,4,5
+
+stderr:
+<empty>

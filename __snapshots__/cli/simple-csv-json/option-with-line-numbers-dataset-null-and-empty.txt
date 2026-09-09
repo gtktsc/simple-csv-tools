@@ -1,0 +1,13 @@
+$ simple-csv-json --no-inference --linenumbers
+stdin:
+name,note,value
+Ada,,10
+Grace,NA,
+Linus,null,0
+
+exit code: 0
+stdout:
+[{"name": "Ada", "note": null, "value": "10"}, {"name": "Grace", "note": null, "value": null}, {"name": "Linus", "note": null, "value": "0"}]
+
+stderr:
+<empty>

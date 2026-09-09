@@ -1,0 +1,9 @@
+$ simple-csv-in2csv --format dbf --no-inference tests/fixtures/simple.dbf
+exit code: 0
+stdout:
+id,name,active,born
+1,Ada,True,2020-01-02
+2,Bob,False,1999-12-31
+
+stderr:
+<empty>

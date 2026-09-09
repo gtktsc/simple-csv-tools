@@ -1,0 +1,13 @@
+$ simple-csv-sql --schema tests/fixtures/manifest-lines.schema.json --snifflimit 0 --query 'select DECIMAL_SUM(amount) as total from stdin'
+stdin:
+id,amount
+01,16253093.77
+02,0.01
+
+exit code: 0
+stdout:
+total
+16253093.78
+
+stderr:
+records: read=2 accepted=2 rejected=0

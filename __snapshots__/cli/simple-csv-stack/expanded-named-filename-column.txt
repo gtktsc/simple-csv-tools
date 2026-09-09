@@ -1,0 +1,14 @@
+$ simple-csv-stack --filenames --group-name source_file tests/fixtures/snapshot_entities.csv tests/fixtures/snapshot_labels.csv
+exit code: 0
+stdout:
+source_file,id,name,active,joined,created_at,balance,note,code,label,description
+snapshot_entities.csv,001,Łukasz,true,2024-02-29,2024-02-29T12:00:00Z,12.50,"first line
+second line",,,
+snapshot_entities.csv,002,東京,false,2026-07-22,2026-07-22T08:15:30Z,,NA,,,
+snapshot_entities.csv,003,Ada,true,1970-01-01,1970-01-01T00:00:00Z,-3.25,,,,
+snapshot_labels.csv,,,,,,,,001,alpha,"quoted, value"
+snapshot_labels.csv,,,,,,,,002,beta,
+snapshot_labels.csv,,,,,,,,004,γεια,unicode
+
+stderr:
+<empty>

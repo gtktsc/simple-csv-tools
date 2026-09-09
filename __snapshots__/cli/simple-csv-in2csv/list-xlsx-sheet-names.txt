@@ -1,0 +1,8 @@
+$ simple-csv-in2csv --format xlsx --names tests/fixtures/simple.xlsx
+exit code: 0
+stdout:
+First
+Second
+
+stderr:
+<empty>

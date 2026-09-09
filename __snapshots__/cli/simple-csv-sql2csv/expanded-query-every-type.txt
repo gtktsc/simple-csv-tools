@@ -1,0 +1,9 @@
+$ simple-csv-sql2csv --query 'select '\''Łódź'\'' as text_value, 7 as integer_value, 3.14 as decimal_value, true as boolean_value, date('\''2026-07-22'\'') as date_value, datetime('\''2026-07-22T08:15:30Z'\'') as datetime_value, null as null_value, '\'''\'' as empty_value, '\''line one'\'' || char(10) || '\''line two'\'' as multiline_value'
+exit code: 0
+stdout:
+text_value,integer_value,decimal_value,boolean_value,date_value,datetime_value,null_value,empty_value,multiline_value
+Łódź,7,3.14,1,2026-07-22,2026-07-22 08:15:30,,,"line one
+line two"
+
+stderr:
+<empty>

@@ -1,0 +1,14 @@
+$ simple-csv-cut -c 1 --add-bom
+stdin:
+name,note
+ Ada , padded 
+Grace,"  preserved  "
+
+exit code: 0
+stdout:
+﻿name
+ Ada 
+Grace
+
+stderr:
+<empty>

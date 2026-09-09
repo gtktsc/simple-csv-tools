@@ -1,0 +1,12 @@
+$ simple-csv-json --tabs --no-inference
+stdin:
+name	score
+Ada	10
+Grace	12
+
+exit code: 0
+stdout:
+[{"name": "Ada", "score": "10"}, {"name": "Grace", "score": "12"}]
+
+stderr:
+<empty>

@@ -1,0 +1,8 @@
+$ simple-csv-sql2csv --query 'select 6 * 7 as product, round(10.0 / 3, 2) as ratio'
+exit code: 0
+stdout:
+product,ratio
+42,3.33
+
+stderr:
+<empty>

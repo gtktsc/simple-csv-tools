@@ -1,0 +1,13 @@
+$ simple-csv-json --no-inference --add-bom
+stdin:
+name,count
+alpha,1
+beta,42
+gamma,9000
+
+exit code: 0
+stdout:
+﻿[{"name": "alpha", "count": "1"}, {"name": "beta", "count": "42"}, {"name": "gamma", "count": "9000"}]
+
+stderr:
+<empty>

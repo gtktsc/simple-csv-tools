@@ -1,0 +1,18 @@
+$ simple-csv-look --no-inference --max-rows 5 --no-header-row
+stdin:
+name,delta
+loss,-12
+flat,0
+gain,+8
+
+exit code: 0
+stdout:
+| a    | b     |
+| ---- | ----- |
+| name | delta |
+| loss | -12   |
+| flat | 0     |
+| gain | +8    |
+
+stderr:
+<empty>

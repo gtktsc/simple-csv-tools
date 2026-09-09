@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "simple-csv-clean/exit-code-invalid-option.txt",
+      "oldOutputSha256": "98724a78a6525e9a117bc244a0aa970a215e31e1868718db162fa1683d80103d",
+      "newOutputSha256": "71a42f766f44ebba9a381794a0fcfdbb314ec3674f3e3a9a9c1c3ceda227c835",
+      "reason": "help/usage updated for exact --output, --force, and --mkdir options"
+    },
+    {
+      "id": "simple-csv-cut/exit-code-invalid-option.txt",
+      "oldOutputSha256": "3bb4dee156eb5e0c69b4913edf4358af9afdfded5bb9391fe5cf1bfb7d6b8f2e",
+      "newOutputSha256": "f6020269605802fee63b57348e23de7ebae47f5caaa7e815e3c28332a5e670f1",
+      "reason": "help/usage updated for exact --output, --force, and --mkdir options"
+    },
+    {
+      "id": "simple-csv-format/exit-code-invalid-option.txt",
+      "oldOutputSha256": "4a26d63f835eefc165e608d55c8c5cdbf4855e8dbd06e8f00cfdc2d8ca635b94",
+      "newOutputSha256": "287b98315429530c3e4816997cd536adc5632a4b9b9287d31a3c8815a5778739",
+      "reason": "help/usage updated for exact --output, --force, and --mkdir options"
+    },
+    {
+      "id": "simple-csv-grep/exit-code-invalid-option.txt",
+      "oldOutputSha256": "dcbc09cc832b19bb94d651a1bf42f8658f36994e40e21f31bbde058e28b988f9",
+      "newOutputSha256": "7e5ecc147d161ffcc2b1030479785ea15886e998199f51fcd815905eea1d856a",
+      "reason": "help/usage updated for exact --output, --force, and --mkdir options"
+    },
+    {
+      "id": "simple-csv-in2csv/exit-code-invalid-option.txt",
+      "oldOutputSha256": "efc4c380737ea94359035daefd247120582c20fae1e0dac987db58f25ebae2a7",
+      "newOutputSha256": "1d6fdfd96b76ba2bd0c9cd3110fcea0e8c88f6a2995daaaad887fac534395856",
+      "reason": "help/usage updated for exact --output, --force, and --mkdir options"
+    },
+    {
+      "id": "simple-csv-join/exit-code-invalid-option.txt",
+      "oldOutputSha256": "a3342aa9eb1544017369a0039328606843cda176f6cd42dd8e830887e991632f",
+      "newOutputSha256": "ac5bb2493ddd1757665a27d0ec92b6d13e9b0051a67a27e133bdc009db79ed15",
+      "reason": "help/usage updated for exact --output, --force, and --mkdir options"
+    },
+    {
+      "id": "simple-csv-json/exit-code-invalid-option.txt",
+      "oldOutputSha256": "ed16c13b3a369513e22cd6580f9ac3bb565241b046a59d5876db4f00ada70fda",
+      "newOutputSha256": "693516fca4da619001481ea42f61f54f3db0c752178711b8f7560050f9caac0b",
+      "reason": "help/usage updated for exact --output, --force, and --mkdir options"
+    },
+    {
+      "id": "simple-csv-look/exit-code-invalid-option.txt",
+      "oldOutputSha256": "7dd994e84aa3645a95c18edfbc3f0529e32f10dc0dc8d5e5931fcecdf68416b4",
+      "newOutputSha256": "5ff96384d095cfeb8caabbeadc76c1123311ec2e10e870c045d8d3f8a527c7ba",
+      "reason": "help/usage updated for exact --output, --force, and --mkdir options"
+    },
+    {
+      "id": "simple-csv-sort/exit-code-invalid-option.txt",
+      "oldOutputSha256": "af0b7ac5731cd1e7264fcf68680c49798b7bc10555664f6521df1195ce95fa29",
+      "newOutputSha256": "72f10fb19e23d445433ec2caf4ab6e2fcf40ab249192e83e27eff6abce526bb5",
+      "reason": "help/usage updated for exact --output, --force, and --mkdir options"
+    },
+    {
+      "id": "simple-csv-sql/exit-code-invalid-option.txt",
+      "oldOutputSha256": "dcbb4650ddf11ea8b1c28f39c72925734b4dc47870c208ab2a133522d1dbfa38",
+      "newOutputSha256": "c9b5597a4e2d7b7cc9435b88e4b5ef4c4796d7ec268b6258fdf43ce3bdcf5dd8",
+      "reason": "help/usage updated for exact --output, --force, and --mkdir options"
+    },
+    {
+      "id": "simple-csv-sql2csv/exit-code-invalid-option.txt",
+      "oldOutputSha256": "08d3bb1c3ef69ea59f66467ad69b5e34d34abd4386246ff6c79aed694fbf5660",
+      "newOutputSha256": "6c5bfca3279ee50e6ff37fe86443b56bc8e67df167795cd8f17b5f7911632745",
+      "reason": "help/usage updated for exact --output, --force, and --mkdir options"
+    },
+    {
+      "id": "simple-csv-stack/exit-code-invalid-option.txt",
+      "oldOutputSha256": "e73cf3517b623be50c5d5592e2f10a761b0e2e39c2b5df8aed8d379bed3bef25",
+      "newOutputSha256": "337767793f28b963b6fc33db8af3c469f195c8badd16be2522b1aa8375a563ff",
+      "reason": "help/usage updated for exact --output, --force, and --mkdir options"
+    },
+    {
+      "id": "simple-csv-stat/exit-code-invalid-option.txt",
+      "oldOutputSha256": "0977af8e8efc1dc0419f0b1892a30f8a55beffe5ab4eb677229c8e7990b19f87",
+      "newOutputSha256": "da5eee0c378a7c21dd4a4c1de69e39e31b0362d52b42a3632271af31d35fe5d8",
+      "reason": "help/usage updated for exact --output, --force, and --mkdir options"
+    }
+  ]
+}

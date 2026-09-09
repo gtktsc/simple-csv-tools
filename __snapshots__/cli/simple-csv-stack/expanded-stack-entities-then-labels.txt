@@ -1,0 +1,14 @@
+$ simple-csv-stack tests/fixtures/snapshot_entities.csv tests/fixtures/snapshot_labels.csv
+exit code: 0
+stdout:
+id,name,active,joined,created_at,balance,note,code,label,description
+001,Łukasz,true,2024-02-29,2024-02-29T12:00:00Z,12.50,"first line
+second line",,,
+002,東京,false,2026-07-22,2026-07-22T08:15:30Z,,NA,,,
+003,Ada,true,1970-01-01,1970-01-01T00:00:00Z,-3.25,,,,
+,,,,,,,001,alpha,"quoted, value"
+,,,,,,,002,beta,
+,,,,,,,004,γεια,unicode
+
+stderr:
+<empty>

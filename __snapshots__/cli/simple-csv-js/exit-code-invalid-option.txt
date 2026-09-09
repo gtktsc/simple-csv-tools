@@ -1,0 +1,7 @@
+$ simple-csv-js --snapshot-invalid-option
+exit code: 2
+stdout:
+<empty>
+
+stderr:
+Unknown arguments: snapshot-invalid-option, snapshotInvalidOption

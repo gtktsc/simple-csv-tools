@@ -1,0 +1,14 @@
+$ simple-csv-format
+stdin:
+name,value\r
+alpha,1\r
+beta,2\r
+
+exit code: 0
+stdout:
+name,value
+alpha,1
+beta,2
+
+stderr:
+<empty>

@@ -1,0 +1,14 @@
+$ simple-csv-clean --length-mismatch --linenumbers
+stdin:
+name,address
+Ada,"London, England"
+Grace,"New York, USA"
+
+exit code: 0
+stdout:
+line_number,name,address
+1,Ada,"London, England"
+2,Grace,"New York, USA"
+
+stderr:
+<empty>

@@ -1,0 +1,16 @@
+$ simple-csv-clean --length-mismatch
+stdin:
+name,count
+alpha,1
+beta,42
+gamma,9000
+
+exit code: 0
+stdout:
+name,count
+alpha,1
+beta,42
+gamma,9000
+
+stderr:
+<empty>

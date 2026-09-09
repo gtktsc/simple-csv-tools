@@ -1,0 +1,10 @@
+$ simple-csv-sql2csv --query 'select 3 as value union all select 1 union all select 2 order by value'
+exit code: 0
+stdout:
+value
+1
+2
+3
+
+stderr:
+<empty>

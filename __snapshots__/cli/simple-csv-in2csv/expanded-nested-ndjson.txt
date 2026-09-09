@@ -1,0 +1,13 @@
+$ simple-csv-in2csv --format ndjson --no-inference
+stdin:
+{"name":"Ada","meta":{"score":10}}
+{"name":"Grace","meta":{"score":12}}
+
+exit code: 0
+stdout:
+name,meta/score
+Ada,10
+Grace,12
+
+stderr:
+<empty>

@@ -1,0 +1,15 @@
+$ simple-csv-look --no-inference --max-rows 5 --add-bom
+stdin:
+name,category
+Ada,engineer
+Grace,scientist
+
+exit code: 0
+stdout:
+﻿| name  | category  |
+| ----- | --------- |
+| Ada   | engineer  |
+| Grace | scientist |
+
+stderr:
+<empty>

@@ -1,0 +1,12 @@
+$ simple-csv-stat --count --snifflimit 0 --add-bom
+stdin:
+name,note
+ Ada , padded 
+Grace,"  preserved  "
+
+exit code: 0
+stdout:
+﻿2
+
+stderr:
+<empty>

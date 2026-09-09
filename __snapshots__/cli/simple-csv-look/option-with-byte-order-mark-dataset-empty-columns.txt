@@ -1,0 +1,17 @@
+$ simple-csv-look --no-inference --max-rows 5 --add-bom
+stdin:
+name,left,right
+Ada,,
+Grace,,
+Linus,value,
+
+exit code: 0
+stdout:
+﻿| name  | left  | right |
+| ----- | ----- | ----- |
+| Ada   |       |       |
+| Grace |       |       |
+| Linus | value |       |
+
+stderr:
+<empty>

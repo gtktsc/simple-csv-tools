@@ -1,0 +1,14 @@
+$ simple-csv-cut -c 1 --linenumbers
+stdin:
+name,value\r
+alpha,1\r
+beta,2\r
+
+exit code: 0
+stdout:
+line_number,name
+1,alpha
+2,beta
+
+stderr:
+<empty>

@@ -1,0 +1,13 @@
+$ simple-csv-in2csv --format ndjson
+stdin:
+{"name":"Ada","active":true,"note":null}
+{"name":"Grace","active":false,"note":""}
+
+exit code: 0
+stdout:
+name,active,note
+Ada,True,
+Grace,False,
+
+stderr:
+<empty>

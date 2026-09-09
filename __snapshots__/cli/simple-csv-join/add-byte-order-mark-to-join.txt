@@ -1,0 +1,8 @@
+$ simple-csv-join --add-bom -c id tests/fixtures/join_a.csv tests/fixtures/join_b.csv
+exit code: 0
+stdout:
+﻿id,name,color
+1,Alice,red
+
+stderr:
+<empty>

@@ -1,0 +1,12 @@
+$ simple-csv-json --blanks
+stdin:
+name,note
+Ada,
+Grace,none
+
+exit code: 0
+stdout:
+[{"name": "Ada", "note": ""}, {"name": "Grace", "note": "none"}]
+
+stderr:
+<empty>

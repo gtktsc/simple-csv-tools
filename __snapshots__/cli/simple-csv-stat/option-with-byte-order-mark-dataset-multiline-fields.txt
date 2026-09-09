@@ -1,0 +1,13 @@
+$ simple-csv-stat --count --snifflimit 0 --add-bom
+stdin:
+id,note
+1,"first line
+second line"
+2,"single line"
+
+exit code: 0
+stdout:
+﻿2
+
+stderr:
+<empty>

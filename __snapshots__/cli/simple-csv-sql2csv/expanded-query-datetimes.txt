@@ -1,0 +1,9 @@
+$ simple-csv-sql2csv --query 'select datetime('\''1970-01-01T00:00:00Z'\'') as value union all select datetime('\''2026-07-22T08:15:30Z'\'')'
+exit code: 0
+stdout:
+value
+1970-01-01 00:00:00
+2026-07-22 08:15:30
+
+stderr:
+<empty>

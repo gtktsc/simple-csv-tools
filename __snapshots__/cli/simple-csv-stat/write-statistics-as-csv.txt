@@ -1,0 +1,16 @@
+$ simple-csv-stat --csv --snifflimit 0
+stdin:
+name,status,score
+Ada,active,10
+Grace,inactive,12
+Linus,active,8
+
+exit code: 0
+stdout:
+column_id,column_name,type,nulls,nonnulls,unique,min,max,sum,mean,median,stdev,len,maxprecision,freq
+1,name,Text,False,3,3,,,,,,,5,,"Ada, Grace, Linus"
+2,status,Text,False,3,2,,,,,,,8,,"active, inactive"
+3,score,Number,False,3,3,8,12,30,10,10,2,,0,"10, 12, 8"
+
+stderr:
+<empty>

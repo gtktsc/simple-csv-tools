@@ -1,0 +1,9 @@
+$ simple-csv-sql2csv --query 'select '\''alpha'\'' as value union all select '\''beta'\'''
+exit code: 0
+stdout:
+value
+alpha
+beta
+
+stderr:
+<empty>

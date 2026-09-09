@@ -1,0 +1,9 @@
+$ simple-csv-in2csv --format xlsx --no-inference tests/fixtures/simple.xlsx
+exit code: 0
+stdout:
+a,b
+1,x
+2,y
+
+stderr:
+<empty>

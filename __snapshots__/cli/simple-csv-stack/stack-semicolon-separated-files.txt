@@ -1,0 +1,11 @@
+$ simple-csv-stack --delimiter ';' tests/fixtures/semicolon.csv tests/fixtures/semicolon.csv
+exit code: 0
+stdout:
+a,b
+1,2
+3,1
+1,2
+3,1
+
+stderr:
+<empty>
