@@ -3,7 +3,9 @@
 [![npm version](https://img.shields.io/npm/v/simple-csv-tools)](https://www.npmjs.com/package/simple-csv-tools)
 [![license](https://img.shields.io/npm/l/simple-csv-tools)](./LICENSE)
 
-Select, filter, sort, join, convert, validate, and query CSV with TypeScript or 14 CLI commands.
+Select, filter, sort, join, convert, validate, and query CSV with TypeScript or 14 CLI commands. The commands follow [csvkit](https://csvkit.readthedocs.io/) 2.x and run on Node.js, with no Python needed.
+
+[Documentation](https://simple-csv-tools.gtktsc.com/documentation) · [Usage guide](https://simple-csv-tools.gtktsc.com/usage) · [Examples](https://simple-csv-tools.gtktsc.com/examples) · [npm package](https://www.npmjs.com/package/simple-csv-tools)
 
 ## Choose an API
 
@@ -1705,6 +1707,12 @@ The verification tarball is temporary; review and publish from the same unchange
 Review the packed artifact, README examples, public declaration changes, third-party notices,
 and documented limits. Record exact commands, runtime versions, results, and blocked
 platforms/integrations; never label an unavailable check as passed.
+
+## Related projects
+
+- [simple-ascii-chart](https://simple-ascii-chart.gtktsc.com): ASCII charts for the terminal in JavaScript and TypeScript.
+- [run-chart](https://run-chart.gtktsc.com): measures the CPU and memory of a command and prints terminal charts.
+- [More projects by the author](https://gtktsc.com/en/projects).
 
 ## License
 
