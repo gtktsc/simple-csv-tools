@@ -1,6 +1,6 @@
 {
   "name": "simple-csv-tools",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "csvkit for Node.js: 14 command-line tools and a typed TypeScript API to parse, filter, sort, join, convert, validate and query CSV with SQL.",
   "keywords": [
     "csv",
