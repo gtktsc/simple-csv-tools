@@ -1,19 +1,34 @@
 {
   "name": "simple-csv-tools",
   "version": "1.0.0",
-  "description": "TypeScript CSV command-line tools and utilities",
+  "description": "csvkit for Node.js: 14 command-line tools and a typed TypeScript API to parse, filter, sort, join, convert, validate and query CSV with SQL.",
   "keywords": [
     "csv",
+    "csvkit",
+    "csv-parser",
+    "csv-cli",
+    "csv-to-json",
+    "csv-sql",
+    "tsv",
+    "ndjson",
+    "sqlite",
+    "sql",
     "cli",
+    "command-line",
     "data",
-    "typescript"
+    "etl",
+    "stream",
+    "typescript",
+    "nodejs"
   ],
+  "author": "Bartosz Gryta (https://gtktsc.com)",
+  "funding": "https://buymeacoffee.com/gtktsc",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/gtktsc/simple-csv-tools.git"
   },
-  "homepage": "https://github.com/gtktsc/simple-csv-tools#readme",
+  "homepage": "https://simple-csv-tools.gtktsc.com",
   "bugs": {
     "url": "https://github.com/gtktsc/simple-csv-tools/issues"
   },
