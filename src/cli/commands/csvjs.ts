@@ -151,6 +151,8 @@ const prepareCsvjsSession = async (argv: string[], context: CliContext): Promise
   };
 };
 
+const ttyFlag = (stream: object): boolean | undefined => (stream as { isTTY?: boolean }).isTTY;
+
 const startCsvjsRepl = (
   input: Readable,
   output: NodeJS.WritableStream,
@@ -161,7 +163,7 @@ const startCsvjsRepl = (
     input,
     output,
     prompt: `${command}> `,
-    terminal: (input as NodeJS.ReadStream).isTTY && (output as NodeJS.WriteStream).isTTY,
+    terminal: ttyFlag(input) && ttyFlag(output),
     useColors: false,
     breakEvalOnSigint: true,
   });

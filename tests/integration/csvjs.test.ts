@@ -171,7 +171,7 @@ describe('csvjs', () => {
     });
     let stderr = '';
     vi.spyOn(process, 'stdin', 'get').mockReturnValue(input as unknown as typeof process.stdin);
-    vi.spyOn(process, 'stdout', 'get').mockReturnValue(output as typeof process.stdout);
+    vi.spyOn(process, 'stdout', 'get').mockReturnValue(output as unknown as typeof process.stdout);
     vi.spyOn(process.stderr, 'write').mockImplementation((chunk: string | Uint8Array) => {
       stderr += String(chunk);
       return true;
