@@ -48,6 +48,35 @@ describe('csvsql database workflow', () => {
     }
   });
 
+  it.each([
+    { name: 'mixed values with inference', flags: [] },
+    { name: 'every column with --no-inference', flags: ['--no-inference'] },
+  ])('inserts text cells unchanged: $name', async ({ flags }) => {
+    const sqlite = await loadNodeSqlite();
+    if (!sqlite) throw new Error('node:sqlite is not available');
+    const directory = await mkdtemp(join(tmpdir(), 'simple-csv-tools-text-'));
+    const databasePath = join(directory, 'text.db');
+    try {
+      const result = await runCommand(
+        csvsql,
+        ['--db', `sqlite:///${databasePath}`, '--insert', '-y', '0', ...flags],
+        { stdin: "code,price\n007,49.90\nTRUE,n/a\nO'Neil,on request\n" },
+      );
+      expect(result).toEqual({ exitCode: 0, stdout: '', stderr: '' });
+
+      const database = new sqlite.DatabaseSync(databasePath);
+      const rows = database.prepare('SELECT code, price FROM stdin').all();
+      database.close();
+      expect(rows).toEqual([
+        { code: '007', price: '49.90' },
+        { code: 'TRUE', price: null },
+        { code: "O'Neil", price: 'on request' },
+      ]);
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
   it('creates an empty table when --db is used without --insert', async () => {
     const sqlite = await loadNodeSqlite();
     if (!sqlite) throw new Error('node:sqlite is not available');

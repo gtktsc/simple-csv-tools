@@ -365,6 +365,9 @@ export const sqlValue = (
   if (inferred === null) {
     return 'NULL';
   }
+  if (columnType === 'text') {
+    return `'${value.replaceAll("'", "''")}'`;
+  }
   if (columnType === 'boolean') {
     return sqlBooleanValue(Boolean(booleanValue), args);
   }
