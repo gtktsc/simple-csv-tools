@@ -3,7 +3,7 @@
 [![npm version](https://img.shields.io/npm/v/simple-csv-tools)](https://www.npmjs.com/package/simple-csv-tools)
 [![license](https://img.shields.io/npm/l/simple-csv-tools)](./LICENSE)
 
-Select, filter, sort, join, convert, validate, and query CSV with TypeScript or 14 CLI commands. The commands follow [csvkit](https://csvkit.readthedocs.io/) 2.x and run on Node.js, with no Python needed.
+Select, filter, sort, join, convert, validate, and query CSV with TypeScript or 14 CLI commands. The commands follow [csvkit](https://csvkit.readthedocs.io/) 2.2 and run on Node.js, with no Python needed.
 
 [Documentation](https://simple-csv-tools.gtktsc.com/documentation) · [Usage guide](https://simple-csv-tools.gtktsc.com/usage) · [Examples](https://simple-csv-tools.gtktsc.com/examples) · [npm package](https://www.npmjs.com/package/simple-csv-tools)
 

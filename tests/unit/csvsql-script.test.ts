@@ -199,6 +199,64 @@ describe('csvsql script workflow', () => {
     expect(result).toEqual({ exitCode: 0, stdout: 'id\n1.0\n2.0\n', stderr: '' });
   });
 
+  it('imports inferred date and datetime columns like the inline query', async () => {
+    const { directory } = await setup();
+    const input = join(directory, 'orders.csv');
+    await writeFile(
+      input,
+      [
+        'id,total,placed_at,paid_at',
+        '1001,49.90,2026-10-02,2026-10-02T10:15:00',
+        '1002,120.00,2026-10-03,',
+        '1003,15.50,,2026-10-09T08:00:00',
+      ].join('\n'),
+    );
+    const sql = [
+      'SELECT id, placed_at, paid_at, typeof(placed_at) AS placed_type,',
+      'typeof(paid_at) AS paid_type FROM orders ORDER BY id',
+    ].join(' ');
+    const query = join(directory, 'orders.sql');
+    await writeFile(query, sql);
+
+    const fromFile = await runCommand(csvsql, [input, '--query-file', query], { cwd: directory });
+    const inline = await runCommand(csvsql, [input, '--query', sql], { cwd: directory });
+
+    expect(fromFile).toEqual({
+      exitCode: 0,
+      stdout: [
+        'id,placed_at,paid_at,placed_type,paid_type',
+        '1001.0,2026-10-02,2026-10-02 10:15:00,text,text',
+        '1002.0,2026-10-03,,text,null',
+        '1003.0,,2026-10-09 08:00:00,null,text',
+        '',
+      ].join('\n'),
+      stderr: '',
+    });
+    expect(fromFile).toEqual(inline);
+  });
+
+  it('leaves dates inferred by --infer-schema to the schema format check', async () => {
+    const { directory } = await setup();
+    const input = join(directory, 'orders.csv');
+    await writeFile(input, 'id,placed_at\n1001,2026-10-02\n');
+    const query = join(directory, 'orders.sql');
+    await writeFile(query, 'SELECT placed_at FROM orders');
+
+    const result = await runCommand(csvsql, [input, '--infer-schema', '--query-file', query], {
+      cwd: directory,
+    });
+
+    expect(result).toEqual({
+      exitCode: 1,
+      stdout: '',
+      stderr: [
+        `${input}:2: invalid record: placed_at: date schema format is missing`,
+        'records: read=1 accepted=0 rejected=1',
+        '',
+      ].join('\n'),
+    });
+  });
+
   it('spools stdin once and reopens it for the inference and loading passes', async () => {
     const { directory } = await setup();
     const query = join(directory, 'stdin-query.sql');

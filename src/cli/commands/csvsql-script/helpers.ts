@@ -6,6 +6,7 @@ import type {
   SqliteDatabaseCompat,
   WorkflowCompletion,
 } from '@csv-types/csvsql-script';
+import { isNullLike, type NullOptions } from '@helpers/nulls';
 import { formatNumericFloat } from '@services/inference/number-format';
 import { valueAt } from '@services/parsing/csv';
 import { type CsvStreamRecord } from '@services/parsing/csv-stream';
@@ -74,6 +75,32 @@ export const workflowRowShapeIssues = (
         },
       ]
     : [];
+
+/**
+ * Reports a date or datetime column typed by inference, which supplies no schema format.
+ *
+ * @param {InputSchemaColumn} column - Resolved column contract.
+ * @returns {boolean} Whether the column is temporal and has no format.
+ */
+export const isUnformattedTemporalColumn = (column: InputSchemaColumn): boolean =>
+  (column.type === 'date' || column.type === 'datetime') && column.format === undefined;
+
+/**
+ * Normalizes an inferred date or datetime the way the buffered query path stores it.
+ *
+ * @param {string} value - Source field text.
+ * @param {InputSchemaColumn} column - Inferred date or datetime column.
+ * @param {NullOptions} options - Null-token rules.
+ * @returns {string} Source text with a space-separated datetime, or empty for a null token.
+ */
+export const unformattedTemporalText = (
+  value: string,
+  column: InputSchemaColumn,
+  options: NullOptions,
+): string => {
+  if (isNullLike(value, options)) return '';
+  return column.type === 'datetime' ? value.replace('T', ' ') : value;
+};
 
 /**
  * Converts a validated schema value to its native SQLite binding.

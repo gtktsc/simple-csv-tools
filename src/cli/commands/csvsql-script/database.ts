@@ -5,8 +5,10 @@ import { prepareSqliteQuery, sqliteOperationalErrorMessage } from '@adapters/sql
 import { type CsvsqlArgs } from '@cli/commands/csvsql-args';
 import {
   formatWorkflowCell,
+  isUnformattedTemporalColumn,
   logicalWorkflowRecord,
   quoteIdentifier,
+  unformattedTemporalText,
   workflowBindValue,
   workflowInputRows,
   workflowRowShapeIssues,
@@ -82,6 +84,18 @@ export const importWorkflowRows = async (
   const insert = database.prepare(
     `INSERT INTO ${quoteIdentifier(tableName)} (${schema.headers.map(quoteIdentifier).join(', ')}) VALUES (${placeholders})`,
   );
+  const inferenceOptions = commonInferenceOptions(configuration.args);
+  // Default inference types dates and datetimes without a schema format, so these
+  // columns keep their source text like the buffered query path.
+  const sourceText = schema.columns.map(
+    (column) => !schemaOptions.inferSchema && isUnformattedTemporalColumn(column),
+  );
+  const validationSchema: ResolvedInputSchema = {
+    headers: schema.headers,
+    columns: schema.columns.map((column, index) =>
+      sourceText[index] ? { ...column, type: 'text' } : column,
+    ),
+  };
   database.exec('BEGIN');
   try {
     for (const input of inputs) {
@@ -94,11 +108,7 @@ export const importWorkflowRows = async (
           sourceHeaders,
         );
         const issues = workflowRowShapeIssues(item.record, input.headers);
-        const validated = validateSchemaRecord(
-          raw,
-          schema,
-          commonInferenceOptions(configuration.args),
-        );
+        const validated = validateSchemaRecord(raw, validationSchema, inferenceOptions);
         issues.push(...validated.issues);
         if (issues.length > 0) {
           counters.rejected += 1;
@@ -130,7 +140,11 @@ export const importWorkflowRows = async (
             if (!column || header === undefined) throw new Error('resolved schema is inconsistent');
             const present =
               configuration.metadataHeaders.includes(header) || input.headers.includes(header);
-            return workflowBindValue(value, column, present);
+            return workflowBindValue(
+              sourceText[index] ? unformattedTemporalText(value, column, inferenceOptions) : value,
+              column,
+              present,
+            );
           }),
         );
       }
