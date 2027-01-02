@@ -104,8 +104,8 @@ describe('csvlook behavior matrix', () => {
     });
 
     expect(result.exitCode).toBe(0);
-    expect(result.stderr).toContain('DuplicateColumnWarning');
-    expect(result.stderr).toContain('UnnamedColumnWarning');
+    expect(result.stderr).toContain('column name "name" is repeated');
+    expect(result.stderr).toContain('column 3 has no name');
     expect(result.stdout).toContain('name_2');
   });
 
@@ -132,14 +132,14 @@ describe('csvlook behavior matrix', () => {
 
   it('retains sniff warnings when skipped-header recovery is inapplicable', async () => {
     const explicitStdin = await runCommand(csvlook, ['--skip-lines', '1', '-'], {
-      stdin: 'metadata\nheader\nvalue\n',
+      stdin: 'meta;data\nhead;er\nvalue\n',
     });
     expect(explicitStdin.stderr).not.toBe('');
 
     const directory = await mkdtemp(join(tmpdir(), 'csvlook-sniff-branches-'));
     directories.push(directory);
     const path = join(directory, 'single.csv');
-    await writeFile(path, 'metadata\nheader\nvalue\n');
+    await writeFile(path, 'meta;data\nhead;er\nvalue\n');
     const withoutSkip = await runCommand(csvlook, [path], { cwd: directory });
     expect(withoutSkip.stderr).not.toBe('');
     const singleHeader = await runCommand(csvlook, ['--skip-lines', '1', path], {

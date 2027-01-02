@@ -10,6 +10,7 @@ export const HELP_TEXT_STAT: Readonly<Record<string, string>> = {
                [--min] [--max] [--sum] [--mean] [--median] [--stdev] [--len]
                [--max-precision] [--freq] [--freq-count FREQ_COUNT] [--count]
                [--decimal-format DECIMAL_FORMAT] [-G] [-y SNIFF_LIMIT] [-I]
+               [--text-columns COLUMNS]
                [FILE]
 
 Print descriptive statistics for each column in a CSV file.
@@ -110,5 +111,9 @@ options:
   -I, --no-inference    Disable type inference (and --locale, --date-format,
                         --datetime-format, --no-leading-zeroes) when parsing
                         the input.
+  --text-columns COLUMNS
+                        Comma-separated list of columns (indices, names or
+                        ranges) whose cells stay exact text, so codes such as
+                        007 and NA are kept. May be repeated.
 `,
 };

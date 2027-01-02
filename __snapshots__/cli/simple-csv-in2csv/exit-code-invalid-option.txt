@@ -9,11 +9,11 @@ usage: simple-csv-in2csv [-h] [-d DELIMITER] [-t] [-q QUOTECHAR] [-u {0,1,2,3,4,
               [-S] [--blanks] [--null-value NULL_VALUES [NULL_VALUES ...]]
               [--date-format DATE_FORMAT] [--datetime-format DATETIME_FORMAT]
               [--no-leading-zeroes] [-H] [-K SKIP_LINES] [-v] [-l] [--add-bom]
-              [--zero] [-V] [-f {csv,dbf,fixed,geojson,json,ndjson,xls,xlsx}]
+              [--zero] [-V] [-f {csv,dbf,fixed,geojson,json,ndjson,ods,xls,xlsx}]
               [-s SCHEMA] [-k KEY] [-n] [--sheet SHEET]
               [--write-sheets WRITE_SHEETS] [--use-sheet-names]
               [--reset-dimensions] [--encoding-xls ENCODING_XLS]
-              [-y SNIFF_LIMIT] [-I]
+              [-y SNIFF_LIMIT] [-I] [--text-columns COLUMNS]
               [FILE]
               [--output PATH] [--force] [--mkdir]
 simple-csv-in2csv: error: unrecognized arguments: --snapshot-invalid-option

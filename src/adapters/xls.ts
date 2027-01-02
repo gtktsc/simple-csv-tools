@@ -2,9 +2,9 @@ import * as XLSX from '@e965/xlsx';
 
 import { type ReadInputOptions, readRawInputBuffer } from '@adapters/io';
 import { parseBiff2Workbook } from '@adapters/xls/biff2';
-import type { XlsSheet, XlsWorkbook } from '@adapters/xls/types';
+import type { ParsedXlsWorkbook, XlsSheet, XlsWorkbook } from '@adapters/xls/types';
 
-export type { XlsSheet, XlsWorkbook } from '@adapters/xls/types';
+export type { ParsedXlsWorkbook, XlsSheet, XlsWorkbook } from '@adapters/xls/types';
 
 /**
  * Reads legacy BIFF/OLE Excel bytes into CSV-compatible worksheet matrices.
@@ -32,11 +32,11 @@ export const readXlsWorkbook = async (
     );
   }
 
-  if (isOleWorkbook(buffer)) {
-    return parseOleWorkbook(buffer, encodingOverride);
-  }
-
-  return parseBiff2Workbook(buffer, encodingOverride);
+  const workbook = isOleWorkbook(buffer)
+    ? parseOleWorkbook(buffer, encodingOverride)
+    : parseBiff2Workbook(buffer, encodingOverride);
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- version 1.0 returned these fields
+  return { ...workbook, tableWarnings: workbook.warnings, namesWarnings: '' };
 };
 
 const isOleWorkbook = (buffer: Buffer): boolean => {
@@ -45,7 +45,7 @@ const isOleWorkbook = (buffer: Buffer): boolean => {
     .equals(Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]));
 };
 
-const parseOleWorkbook = (buffer: Buffer, encodingOverride?: string): XlsWorkbook => {
+const parseOleWorkbook = (buffer: Buffer, encodingOverride?: string): ParsedXlsWorkbook => {
   let workbook: XLSX.WorkBook;
   try {
     workbook = XLSX.read(buffer, {
@@ -68,8 +68,7 @@ const parseOleWorkbook = (buffer: Buffer, encodingOverride?: string): XlsWorkboo
     sheets: workbook.SheetNames.map((name) =>
       xlsSheet(name, workbook.Sheets[name], Boolean(workbook.Workbook?.WBProps?.date1904)),
     ),
-    tableWarnings: '',
-    namesWarnings: '',
+    warnings: '',
   };
 };
 

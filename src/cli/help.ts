@@ -1,5 +1,6 @@
 import { cliCommandName } from '@constants/commands';
 import { HELP_TEXT } from '@constants/help';
+import type { CliCommand } from '@csv-types/examples';
 
 /**
  * Returns complete help output for a supported executable.
@@ -22,6 +23,15 @@ export const helpTextForCommand = (command: string): string | undefined => {
         : '';
   return augmentHelp(help, commandOptions);
 };
+
+/**
+ * Returns the usage section that precedes command-line errors.
+ *
+ * @param {CliCommand} command - Public executable name.
+ * @returns {string} Usage lines without a trailing newline.
+ */
+export const usageTextForCommand = (command: CliCommand): string =>
+  (helpTextForCommand(command) ?? `usage: ${command}`).split('\n\n')[0];
 
 const augmentHelp = (help: string, commandOptions: string): string => {
   const usageEnd = help.indexOf('\n\n');

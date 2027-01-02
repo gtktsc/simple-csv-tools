@@ -41,11 +41,13 @@ describe('csvjsonStream edge behavior', () => {
     expect(streamed.stdout.startsWith('\uFEFF')).toBe(true);
   });
 
-  it('propagates empty raw-reader StopIteration', async () => {
+  it('returns no records for empty input', async () => {
     const argv = ['--stream', '--no-inference', '--no-header-row', '-y', '0'];
-    await expect(collectCliStreamResult(csvjsonStream(argv, context('')))).rejects.toThrow(
-      'StopIteration',
-    );
+    await expect(collectCliStreamResult(csvjsonStream(argv, context('')))).resolves.toEqual({
+      exitCode: 0,
+      stdout: '',
+      stderr: '',
+    });
   });
 
   it('propagates csvjson stream parser errors', async () => {

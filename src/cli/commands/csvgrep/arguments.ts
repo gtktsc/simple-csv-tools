@@ -7,6 +7,7 @@ type CsvgrepArgs = {
   match?: string | string[];
   regex?: string | string[];
   file?: string | string[];
+  ignoreCase?: boolean;
   invertMatch?: boolean;
   anyMatch?: boolean;
 } & CommonOptions &

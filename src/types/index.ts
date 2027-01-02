@@ -71,12 +71,17 @@ export type {
 export type { PackageIdentity } from '@csv-types/version';
 export type { CsvErrorCode, CsvErrorOptions } from '@csv-types/errors';
 export type {
+  CsvCast,
+  CsvCastOptions,
+  CsvCellContext,
+  CsvChunks,
   CsvObject,
   CsvObjectParseOptions,
   CsvObjectStringifyOptions,
   CsvParseOptions,
   CsvQuoteMode,
   CsvRow,
+  CsvScalar,
   CsvStringifyOptions,
 } from '@csv-types/public-csv';
 export type {
@@ -88,11 +93,15 @@ export type {
 } from '@csv-types/public-sql';
 export type {
   CleanCsvOptions,
+  CsvCellChange,
   CsvColumn,
   CsvColumnSummary,
+  CsvDiff,
   CsvJoinKind,
   CsvTableData,
   CsvValueKind,
+  DedupeCsvOptions,
+  DiffCsvOptions,
   JoinCsvOptions,
   SortCsvOptions,
   StackCsvOptions,

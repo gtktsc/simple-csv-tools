@@ -247,7 +247,6 @@ describe('csvsql fallback without node:sqlite', () => {
   it('uses an unaliased literal as its fallback header', async () => {
     const result = await runCommand(csvsql, ['--query', 'SELECT 1'], { stdin: '' });
 
-    expect(result).toMatchObject({ exitCode: 0, stdout: '1\n1\n' });
-    expect(result.stderr).toContain('RuntimeWarning: Error sniffing CSV dialect');
+    expect(result).toEqual({ exitCode: 0, stdout: '1\n1\n', stderr: '' });
   });
 });

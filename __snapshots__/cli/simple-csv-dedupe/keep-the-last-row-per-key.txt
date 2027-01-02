@@ -1,0 +1,15 @@
+$ simple-csv-dedupe -c email --keep last
+stdin:
+email,page
+ada@example.com,home
+bob@example.com,home
+ada@example.com,docs
+
+exit code: 0
+stdout:
+email,page
+bob@example.com,home
+ada@example.com,docs
+
+stderr:
+<empty>

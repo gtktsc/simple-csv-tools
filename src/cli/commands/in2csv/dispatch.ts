@@ -1,8 +1,7 @@
-import { fileURLToPath } from 'node:url';
-
 import { guessFormat } from '@adapters/convert';
 import { normalizeTypedHeaders } from '@cli/commands/helpers';
 import { commonInferenceOptions } from '@cli/options';
+import { resolveTextColumns } from '@cli/text-columns';
 import type { In2csvArgs } from '@csv-types/in2csv';
 import type { TypedOptions } from '@services/inference/typed';
 import { stringifyCsv } from '@services/parsing/csv';
@@ -15,6 +14,7 @@ export const SUPPORTED_FORMATS = new Set([
   'geojson',
   'json',
   'ndjson',
+  'ods',
   'xls',
   'xlsx',
 ]);
@@ -121,21 +121,20 @@ export const normalizeIn2csvHeaders = (
   };
 };
 
-/** Stable source path embedded in compatibility warnings from workbook libraries. */
-export const in2csvSourcePath = fileURLToPath(import.meta.url).replace(
-  /in2csv[/\\]dispatch(\.[^.]+)$/u,
-  'in2csv$1',
-);
-
 /**
  * Adapts common inference options to workbook datetime formatting.
  *
  * @param {In2csvArgs} args - Parsed conversion options.
+ * @param {readonly string[]} headers - Source headers that `--text-columns` refers to.
  * @returns {TypedOptions} Typed inference configuration using the ISO separator.
  */
-export const in2csvInferenceOptions = (args: In2csvArgs): TypedOptions => {
+export const in2csvInferenceOptions = (
+  args: In2csvArgs,
+  headers: readonly string[] = [],
+): TypedOptions => {
   return {
     ...commonInferenceOptions(args),
     datetimeSeparator: 'T',
+    textColumns: resolveTextColumns(args, headers),
   };
 };

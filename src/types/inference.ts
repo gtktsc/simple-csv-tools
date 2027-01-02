@@ -30,4 +30,8 @@ export type TypedOptions = {
   noLeadingZeroes?: boolean;
   /** Separator between date and time components. */
   datetimeSeparator?: ' ' | 'T';
+  /** Zero-based indexes of columns whose cells stay exact text. */
+  textColumns?: ReadonlySet<number>;
+  /** Read a column of only `0` and `1` as numbers, not booleans. */
+  integers?: boolean;
 } & NullOptions;

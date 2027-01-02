@@ -3,6 +3,8 @@
     "commands": [
       "simple-csv-clean",
       "simple-csv-cut",
+      "simple-csv-dedupe",
+      "simple-csv-diff",
       "simple-csv-format",
       "simple-csv-grep",
       "simple-csv-in2csv",
@@ -16,9 +18,24 @@
       "simple-csv-stat"
     ],
     "exactOptions": [
-      { "name": "--output", "nargs": 1, "type": "path", "default": "-" },
-      { "name": "--force", "nargs": 0, "type": "boolean", "default": false },
-      { "name": "--mkdir", "nargs": 0, "type": "boolean", "default": false }
+      {
+        "name": "--output",
+        "nargs": 1,
+        "type": "path",
+        "default": "-"
+      },
+      {
+        "name": "--force",
+        "nargs": 0,
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "name": "--mkdir",
+        "nargs": 0,
+        "type": "boolean",
+        "default": false
+      }
     ],
     "longOptionAbbreviation": false
   },
@@ -714,6 +731,48 @@
           "optionStrings": ["-x", "--delete-empty-rows"],
           "required": false,
           "type": null
+        },
+        {
+          "action": "_AppendAction",
+          "choices": null,
+          "default": null,
+          "dest": "rename",
+          "help": "Rename a column in the output, e.g. \"id=user_id\". OLD is a column name or index. May be repeated.",
+          "metavar": "OLD=NEW",
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["--rename"],
+          "required": false,
+          "type": null,
+          "since": "1.1.0"
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "default": null,
+          "dest": "offset",
+          "help": "Skip the first OFFSET data rows.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["--offset"],
+          "required": false,
+          "type": "int",
+          "since": "1.1.0"
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "default": null,
+          "dest": "limit",
+          "help": "Write at most LIMIT data rows.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["--limit"],
+          "required": false,
+          "type": "int",
+          "since": "1.1.0"
         }
       ]
     },
@@ -1086,6 +1145,34 @@
           "optionStrings": ["-M", "--out-lineterminator"],
           "required": false,
           "type": null
+        },
+        {
+          "action": "_StoreTrueAction",
+          "choices": null,
+          "default": false,
+          "dest": "escape_formulas",
+          "help": "Put a single quote before text cells that a spreadsheet would run as a formula (=, +, -, @, tab or carriage return).",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": 0,
+          "optionStrings": ["--escape-formulas"],
+          "required": false,
+          "type": null,
+          "since": "1.1.0"
+        },
+        {
+          "action": "_StoreTrueAction",
+          "choices": null,
+          "default": false,
+          "dest": "transpose",
+          "help": "Turn rows into columns and columns into rows. The whole input is read into memory.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": 0,
+          "optionStrings": ["--transpose"],
+          "required": false,
+          "type": null,
+          "since": "1.1.0"
         }
       ]
     },
@@ -1419,6 +1506,20 @@
           "optionStrings": ["-a", "--any-match"],
           "required": false,
           "type": null
+        },
+        {
+          "action": "_StoreTrueAction",
+          "choices": null,
+          "default": false,
+          "dest": "ignore_case",
+          "help": "Ignore letter case in the --match, --regex and --file values.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": 0,
+          "optionStrings": ["--ignore-case"],
+          "required": false,
+          "type": null,
+          "since": "1.1.0"
         }
       ]
     },
@@ -1817,6 +1918,20 @@
           "optionStrings": ["-I", "--no-inference"],
           "required": false,
           "type": null
+        },
+        {
+          "action": "_AppendAction",
+          "choices": null,
+          "default": null,
+          "dest": "text_columns",
+          "help": "Comma-separated list of columns (indices, names or ranges) whose cells stay exact text, so codes such as 007 and NA are kept. May be repeated.",
+          "metavar": "COLUMNS",
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["--text-columns"],
+          "required": false,
+          "type": null,
+          "since": "1.1.0"
         }
       ]
     },
@@ -2280,6 +2395,34 @@
           "optionStrings": ["-I", "--no-inference"],
           "required": false,
           "type": null
+        },
+        {
+          "action": "_AppendAction",
+          "choices": null,
+          "default": null,
+          "dest": "text_columns",
+          "help": "Comma-separated list of columns (indices, names or ranges) whose cells stay exact text, so codes such as 007 and NA are kept. May be repeated.",
+          "metavar": "COLUMNS",
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["--text-columns"],
+          "required": false,
+          "type": null,
+          "since": "1.1.0"
+        },
+        {
+          "action": "_StoreTrueAction",
+          "choices": null,
+          "default": false,
+          "dest": "integers",
+          "help": "Write whole numbers as 1 instead of 1.0, also in columns that hold only 0 and 1.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": 0,
+          "optionStrings": ["--integers"],
+          "required": false,
+          "type": null,
+          "since": "1.1.0"
         }
       ]
     },
@@ -2691,6 +2834,20 @@
           "optionStrings": ["-I", "--no-inference"],
           "required": false,
           "type": null
+        },
+        {
+          "action": "_AppendAction",
+          "choices": null,
+          "default": null,
+          "dest": "text_columns",
+          "help": "Comma-separated list of columns (indices, names or ranges) whose cells stay exact text, so codes such as 007 and NA are kept. May be repeated.",
+          "metavar": "COLUMNS",
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["--text-columns"],
+          "required": false,
+          "type": null,
+          "since": "1.1.0"
         }
       ]
     },
@@ -3089,6 +3246,34 @@
           "optionStrings": ["-I", "--no-inference"],
           "required": false,
           "type": null
+        },
+        {
+          "action": "_AppendAction",
+          "choices": null,
+          "default": null,
+          "dest": "text_columns",
+          "help": "Comma-separated list of columns (indices, names or ranges) whose cells stay exact text, so codes such as 007 and NA are kept. May be repeated.",
+          "metavar": "COLUMNS",
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["--text-columns"],
+          "required": false,
+          "type": null,
+          "since": "1.1.0"
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "default": null,
+          "dest": "descending",
+          "help": "Comma-separated list of sort columns to order from highest to lowest. Empty cells stay last. Cannot be used with --reverse.",
+          "metavar": "COLUMNS",
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["--descending"],
+          "required": false,
+          "type": null,
+          "since": "1.1.0"
         }
       ]
     },
@@ -3682,6 +3867,34 @@
           "optionStrings": ["--col-len-multiplier"],
           "required": false,
           "type": "int"
+        },
+        {
+          "action": "_AppendAction",
+          "choices": null,
+          "default": null,
+          "dest": "text_columns",
+          "help": "Comma-separated list of columns (indices, names or ranges) whose cells stay exact text, so codes such as 007 and NA are kept. May be repeated.",
+          "metavar": "COLUMNS",
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["--text-columns"],
+          "required": false,
+          "type": null,
+          "since": "1.1.0"
+        },
+        {
+          "action": "_StoreTrueAction",
+          "choices": null,
+          "default": false,
+          "dest": "integers",
+          "help": "Use integer columns for columns that hold only whole numbers, including only 0 and 1, so queries return 1 instead of 1.0.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": 0,
+          "optionStrings": ["--integers"],
+          "required": false,
+          "type": null,
+          "since": "1.1.0"
         }
       ]
     },
@@ -4595,6 +4808,20 @@
           "optionStrings": ["-I", "--no-inference"],
           "required": false,
           "type": null
+        },
+        {
+          "action": "_AppendAction",
+          "choices": null,
+          "default": null,
+          "dest": "text_columns",
+          "help": "Comma-separated list of columns (indices, names or ranges) whose cells stay exact text, so codes such as 007 and NA are kept. May be repeated.",
+          "metavar": "COLUMNS",
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["--text-columns"],
+          "required": false,
+          "type": null,
+          "since": "1.1.0"
         }
       ]
     },
@@ -4918,7 +5145,7 @@
         },
         {
           "action": "_StoreAction",
-          "choices": ["csv", "dbf", "fixed", "geojson", "json", "ndjson", "xls", "xlsx"],
+          "choices": ["csv", "dbf", "fixed", "geojson", "json", "ndjson", "ods", "xls", "xlsx"],
           "default": null,
           "dest": "filetype",
           "help": "The format of the input file. If not specified will be inferred from the file type.",
@@ -5058,6 +5285,20 @@
           "optionStrings": ["-I", "--no-inference"],
           "required": false,
           "type": null
+        },
+        {
+          "action": "_AppendAction",
+          "choices": null,
+          "default": null,
+          "dest": "text_columns",
+          "help": "Comma-separated list of columns (indices, names or ranges) whose cells stay exact text, so codes such as 007 and NA are kept. May be repeated.",
+          "metavar": "COLUMNS",
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["--text-columns"],
+          "required": false,
+          "type": null,
+          "since": "1.1.0"
         }
       ]
     },
@@ -5210,6 +5451,529 @@
           "mutuallyExclusiveGroup": null,
           "nargs": 0,
           "optionStrings": ["-H", "--no-header-row"],
+          "required": false,
+          "type": null
+        }
+      ]
+    },
+    "simple-csv-dedupe": {
+      "actions": [
+        {
+          "action": "_HelpAction",
+          "choices": null,
+          "default": {
+            "kind": "argparse.SUPPRESS"
+          },
+          "dest": "help",
+          "help": "show this help message and exit",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": 0,
+          "optionStrings": ["-h", "--help"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "default": null,
+          "dest": "input_path",
+          "help": "The CSV file to operate on. If omitted, will accept input as piped data via STDIN.",
+          "metavar": "FILE",
+          "mutuallyExclusiveGroup": null,
+          "nargs": "?",
+          "optionStrings": [],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "default": null,
+          "dest": "delimiter",
+          "help": "Delimiting character of the input CSV file.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["-d", "--delimiter"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreTrueAction",
+          "choices": null,
+          "default": false,
+          "dest": "tabs",
+          "help": "Specify that the input CSV file is delimited with tabs. Overrides \"-d\".",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": 0,
+          "optionStrings": ["-t", "--tabs"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "default": null,
+          "dest": "quotechar",
+          "help": "Character used to quote strings in the input CSV file.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["-q", "--quotechar"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": [0, 1, 2, 3, 4, 5],
+          "default": null,
+          "dest": "quoting",
+          "help": "Quoting style used in the input CSV file: 0 quote minimal, 1 quote all, 2 quote non-numeric, 3 quote none.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["-u", "--quoting"],
+          "required": false,
+          "type": "int"
+        },
+        {
+          "action": "_StoreFalseAction",
+          "choices": null,
+          "default": true,
+          "dest": "doublequote",
+          "help": "Whether or not double quotes are doubled in the input CSV file.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": 0,
+          "optionStrings": ["-b", "--no-doublequote"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "default": null,
+          "dest": "escapechar",
+          "help": "Character used to escape the delimiter if --quoting 3 (\"quote none\") is specified and to escape the QUOTECHAR if --no-doublequote is specified.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["-p", "--escapechar"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "default": null,
+          "dest": "field_size_limit",
+          "help": "Maximum length of a single field in the input CSV file.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["-z", "--maxfieldsize"],
+          "required": false,
+          "type": "int"
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "default": "utf-8-sig",
+          "dest": "encoding",
+          "help": "Specify the encoding of the input CSV file.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["-e", "--encoding"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreTrueAction",
+          "choices": null,
+          "default": false,
+          "dest": "skipinitialspace",
+          "help": "Ignore whitespace immediately following the delimiter.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": 0,
+          "optionStrings": ["-S", "--skipinitialspace"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreTrueAction",
+          "choices": null,
+          "default": false,
+          "dest": "no_header_row",
+          "help": "Specify that the input CSV file has no header row. Will create default headers (a,b,c,...).",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": 0,
+          "optionStrings": ["-H", "--no-header-row"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "default": 0,
+          "dest": "skip_lines",
+          "help": "Specify the number of initial lines to skip before the header row (e.g. comments, copyright notices, empty rows).",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["-K", "--skip-lines"],
+          "required": false,
+          "type": "int"
+        },
+        {
+          "action": "_StoreTrueAction",
+          "choices": null,
+          "default": false,
+          "dest": "verbose",
+          "help": "Print detailed tracebacks when errors occur.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": 0,
+          "optionStrings": ["-v", "--verbose"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreTrueAction",
+          "choices": null,
+          "default": false,
+          "dest": "add_bom",
+          "help": "Add the UTF-8 byte-order mark (BOM) to the output, for Excel compatibility",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": 0,
+          "optionStrings": ["--add-bom"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreTrueAction",
+          "choices": null,
+          "default": false,
+          "dest": "zero_based",
+          "help": "When interpreting or displaying column numbers, use zero-based numbering instead of the default 1-based numbering.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": 0,
+          "optionStrings": ["--zero"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_VersionAction",
+          "choices": null,
+          "default": {
+            "kind": "argparse.SUPPRESS"
+          },
+          "dest": "version",
+          "help": "Display version information and exit.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": 0,
+          "optionStrings": ["-V", "--version"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "default": null,
+          "dest": "columns",
+          "help": "A comma-separated list of column indices, names or ranges that identify a row, e.g. \"1,id,3-5\". Defaults to all columns.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["-c", "--columns"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": ["first", "last"],
+          "default": "first",
+          "dest": "keep",
+          "help": "Which of the repeated rows to keep. Defaults to the first one.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["--keep"],
+          "required": false,
+          "type": null
+        }
+      ]
+    },
+    "simple-csv-diff": {
+      "actions": [
+        {
+          "action": "_HelpAction",
+          "choices": null,
+          "default": {
+            "kind": "argparse.SUPPRESS"
+          },
+          "dest": "help",
+          "help": "show this help message and exit",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": 0,
+          "optionStrings": ["-h", "--help"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "default": null,
+          "dest": "input_path",
+          "help": "The two CSV files to compare: BEFORE and AFTER. One of them can be \"-\" for piped data via STDIN.",
+          "metavar": "FILE",
+          "mutuallyExclusiveGroup": null,
+          "nargs": 2,
+          "optionStrings": [],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "default": null,
+          "dest": "delimiter",
+          "help": "Delimiting character of the input CSV files.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["-d", "--delimiter"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreTrueAction",
+          "choices": null,
+          "default": false,
+          "dest": "tabs",
+          "help": "Specify that the input CSV files is delimited with tabs. Overrides \"-d\".",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": 0,
+          "optionStrings": ["-t", "--tabs"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "default": null,
+          "dest": "quotechar",
+          "help": "Character used to quote strings in the input CSV files.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["-q", "--quotechar"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": [0, 1, 2, 3, 4, 5],
+          "default": null,
+          "dest": "quoting",
+          "help": "Quoting style used in the input CSV files: 0 quote minimal, 1 quote all, 2 quote non-numeric, 3 quote none.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["-u", "--quoting"],
+          "required": false,
+          "type": "int"
+        },
+        {
+          "action": "_StoreFalseAction",
+          "choices": null,
+          "default": true,
+          "dest": "doublequote",
+          "help": "Whether or not double quotes are doubled in the input CSV files.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": 0,
+          "optionStrings": ["-b", "--no-doublequote"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "default": null,
+          "dest": "escapechar",
+          "help": "Character used to escape the delimiter if --quoting 3 (\"quote none\") is specified and to escape the QUOTECHAR if --no-doublequote is specified.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["-p", "--escapechar"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "default": null,
+          "dest": "field_size_limit",
+          "help": "Maximum length of a single field in the input CSV files.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["-z", "--maxfieldsize"],
+          "required": false,
+          "type": "int"
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "default": "utf-8-sig",
+          "dest": "encoding",
+          "help": "Specify the encoding of the input CSV files.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["-e", "--encoding"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreTrueAction",
+          "choices": null,
+          "default": false,
+          "dest": "skipinitialspace",
+          "help": "Ignore whitespace immediately following the delimiter.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": 0,
+          "optionStrings": ["-S", "--skipinitialspace"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreTrueAction",
+          "choices": null,
+          "default": false,
+          "dest": "no_header_row",
+          "help": "Specify that the input CSV files has no header row. Will create default headers (a,b,c,...).",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": 0,
+          "optionStrings": ["-H", "--no-header-row"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "default": 0,
+          "dest": "skip_lines",
+          "help": "Specify the number of initial lines to skip before the header row (e.g. comments, copyright notices, empty rows).",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["-K", "--skip-lines"],
+          "required": false,
+          "type": "int"
+        },
+        {
+          "action": "_StoreTrueAction",
+          "choices": null,
+          "default": false,
+          "dest": "verbose",
+          "help": "Print detailed tracebacks when errors occur.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": 0,
+          "optionStrings": ["-v", "--verbose"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreTrueAction",
+          "choices": null,
+          "default": false,
+          "dest": "add_bom",
+          "help": "Add the UTF-8 byte-order mark (BOM) to the output, for Excel compatibility",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": 0,
+          "optionStrings": ["--add-bom"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreTrueAction",
+          "choices": null,
+          "default": false,
+          "dest": "zero_based",
+          "help": "When interpreting or displaying column numbers, use zero-based numbering instead of the default 1-based numbering.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": 0,
+          "optionStrings": ["--zero"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_VersionAction",
+          "choices": null,
+          "default": {
+            "kind": "argparse.SUPPRESS"
+          },
+          "dest": "version",
+          "help": "Display version information and exit.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": 0,
+          "optionStrings": ["-V", "--version"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "default": 1024,
+          "dest": "sniff_limit",
+          "help": "Limit CSV dialect sniffing to the specified number of bytes. Specify \"0\" to disable sniffing entirely, or \"-1\" to sniff the entire file.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["-y", "--snifflimit"],
+          "required": false,
+          "type": "int"
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "default": null,
+          "dest": "columns",
+          "help": "A comma-separated list of column indices, names or ranges that identify a row in both files. Without it, whole rows are compared.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": null,
+          "optionStrings": ["-c", "--columns"],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreTrueAction",
+          "choices": null,
+          "default": false,
+          "dest": "exit_code",
+          "help": "Exit with status 3 when the files differ.",
+          "metavar": null,
+          "mutuallyExclusiveGroup": null,
+          "nargs": 0,
+          "optionStrings": ["--exit-code"],
           "required": false,
           "type": null
         }

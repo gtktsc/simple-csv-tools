@@ -3,6 +3,7 @@ import { isAbsolute, resolve } from 'node:path';
 
 import { type CsvsqlArgs } from '@cli/commands/csvsql-args';
 import { commonInferenceOptions, commonNullOptions } from '@cli/options';
+import { columnOptions } from '@cli/text-columns';
 import type { QueryTable, SqlColumnType } from '@csv-types/csvsql';
 import { isNullLike } from '@helpers/nulls';
 import { parseTypedBoolean } from '@services/inference/typed';
@@ -85,7 +86,12 @@ const executeSelect = (query: string, tables: QueryTable[], args: CsvsqlArgs): C
   const headers = selectedIndexes.map((index) => queryTable.table.headers[index] ?? '');
   const rows = filteredRows.map((row) =>
     selectedIndexes.map((index) =>
-      formatSqlQueryCell(valueAt(row, index), queryTable.columnTypes[index], args, !(index in row)),
+      formatSqlQueryCell(
+        valueAt(row, index),
+        queryTable.columnTypes[index],
+        columnOptions(args, queryTable.textColumns, index),
+        !(index in row),
+      ),
     ),
   );
 
@@ -117,7 +123,7 @@ const matchesWhere = (
   const actual = sqlComparable(
     valueAt(row, index),
     table.columnTypes[index],
-    args,
+    columnOptions(args, table.textColumns, index),
     !(index in row),
   );
   const expected = parseSqlLiteral(rawExpected);

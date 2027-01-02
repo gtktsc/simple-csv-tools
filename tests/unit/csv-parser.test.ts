@@ -1,5 +1,3 @@
-import { fileURLToPath } from 'node:url';
-
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -65,9 +63,9 @@ describe('CSV reader compatibility', () => {
     expect(resolveDelimiter({ snifflimit: 10, stdinTextMode: false }, 'a,b;c\r\n1;2\r\n')).toBe(
       ';',
     );
-    expect(
-      csvSniffWarning('a,b;c\r\n1;2;3\r\n', { snifflimit: 12, stdinTextMode: false }),
-    ).toContain('Error sniffing CSV dialect');
+    expect(csvSniffWarning('a;b;c\r\n1;2\r\n', { snifflimit: 12, stdinTextMode: false })).toContain(
+      'could not detect the delimiter',
+    );
   });
 
   it('removes UTF-8 BOM and preserves header/default-header contracts', () => {
@@ -520,26 +518,25 @@ describe('CSV reader compatibility', () => {
     },
   );
 
-  it('emits sniff warnings only when no dialect can be determined', () => {
-    expect(csvSniffWarning('a,b\n1,2\n', { snifflimit: -1 })).toBe('');
-    const warning = csvSniffWarning('single-column\n', { snifflimit: -1 });
-    expect(warning).toContain(
-      fileURLToPath(new URL('../../src/services/parsing/csv.ts', import.meta.url)),
+  it('warns only when the input seems to use another delimiter', () => {
+    const warning =
+      'simple-csv-tools: warning: could not detect the delimiter, using ",". Set it with -d, or pass -y 0 to skip detection.\n';
+    expect(csvSniffWarning('a;b\n1;2;3\n', { snifflimit: -1 })).toBe(warning);
+    expect(csvSniffWarning('a\tb\n1\n', {})).toBe(warning);
+    for (const text of ['', 'a,b\n1,2\n', 'single-column\n', 'full name\nAda Lovelace\n']) {
+      expect(csvSniffWarning(text, { snifflimit: -1 })).toBe('');
+    }
+    expect(csvSniffWarning('a;b\n1\n', { snifflimit: 0 })).toBe('');
+    expect(csvSniffWarning('a;b\n1\n', { delimiter: ',' })).toBe('');
+    expect(csvSniffWarning('meta;x\na,b\n', { sniffBeforeSkipLines: true, skipLines: 1 })).toBe(
+      warning,
     );
-    expect(warning).not.toContain('.cache/simple-csv-tools');
-    expect(csvSniffWarning('anything', { snifflimit: 0 })).toBe('');
-    expect(
-      csvSniffWarning('metadata\na,b\n', {
-        sniffBeforeSkipLines: true,
-        skipLines: 1,
-      }),
-    ).toContain('RuntimeWarning: Error sniffing CSV dialect');
-    expect(
-      csvSniffWarning('a,b\n1,2\n', {
-        sniffBeforeSkipLines: true,
-        skipLines: 0,
-      }),
-    ).toBe('');
+    expect(csvSniffWarning('meta;x\na,b\n', { skipLines: 1 })).toBe('');
+  });
+
+  it('does not split words or times at spaces and colons', () => {
+    expect(resolveDelimiter({ snifflimit: -1 }, 'full name,born on\nAda King,10 Dec\n')).toBe(',');
+    expect(resolveDelimiter({ snifflimit: -1 }, 'start at\n10:30 am\n')).toBe(',');
   });
 
   it('normalizes numeric fields and missing indexes without lossy coercion', () => {

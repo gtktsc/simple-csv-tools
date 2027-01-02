@@ -164,14 +164,14 @@ describe('public CSV data preservation', () => {
     ]);
   });
 
-  it('preserves JavaScript numeric sorting for blank and radix-prefixed cells', () => {
+  it('sorts text and blank cells after numbers', () => {
     const values = ['0x10', '  ', '2', '-2', '0b11', '0o10'];
     expect(
       sortRows(
         { headers: ['value'], rows: values.map((value) => [value]) },
         { column: 'value', numeric: true },
       ).rows.flat(),
-    ).toEqual(['-2', '  ', '2', '0b11', '0o10', '0x10']);
+    ).toEqual(['-2', '2', '0b11', '0o10', '0x10', '  ']);
   });
 
   it('sorts fraction-only and signed-zero spellings stably by their exact value', () => {

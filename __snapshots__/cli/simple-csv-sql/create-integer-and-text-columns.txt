@@ -1,0 +1,17 @@
+$ simple-csv-sql --integers --text-columns 'id,code' --tables codes
+stdin:
+id,code,qty,price
+007,NA,1,"1,000"
+012,PL,2,2.5
+
+exit code: 0
+stdout:
+CREATE TABLE codes (
+	id VARCHAR NOT NULL, 
+	code VARCHAR NOT NULL, 
+	qty BIGINT NOT NULL, 
+	price DECIMAL NOT NULL
+);
+
+stderr:
+<empty>

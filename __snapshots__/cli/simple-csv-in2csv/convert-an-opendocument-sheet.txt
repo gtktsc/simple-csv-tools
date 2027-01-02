@@ -1,0 +1,12 @@
+$ simple-csv-in2csv --sheet Orders tests/fixtures/spreadsheet.ods
+exit code: 0
+stdout:
+id,name,when,seen,ok,share,price,time
+1,Żółć & spółka,2026-03-29,2026-10-25T02:30:00,True,0.125,1234.5,12:30:00
+2,"two
+lines",2026-01-31,,False,1,-5,1900-01-01 02:05:07
+3,two  words,,,,,,
+3,two  words,,,,,,
+
+stderr:
+<empty>

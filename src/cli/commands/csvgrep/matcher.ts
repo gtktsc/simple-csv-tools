@@ -32,9 +32,10 @@ export const createMatcher = async (
   const regexValue = lastOptionValue(args.regex);
   const fileValue = lastOptionValue(args.file);
   const matchValue = lastOptionValue(args.match);
+  const comparable = (text: string): string => (args.ignoreCase ? text.toLowerCase() : text);
 
   if (regexValue) {
-    const regex = compileJavaScriptRegex(regexValue);
+    const regex = compileJavaScriptRegex(regexValue, args.ignoreCase);
     return (value) => regex.test(value);
   }
 
@@ -43,11 +44,13 @@ export const createMatcher = async (
     const text = await readMatchFile(path, fileValue, args.encoding ?? 'utf-8-sig');
     const lines = text === '' ? [] : text.split('\n');
     if (text.endsWith('\n')) lines.pop();
-    const values = new Set(lines.map((line) => line.trimEnd()));
-    return (value) => values.has(value);
+    const values = new Set(lines.map((line) => comparable(line.trimEnd())));
+    return (value) => values.has(comparable(value));
   }
 
-  return matchValue ? (value) => value.includes(matchValue) : undefined;
+  if (!matchValue) return undefined;
+  const text = comparable(matchValue);
+  return (value) => comparable(value).includes(text);
 };
 
 /**

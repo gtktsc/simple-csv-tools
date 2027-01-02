@@ -8,6 +8,7 @@ export const HELP_TEXT_JSON: Readonly<Record<string, string>> = {
                [--add-bom] [--zero] [-V] [-i INDENT] [-k KEY] [--lat LAT]
                [--lon LON] [--type TYPE] [--geometry GEOMETRY] [--crs CRS]
                [--no-bbox] [--stream] [-y SNIFF_LIMIT] [-I]
+               [--text-columns COLUMNS] [--integers]
                [FILE]
 
 Convert a CSV file into JSON (or GeoJSON).
@@ -98,5 +99,11 @@ options:
   -I, --no-inference    Disable type inference (and --locale, --date-format,
                         --datetime-format, --no-leading-zeroes) when parsing
                         the input.
+  --text-columns COLUMNS
+                        Comma-separated list of columns (indices, names or
+                        ranges) whose cells stay exact text, so codes such as
+                        007 and NA are kept. May be repeated.
+  --integers            Write whole numbers as 1 instead of 1.0, also in
+                        columns that hold only 0 and 1.
 `,
 };

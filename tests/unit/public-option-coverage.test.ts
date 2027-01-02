@@ -7,6 +7,8 @@ import type {
   CsvObjectStringifyOptions,
   CsvParseOptions,
   CsvStringifyOptions,
+  DedupeCsvOptions,
+  DiffCsvOptions,
   JoinCsvOptions,
   SortCsvOptions,
   StackCsvOptions,
@@ -20,10 +22,13 @@ const csvParseOptions = {
   normalizeLineEndings: true,
   quote: true,
   quoteMode: true,
+  skipEmptyRows: true,
   skipInitialSpace: true,
   skipLines: true,
   sniffBeforeSkipLines: true,
   sniffLimit: true,
+  strict: true,
+  trim: true,
 } satisfies Record<keyof CsvParseOptions, true>;
 
 const csvStringifyOptions = {
@@ -31,6 +36,7 @@ const csvStringifyOptions = {
   delimiter: true,
   doubleQuote: true,
   escape: true,
+  escapeFormulas: true,
   quote: true,
   quoteMode: true,
   recordDelimiter: true,
@@ -38,9 +44,12 @@ const csvStringifyOptions = {
 
 const objectParseOptions = {
   ...csvParseOptions,
+  cast: true,
+  duplicateHeaders: true,
   extraColumns: true,
   header: true,
   headers: true,
+  mapHeader: true,
   missingValue: true,
 } satisfies Record<keyof CsvObjectParseOptions, true>;
 
@@ -52,6 +61,8 @@ const objectStringifyOptions = {
 
 const transformOptions = {
   clean: { fill: true, trim: true, width: true } satisfies Record<keyof CleanCsvOptions, true>,
+  dedupe: { columns: true, keep: true } satisfies Record<keyof DedupeCsvOptions, true>,
+  diff: { key: true } satisfies Record<keyof DiffCsvOptions, true>,
   join: { kind: true, leftKey: true, rightKey: true } satisfies Record<keyof JoinCsvOptions, true>,
   sort: { column: true, direction: true, numeric: true } satisfies Record<
     keyof SortCsvOptions,

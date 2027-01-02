@@ -1,5 +1,6 @@
 import { parseCommandArgs } from '@cli/commands/helpers';
 import { addCommonOptions } from '@cli/options';
+import { usageError } from '@cli/usage-error';
 import type { CsvsqlArgs } from '@csv-types/cli';
 
 export type { CsvsqlArgs } from '@csv-types/cli';
@@ -37,3 +38,18 @@ export const parseCsvsqlArgs = (argv: string[]): Promise<CsvsqlArgs> =>
       .option('min-col-len', { type: 'number', default: 1 })
       .option('col-len-multiplier', { type: 'number', default: 1 }),
   );
+
+/**
+ * Rejects column-type flags in a run that takes its column types from a schema.
+ *
+ * @param {CsvsqlArgs} args - Parsed command options.
+ * @returns {void}
+ * @throws {CliError} When `--text-columns` or `--integers` is present.
+ */
+export const rejectColumnTyping = (args: CsvsqlArgs): void => {
+  if (!args.textColumns && !args.integers) return;
+  throw usageError(
+    'simple-csv-sql',
+    `--text-columns and --integers cannot be used with schema or --inputs options; set the column type in the --schema file.`,
+  );
+};

@@ -1,0 +1,15 @@
+$ simple-csv-diff -c id --exit-code tests/fixtures/diff_before.csv tests/fixtures/diff_after.csv
+exit code: 3
+stdout:
+change,id,column,before,after
+column-removed,,city,,
+column-added,,mail,,
+removed,2,name,Bob,
+removed,2,city,Paris,
+removed,2,age,30,
+changed,1,age,20,21
+added,4,age,,40
+added,4,name,,Dan
+
+stderr:
+<empty>

@@ -1,0 +1,14 @@
+$ simple-csv-cut -c 'id,qty' --rename qty=quantity --offset 1 --limit 1
+stdin:
+id,code,qty,price
+007,NA,1,"1,000"
+012,PL,2,2.5
+013,DE,3,4
+
+exit code: 0
+stdout:
+id,quantity
+012,2
+
+stderr:
+<empty>

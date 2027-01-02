@@ -77,7 +77,13 @@ const parseCustomDateFormats = (xml: string): Map<number, ExcelDateKind> => {
   return formats;
 };
 
-const classifyDateFormat = (formatCode: string): ExcelDateKind | undefined => {
+/**
+ * Finds the temporal category of a spreadsheet number format.
+ *
+ * @param {string} formatCode - Number format such as `yyyy-mm-dd` or `[h]:mm`.
+ * @returns {ExcelDateKind | undefined} Category, or undefined for a number or text format.
+ */
+export const classifyDateFormat = (formatCode: string): ExcelDateKind | undefined => {
   const firstSection = requiredCapture(formatCode.split(';', 1)[0]);
   if (
     /\[h{1,2}\](?::mm(?::ss(?:\.0*)?)?)?|\[m{1,2}\](?::ss(?:\.0*)?)?|\[s{1,2}\](?:\.0*)?/i.test(

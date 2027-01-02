@@ -1,7 +1,7 @@
 {
   "name": "simple-csv-tools",
-  "version": "1.0.1",
-  "description": "csvkit for Node.js: 14 command-line tools and a typed TypeScript API to parse, filter, sort, join, convert, validate and query CSV with SQL.",
+  "version": "1.1.0",
+  "description": "csvkit for Node.js: 16 command-line tools and a typed TypeScript API to parse, filter, sort, join, convert, validate and query CSV with SQL.",
   "keywords": [
     "csv",
     "csvkit",
@@ -36,6 +36,8 @@
   "bin": {
     "simple-csv-clean": "dist/bin/csvclean.js",
     "simple-csv-cut": "dist/bin/csvcut.js",
+    "simple-csv-dedupe": "dist/bin/csvdedupe.js",
+    "simple-csv-diff": "dist/bin/csvdiff.js",
     "simple-csv-format": "dist/bin/csvformat.js",
     "simple-csv-grep": "dist/bin/csvgrep.js",
     "simple-csv-join": "dist/bin/csvjoin.js",
@@ -68,7 +70,8 @@
   },
   "files": [
     "dist",
-    "schema"
+    "schema",
+    "skills"
   ],
   "engines": {
     "node": ">=22.18.0"

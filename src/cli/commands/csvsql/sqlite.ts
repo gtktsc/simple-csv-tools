@@ -13,6 +13,7 @@ import { type CsvsqlArgs } from '@cli/commands/csvsql-args';
 import { CliError } from '@cli/errors';
 import { commonInferenceOptions, commonNullOptions } from '@cli/options';
 import { type CliResult } from '@cli/run';
+import { columnOptions } from '@cli/text-columns';
 import type { QueryTable, SqlColumnType } from '@csv-types/csvsql';
 import { isNullLike } from '@helpers/nulls';
 import { formatNumericFloat } from '@services/inference/number-format';
@@ -127,7 +128,12 @@ const createSqliteQueryTable = (
   );
   for (const row of queryTable.table.rows) {
     const values = queryTable.table.headers.map((_, index) =>
-      sqliteBindValue(valueAt(row, index), queryTable.columnTypes[index], args, !(index in row)),
+      sqliteBindValue(
+        valueAt(row, index),
+        queryTable.columnTypes[index],
+        columnOptions(args, queryTable.textColumns, index),
+        !(index in row),
+      ),
     );
     insert.run(...values);
   }

@@ -1,5 +1,3 @@
-import { stringify } from 'csv-stringify/sync';
-
 import type { CsvRawNumber, CsvWriteOptions } from '@csv-types/csv';
 import { validateWriteDialect } from '@services/parsing/csv-dialect';
 import { CsvWriteError } from '@services/parsing/csv-errors';
@@ -32,46 +30,25 @@ export const stringifyCsv = (
   options: CsvWriteOptions = {},
 ): string => {
   validateWriteDialect(options);
-  const mutableRows = rows.map((row) => row.map(normalizeCsvWriterValue));
-  const quotechar = options.quotechar ?? '"';
-  const escapechar = options.escapechar ?? '"';
-
-  if (usesCustomCsvWriter(options)) {
-    const bom = options.addBom ? '\uFEFF' : '';
-    try {
-      return `${bom}${stringifyCsvCustom(mutableRows, {
-        delimiter: options.delimiter ?? ',',
-        quotechar,
-        escapechar: options.escapechar,
-        recordDelimiter: options.recordDelimiter ?? '\n',
-        quoting: options.quoting,
-        doublequote: options.doublequote,
-      })}`;
-    } catch (error) {
-      if (error instanceof CsvWriteError) {
-        throw new CsvWriteError(error.message, `${bom}${error.output}`, { cause: error });
-      }
-      throw error;
+  const mutableRows = rows.map((row) =>
+    options.keepCarriageReturns ? [...row] : row.map(normalizeCsvWriterValue),
+  );
+  const bom = options.addBom ? '\uFEFF' : '';
+  try {
+    return `${bom}${stringifyRows(mutableRows, {
+      delimiter: options.delimiter ?? ',',
+      quotechar: options.quotechar ?? '"',
+      escapechar: options.escapechar,
+      recordDelimiter: options.recordDelimiter ?? '\n',
+      quoting: options.quoting,
+      doublequote: options.doublequote,
+    })}`;
+  } catch (error) {
+    if (error instanceof CsvWriteError) {
+      throw new CsvWriteError(error.message, `${bom}${error.output}`, { cause: error });
     }
+    throw error;
   }
-
-  const output = stringify(mutableRows, {
-    delimiter: options.delimiter ?? ',',
-    quote: quotechar,
-    escape: escapechar,
-    record_delimiter: options.recordDelimiter ?? '\n',
-    quoted: options.quoting === 1,
-    quoted_empty: options.quoting === 1,
-    quoted_string: options.quoting === 2,
-  });
-
-  return `${options.addBom ? '\uFEFF' : ''}${output}`;
-};
-
-const usesCustomCsvWriter = (options: CsvWriteOptions): boolean => {
-  if ((options.quoting ?? 0) === 0) return true;
-  if ([2, 3, 4, 5].includes(options.quoting ?? -1)) return true;
-  return options.doublequote === false || options.escapechar !== undefined;
 };
 
 /**
@@ -86,7 +63,7 @@ export const normalizeCsvWriterValue = (value: unknown): unknown => {
   return typeof value === 'string' ? value.replaceAll('\r', '\n') : value;
 };
 
-const stringifyCsvCustom = (
+const stringifyRows = (
   rows: readonly unknown[][],
   options: Required<Pick<CsvWriteOptions, 'delimiter' | 'quotechar' | 'recordDelimiter'>> &
     Pick<CsvWriteOptions, 'escapechar' | 'quoting' | 'doublequote'>,
@@ -161,7 +138,8 @@ const shouldQuoteByMode = (
   if (quoting === 2 && !isQuoteNonnumericNumber(value)) return true;
   if (quoting === 4 && typeof value === 'string') return true;
   if (quoting === 5 && value !== null && value !== undefined) return true;
-  return (quoting ?? 0) === 0 && rowLength === 1 && text === '';
+  // Without quotes the record would look like a blank line.
+  return rowLength === 1 && text === '';
 };
 
 const shouldQuoteByContent = (

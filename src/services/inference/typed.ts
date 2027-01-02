@@ -57,8 +57,12 @@ export const inferTypedColumnTypes = (
 ): TypedColumnType[] => {
   validateTypedLocale(options.locale);
   return Array.from({ length: columnCount }, (_, index) => {
+    if (options.textColumns?.has(index)) return 'text';
     const values = rows.flatMap((row) => (index in row ? [row[index] ?? ''] : []));
-    if (values.length === 0 || values.every((value) => isBooleanToken(value, options))) {
+    if (
+      values.every((value) => isBooleanToken(value, options)) &&
+      !(options.integers && hasOnlyNumbers(values, options))
+    ) {
       return 'boolean';
     }
     if (
@@ -87,6 +91,11 @@ export const inferTypedColumnTypes = (
     }
     return 'text';
   });
+};
+
+const hasOnlyNumbers = (values: readonly string[], options: TypedOptions): boolean => {
+  const filled = values.filter((value) => !isNullLike(value, options));
+  return filled.length > 0 && filled.every((value) => isNumberToken(value, options));
 };
 
 /**
@@ -128,7 +137,8 @@ export const formatTypedCsvCell = (
  * Normalizes CSV rows using one inferred category per output column.
  *
  * Short rows are padded with empty fields and surplus input fields are
- * omitted, so every result has exactly `columnTypes.length` cells.
+ * omitted, so every result has exactly `columnTypes.length` cells. Cells of
+ * `options.textColumns` are copied unchanged.
  *
  * @param {readonly string[][]} rows - Source rows to format without mutation.
  * @param {readonly TypedColumnType[]} columnTypes - Categories for output columns.
@@ -141,9 +151,12 @@ export const formatTypedCsvRows = (
   options: TypedOptions = {},
 ): string[][] =>
   rows.map((row) =>
-    columnTypes.map((columnType, index) =>
-      index in row ? formatTypedCsvCell(row[index] ?? '', columnType, options) : '',
-    ),
+    columnTypes.map((columnType, index) => {
+      const value = row[index] ?? '';
+      return options.textColumns?.has(index) || !(index in row)
+        ? value
+        : formatTypedCsvCell(value, columnType, options);
+    }),
   );
 
 /**

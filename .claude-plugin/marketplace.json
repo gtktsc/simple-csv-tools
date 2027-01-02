@@ -1,0 +1,12 @@
+{
+  "name": "simple-csv-tools",
+  "description": "Skill for working with CSV files with simple-csv-tools.",
+  "owner": { "name": "gtktsc" },
+  "plugins": [
+    {
+      "name": "simple-csv-tools",
+      "source": "./",
+      "description": "Read, check, join, compare, convert and query CSV files with the simple-csv-* commands."
+    }
+  ]
+}

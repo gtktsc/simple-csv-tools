@@ -69,8 +69,8 @@ describe('CLI snapshot compatibility baseline', () => {
       } else {
         expect(allowed.oldOutputSha256).toBe(entry.outputSha256);
         expect(allowed.newOutputSha256).toBe(outputHash);
-        expect(allowed.reason).toMatch(/(?:help|usage)/i);
-        expect(output).toMatch(/(?:usage:|options:)/i);
+        expect(allowed.reason.trim()).not.toBe('');
+        if (allowed.reason.startsWith('help/usage')) expect(output).toMatch(/(?:usage:|options:)/i);
       }
     }
 

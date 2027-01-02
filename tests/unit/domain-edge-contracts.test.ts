@@ -30,7 +30,7 @@ describe('domain edge contracts', () => {
 
   it('formats large integral JSON numbers and classifies missing delimiters', () => {
     expect(jsonFloatText(10_000_000_000_000_000)).toBe('1e+16');
-    expect(jsonStringify(Number.POSITIVE_INFINITY, 2)).toBe('Infinity');
+    expect(jsonStringify(Number.POSITIVE_INFINITY, 2)).toBe('null');
     expect(() => parseJson('[1 2]')).toThrow("JSONDecodeError: Expecting ',' delimiter");
     expect(jsonSyntaxPosition('[1,[', "Unexpected token '['")).toBe(3);
   });

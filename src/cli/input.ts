@@ -1,5 +1,5 @@
 import { readInput, type ReadInputOptions, readRawInputStream } from '@adapters/io';
-import { isUtf8Encoding, validateUtf8Input } from '@adapters/io/encoding';
+import { detectUtf16Input, isUtf8Encoding, validateUtf8Input } from '@adapters/io/encoding';
 import type { CliContext } from '@csv-types/cli';
 
 /** Resolves command encoding independently of the host process environment. */
@@ -47,11 +47,14 @@ export async function* readCsvInputStream(
     return;
   }
   const input = validateUtf8Input(
-    readRawInputStream(path, {
-      ...inputOptions(context, effectiveEncoding),
-      stripNullBytes: false,
-      signal,
-    }),
+    detectUtf16Input(
+      readRawInputStream(path, {
+        ...inputOptions(context, effectiveEncoding),
+        stripNullBytes: false,
+        signal,
+      }),
+      effectiveEncoding,
+    ),
     effectiveEncoding,
   );
   for await (const chunk of input) {

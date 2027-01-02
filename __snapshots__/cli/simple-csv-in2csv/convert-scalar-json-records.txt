@@ -7,5 +7,4 @@ a
 3
 
 stderr:
-<package>: UnnamedColumnWarning: Column 0 has no name. Using "a".
-  warn_unnamed_column(i, new_value)
+simple-csv-tools: warning: column 1 has no name; it is called "a" in the output.

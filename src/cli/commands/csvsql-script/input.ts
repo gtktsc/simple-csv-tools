@@ -11,6 +11,7 @@ import { readCsvInputStream } from '@cli/input';
 import { commonDialect, commonInferenceOptions } from '@cli/options';
 import type { CliContext } from '@cli/run';
 import type { SchemaCommandOptions } from '@cli/schema-options';
+import { resolveTextColumns } from '@cli/text-columns';
 import type {
   ImportConfiguration,
   OpenWorkflowInput,
@@ -25,6 +26,7 @@ import {
   isTimeDeltaToken,
   type TypedOptions,
 } from '@services/inference/typed';
+import { int64Text } from '@services/inference/whole-numbers';
 import { parseCsvRecordInfoStream } from '@services/parsing/csv-stream';
 import { type InputSchemaType, resolveInputSchema } from '@services/schema/input-schema';
 
@@ -157,9 +159,11 @@ export const validateSourceSchemas = (
 };
 
 type InferenceFlags = {
-  seen: number;
+  filled: boolean;
+  text: boolean;
   boolean: boolean;
   number: boolean;
+  integer: boolean;
   timedelta: boolean;
   date: boolean;
   datetime: boolean;
@@ -182,10 +186,13 @@ export const inferWorkflowTypes = async (
   args: CsvsqlArgs,
 ): Promise<ReadonlyMap<string, InputSchemaType>> => {
   const headers = [...metadataHeaders, ...sourceHeaders];
-  const flags = headers.map<InferenceFlags>(() => ({
-    seen: 0,
+  const textColumns = resolveTextColumns(args, headers);
+  const flags = headers.map<InferenceFlags>((_, index) => ({
+    filled: false,
+    text: textColumns.has(index),
     boolean: true,
     number: true,
+    integer: Boolean(args.integers),
     timedelta: true,
     date: true,
     datetime: true,
@@ -203,20 +210,23 @@ export const inferWorkflowTypes = async (
 };
 
 const updateInference = (flags: InferenceFlags, value: string, options: TypedOptions): void => {
-  flags.seen += 1;
+  if (flags.text) return;
   const nullable = isNullLike(value, options);
+  flags.filled ||= !nullable;
   flags.boolean &&= isBooleanToken(value, options);
   flags.number &&= nullable || isNumberToken(value, options);
+  flags.integer &&= nullable || int64Text(value, options) !== undefined;
   flags.timedelta &&= nullable || isTimeDeltaToken(value);
   flags.date &&= nullable || isDateToken(value, options);
   flags.datetime &&= nullable || isDateTimeToken(value, options);
 };
 
 const inferredType = (flags: InferenceFlags, options: TypedOptions): InputSchemaType => {
-  if (flags.seen === 0 || flags.boolean) return 'boolean';
+  if (flags.text) return 'text';
+  if (flags.boolean && !(flags.integer && flags.filled)) return 'boolean';
   if (options.dateFormat && flags.date) return 'date';
   if (options.datetimeFormat && flags.datetime) return 'datetime';
-  if (flags.number) return 'number';
+  if (flags.number) return flags.integer ? 'integer' : 'number';
   if (flags.timedelta) return 'text';
   if (flags.date) return 'date';
   if (flags.datetime) return 'datetime';

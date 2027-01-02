@@ -51,14 +51,14 @@ export type CommonOptions = {
   dateFormat?: string;
   /** Date-time parsing format. */
   datetimeFormat?: string;
+  /** Selectors of columns that stay text, one list per option use. */
+  textColumns?: string[];
   /** Whether leading-zero numbers remain strings. */
   noLeadingZeroes?: boolean;
   /** Legacy spelling of the delimiter sniff limit. */
   snifflimit?: number;
   /** Delimiter sniff limit. */
   sniffLimit?: number;
-  /** Whether delimiter sniffing runs before line skipping. */
-  sniffBeforeSkipLines?: boolean;
   /** Whether standard input is decoded as text before parsing. */
   stdinTextMode?: boolean;
 };

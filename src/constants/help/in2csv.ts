@@ -5,11 +5,11 @@ export const HELP_TEXT_IN2CSV: Readonly<Record<string, string>> = {
               [-S] [--blanks] [--null-value NULL_VALUES [NULL_VALUES ...]]
               [--date-format DATE_FORMAT] [--datetime-format DATETIME_FORMAT]
               [--no-leading-zeroes] [-H] [-K SKIP_LINES] [-v] [-l] [--add-bom]
-              [--zero] [-V] [-f {csv,dbf,fixed,geojson,json,ndjson,xls,xlsx}]
+              [--zero] [-V] [-f {csv,dbf,fixed,geojson,json,ndjson,ods,xls,xlsx}]
               [-s SCHEMA] [-k KEY] [-n] [--sheet SHEET]
               [--write-sheets WRITE_SHEETS] [--use-sheet-names]
               [--reset-dimensions] [--encoding-xls ENCODING_XLS]
-              [-y SNIFF_LIMIT] [-I]
+              [-y SNIFF_LIMIT] [-I] [--text-columns COLUMNS]
               [FILE]
 
 Convert common, but less awesome, tabular data formats to CSV.
@@ -72,7 +72,7 @@ options:
                         zero-based numbering instead of the default 1-based
                         numbering.
   -V, --version         Display version information and exit.
-  -f, --format {csv,dbf,fixed,geojson,json,ndjson,xls,xlsx}
+  -f, --format {csv,dbf,fixed,geojson,json,ndjson,ods,xls,xlsx}
                         The format of the input file. If not specified will be
                         inferred from the file type.
   -s, --schema SCHEMA   Specify a CSV-formatted schema file for converting
@@ -96,6 +96,10 @@ options:
   -I, --no-inference    Disable type inference (and --locale, --date-format,
                         --datetime-format, --no-leading-zeroes) when parsing
                         CSV input.
+  --text-columns COLUMNS
+                        Comma-separated list of columns (indices, names or
+                        ranges) whose cells stay exact text, so codes such as
+                        007 and NA are kept. May be repeated.
 
 Some command-line flags only pertain to specific input formats.
 `,

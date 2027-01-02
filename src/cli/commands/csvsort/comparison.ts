@@ -15,6 +15,18 @@ import { parseCsvsortArgs } from './arguments.js';
 
 type CsvsortArgs = Awaited<ReturnType<typeof parseCsvsortArgs>>;
 
+/** One sort key with the options that apply to its cells. */
+export type SortColumn = {
+  /** Zero-based column index. */
+  id: number;
+  /** Inferred category of the column. */
+  type: TypedColumnType;
+  /** Parsed options, adjusted for a text column. */
+  args: CsvsortArgs;
+  /** Whether values go from highest to lowest; empty cells stay last. */
+  descending: boolean;
+};
+
 /**
  * Applies stable source-order tie breaking and optional reverse direction.
  *
@@ -50,30 +62,32 @@ export const csvsortInferenceOptions = (args: CsvsortArgs) => ({
  *
  * @param {string[]} left - Left source row.
  * @param {string[]} right - Right source row.
- * @param {number[]} ids - Zero-based sort columns in priority order.
- * @param {CsvsortArgs} args - Parsed comparison and inference options.
- * @param {readonly TypedColumnType[]} columnTypes - Inferred category per source column.
+ * @param {readonly SortColumn[]} columns - Sort keys in priority order.
  * @returns {number} Negative, zero, or positive comparator result.
  */
 export const compareRows = (
   left: string[],
   right: string[],
-  ids: number[],
-  args: CsvsortArgs,
-  columnTypes: readonly TypedColumnType[],
+  columns: readonly SortColumn[],
 ): number => {
-  for (const id of ids) {
-    const result = compareCells(
-      valueAt(left, id),
-      valueAt(right, id),
-      columnTypes[id],
-      args,
-      !(id in left),
-      !(id in right),
-    );
+  for (const column of columns) {
+    const result = compareSortCells(left, right, column);
     if (result !== 0) return result;
   }
   return 0;
+};
+
+const compareSortCells = (
+  left: readonly string[],
+  right: readonly string[],
+  { id, type, args, descending }: SortColumn,
+): number => {
+  const nullOptions = commonNullOptions(args);
+  const leftNull = cellIsNull(valueAt(left, id), !(id in left), type, nullOptions);
+  const rightNull = cellIsNull(valueAt(right, id), !(id in right), type, nullOptions);
+  if (leftNull || rightNull) return compareNulls(leftNull, rightNull);
+  const result = compareCells(valueAt(left, id), valueAt(right, id), type, args);
+  return descending ? -result : result;
 };
 
 const compareCells = (
@@ -81,13 +95,7 @@ const compareCells = (
   right: string,
   columnType: TypedColumnType,
   args: CsvsortArgs,
-  leftMissing: boolean,
-  rightMissing: boolean,
 ): number => {
-  const nullOptions = commonNullOptions(args);
-  const leftNull = cellIsNull(left, leftMissing, columnType, nullOptions);
-  const rightNull = cellIsNull(right, rightMissing, columnType, nullOptions);
-  if (leftNull || rightNull) return compareNulls(leftNull, rightNull);
   if (columnType === 'boolean') return compareNumbers(booleanValue(left), booleanValue(right));
   if (columnType === 'timedelta') {
     return compareBigInts(

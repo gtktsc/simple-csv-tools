@@ -12,6 +12,7 @@ import { CliError, formatCliError, RequiredHeaderError, withCliErrorStdout } fro
 import { readCommandInput } from '@cli/input';
 import { addCommonOptions, commonDialect, commonInferenceOptions } from '@cli/options';
 import type { CliContext, CliResult } from '@cli/run';
+import { columnOptions, requireTextColumns, resolveTextColumns } from '@cli/text-columns';
 import type { CsvstatArgs } from '@csv-types/csvstat';
 import { resolveColumnIds } from '@services/columns';
 import { inferTypedColumnTypes, validateTypedLocale } from '@services/inference/typed';
@@ -61,7 +62,6 @@ export const csvstat = async (argv: string[], context: CliContext): Promise<CliR
   const input = await readCommandInput(inputFile, context, args.encoding);
   const inputOptions = {
     ...args,
-    sniffBeforeSkipLines: (!inputFile || inputFile === '-') && Boolean(args.skipLines),
     stdinTextMode: !inputFile || inputFile === '-',
   };
   const table = parseCsv(input, commonDialect(inputOptions));
@@ -119,17 +119,21 @@ const csvstatTableResult = (
     defaultHeaders,
     tupleColumnNames: true,
   });
-  const inferenceOptions = commonInferenceOptions(args);
+  requireTextColumns(args, [headers]);
+  const textColumns = resolveTextColumns(args, headers);
   const allTypes = args.noInference
     ? headers.map(() => 'text' as const)
-    : inferTypedColumnTypes(rows, headers.length, inferenceOptions);
+    : inferTypedColumnTypes(rows, headers.length, {
+        ...commonInferenceOptions(args),
+        textColumns,
+      });
   const stats = ids.map((index) =>
     columnStats({
       columnId: index + 1,
       columnName: headers[index],
       columnType: allTypes[index],
       values: rows.map((row) => (index in row ? row[index] : undefined)),
-      options: inferenceOptions,
+      options: commonInferenceOptions(columnOptions(args, textColumns, index)),
     }),
   );
   const scalar = scalarStat(args, stats);

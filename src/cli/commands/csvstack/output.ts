@@ -1,5 +1,6 @@
 import { basename } from 'node:path';
 
+import { usageTextForCommand } from '@cli/help';
 import { type CliResult } from '@cli/run';
 import type { CsvstackArgs } from '@csv-types/csvstack';
 import { stringifyCsv } from '@services/parsing/csv';
@@ -77,10 +78,6 @@ export const csvstackGroupMismatchResult = (): CliResult => {
  * @returns {string} Multi-line argparse-compatible error text.
  */
 export const csvstackGroupMismatchError = (): string => {
-  return `usage: simple-csv-stack [-h] [-d DELIMITER] [-t] [-q QUOTECHAR] [-u {0,1,2,3,4,5}]
-                [-b] [-p ESCAPECHAR] [-z FIELD_SIZE_LIMIT] [-e ENCODING] [-S]
-                [-H] [-K SKIP_LINES] [-v] [-l] [--add-bom] [--zero] [-V]
-                [-g GROUPS] [-n GROUP_NAME] [--filenames]
-                [FILE ...]
+  return `${usageTextForCommand('simple-csv-stack')}
 simple-csv-stack: error: The number of grouping values must be equal to the number of CSV files being stacked.`;
 };

@@ -1,12 +1,10 @@
 import { normalizeTypedHeaders } from '@cli/commands/helpers';
-import {
-  finalizeIn2csv,
-  in2csvInferenceOptions,
-  in2csvSourcePath,
-} from '@cli/commands/in2csv/dispatch';
+import { finalizeIn2csv, in2csvInferenceOptions } from '@cli/commands/in2csv/dispatch';
+import { requireTextColumns, resolveTextColumns } from '@cli/text-columns';
 import type { In2csvArgs } from '@csv-types/in2csv';
 import { isJsonNumber, isJsonObject, jsonEntries, type JsonNumber } from '@helpers/json-values';
 import { isNullLike } from '@helpers/nulls';
+import { toolWarning } from '@helpers/warnings';
 import {
   formatTypedCsvCell,
   parseDateTimeWithFormat,
@@ -47,11 +45,17 @@ export const jsonRowsToCsv = (
   const objects = rows.map(flattenJsonRow);
   const rawHeaders = [...new Set(objects.flatMap((object) => [...object.keys()]))];
   const rawRows = objects.map((object) => rawHeaders.map((header) => object.get(header) ?? null));
+  requireTextColumns(args, [rawHeaders]);
+  const textColumns = resolveTextColumns(args, rawHeaders);
   const columnTypes = args.noInference
     ? rawHeaders.map((): TypedColumnType => 'text')
     : inferJsonColumnTypes(rawRows, rawHeaders.length, args);
   const formattedRows = rawRows.map((row) =>
-    columnTypes.map((columnType, index) => formatJsonCell(row[index] ?? null, columnType, args)),
+    columnTypes.map((columnType, index) =>
+      textColumns.has(index)
+        ? sourceJsonText(row[index] ?? null)
+        : formatJsonCell(row[index] ?? null, columnType, args),
+    ),
   );
   const normalized = normalizeTypedHeaders(rawHeaders, cwd);
   return {
@@ -61,11 +65,8 @@ export const jsonRowsToCsv = (
   };
 };
 
-const emptyJsonObjectWarning = (): string => {
-  return `${in2csvSourcePath}:93: RuntimeWarning: Column names not specified. "()" will be used as names.
-  return Table(rows, column_names, row_names=row_names, column_types=column_types)
-`;
-};
+const emptyJsonObjectWarning = (): string =>
+  toolWarning('the JSON records have no keys, so the output has no columns.');
 
 const flattenJsonRow = (value: unknown): Map<string, JsonCell> => {
   const output = new Map<string, JsonCell>();
@@ -168,6 +169,11 @@ const jsonStringAccepts = (
 
 const isJsonBooleanText = (value: string): boolean => {
   return /^(?:true|false|t|f|yes|no|y|n|1|0)$/i.test(stripWhitespace(value.replaceAll(',', '')));
+};
+
+const sourceJsonText = (value: JsonCell): string => {
+  if (value === null || value === undefined) return '';
+  return isJsonNumber(value) ? value.__jsonNumber : String(value);
 };
 
 const formatJsonCell = (value: JsonCell, columnType: TypedColumnType, args: In2csvArgs): string => {

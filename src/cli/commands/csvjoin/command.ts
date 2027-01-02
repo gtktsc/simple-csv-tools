@@ -5,6 +5,7 @@ import {
   validateTypedRows,
 } from '@cli/commands/helpers';
 import { asErrorMessage } from '@cli/errors';
+import { usageTextForCommand } from '@cli/help';
 import { readCommandInput } from '@cli/input';
 import {
   addCommonOptions,
@@ -13,15 +14,16 @@ import {
   type CommonOptions,
 } from '@cli/options';
 import type { CliContext, CliResult } from '@cli/run';
+import { requireTextColumns, resolveTextColumns } from '@cli/text-columns';
+import { splitColumnList } from '@services/columns';
 import {
   formatTypedCsvRows,
   inferTypedColumnTypes,
   validateTypedLocale,
 } from '@services/inference/typed';
-import type { TypedColumnType } from '@services/inference/typed';
-import { csvSniffWarning, type CsvTable, parseCsv, stringifyCsv } from '@services/parsing/csv';
+import { csvSniffWarning, parseCsv, stringifyCsv } from '@services/parsing/csv';
 
-import { joinPair, resolveJoinColumnIds } from './execution.js';
+import { joinPair, type JoinTable, resolveJoinColumnIds } from './execution.js';
 
 type CsvjoinArgs = {
   columns?: string;
@@ -32,8 +34,6 @@ type CsvjoinArgs = {
   noInference?: boolean;
 } & CommonOptions &
   PositionalArgs;
-
-type JoinTable = CsvTable & { columnTypes: TypedColumnType[] };
 
 /**
  * Joins CSV tables sequentially or by inferred equality keys.
@@ -54,21 +54,24 @@ export const csvjoin = async (argv: string[], context: CliContext): Promise<CliR
   const stderr = [...new Set(loaded.flatMap(({ warnings }) => warnings))].join('');
   const columnValidation = validateColumnCount(args, tables.length);
   if (columnValidation) return columnValidation;
-  const joinColumnIds = args.columns ? resolveJoinColumnIds(tables, args.columns) : [];
+  requireTextColumns(
+    args,
+    tables.map(({ headers }) => headers),
+  );
+  const joinColumnIds = args.columns ? resolveJoinColumnIds(tables, args.columns, args.zero) : [];
   if (tables.length === 1) {
     return { exitCode: 0, stdout: stringifyJoined(tables[0], args), stderr };
   }
 
   let joined = tables[0];
   let joinStderr = '';
+  // An outer join keeps every key column, so a row may carry its key in any of them.
+  const joinedKeys = [joinColumnIds[0] ?? 0];
   for (const [index, next] of tables.slice(1).entries()) {
-    const result = joinPair(
-      joined,
-      next,
-      args,
-      joinColumnIds[0] ?? 0,
-      joinColumnIds[index + 1] ?? 0,
-    );
+    const nextKey = joinColumnIds[index + 1] ?? 0;
+    const width = joined.headers.length;
+    const result = joinPair(joined, next, args, joinedKeys, nextKey);
+    if (args.outer) joinedKeys.push(width + nextKey);
     joined = result.table;
     joinStderr += result.stderr;
   }
@@ -94,7 +97,6 @@ const loadTable = async (
   const input = await readCommandInput(path, context, args.encoding);
   const inputOptions = {
     ...args,
-    sniffBeforeSkipLines: (!path || path === '-') && Boolean(args.skipLines),
     stdinTextMode: !path || path === '-',
   };
   const warning = csvSniffWarning(input, inputOptions);
@@ -105,17 +107,15 @@ const loadTable = async (
     throw new Error(`${warning}${asErrorMessage(error)}`, { cause: error });
   }
   const normalized = normalizeTypedHeaders(table.headers, context.cwd);
-  const normalizedTable = { ...table, headers: normalized.headers };
+  const textColumns = resolveTextColumns(args, normalized.headers);
+  const columnTypes = args.noInference
+    ? normalized.headers.map(() => 'text' as const)
+    : inferTypedColumnTypes(table.rows, normalized.headers.length, commonInferenceOptions(args));
   return {
     table: {
-      ...normalizedTable,
-      columnTypes: args.noInference
-        ? normalizedTable.headers.map(() => 'text' as const)
-        : inferTypedColumnTypes(
-            normalizedTable.rows,
-            normalizedTable.headers.length,
-            commonInferenceOptions(args),
-          ),
+      ...table,
+      headers: normalized.headers,
+      columnTypes: columnTypes.map((type, index) => (textColumns.has(index) ? 'exact' : type)),
     },
     warnings: [warning, normalized.stderr].filter((value) => value !== ''),
   };
@@ -133,7 +133,7 @@ const validateArgs = (args: CsvjoinArgs): CliResult | undefined => {
 
 const validateColumnCount = (args: CsvjoinArgs, tableCount: number): CliResult | undefined => {
   if (!args.columns) return undefined;
-  const count = args.columns.split(',').length;
+  const count = splitColumnList(args.columns).length;
   return count === 1 || count === tableCount
     ? undefined
     : commandError(
@@ -146,10 +146,17 @@ const stringifyJoined = (table: JoinTable, args: CsvjoinArgs): string => {
   const headers = args.linenumbers ? ['line_number', ...table.headers] : table.headers;
   const formattedRows = args.noInference
     ? table.rows
-    : formatTypedCsvRows(table.rows, table.columnTypes, {
-        ...commonInferenceOptions(args),
-        datetimeSeparator: 'T',
-      });
+    : formatTypedCsvRows(
+        table.rows,
+        table.columnTypes.map((type) => (type === 'exact' ? 'text' : type)),
+        {
+          ...commonInferenceOptions(args),
+          datetimeSeparator: 'T',
+          textColumns: new Set(
+            table.columnTypes.flatMap((type, index) => (type === 'exact' ? [index] : [])),
+          ),
+        },
+      );
   const rows = args.linenumbers
     ? formattedRows.map((row, index) => [String(index + 1), ...row])
     : formattedRows;
@@ -159,15 +166,7 @@ const stringifyJoined = (table: JoinTable, args: CsvjoinArgs): string => {
 const commandError = (args: CsvjoinArgs, message: string): CliResult => ({
   exitCode: 2,
   stdout: args.addBom ? '\uFEFF' : '',
-  stderr: `${usage()}\ncsvjoin: error: ${message}\n`,
+  stderr: `${usage()}\nsimple-csv-join: error: ${message}\n`,
 });
 
-const usage =
-  (): string => `usage: csvjoin [-h] [-d DELIMITER] [-t] [-q QUOTECHAR] [-u {0,1,2,3,4,5}] [-b]
-               [-p ESCAPECHAR] [-z FIELD_SIZE_LIMIT] [-e ENCODING] [-L LOCALE]
-               [-S] [--blanks] [--null-value NULL_VALUES [NULL_VALUES ...]]
-               [--date-format DATE_FORMAT] [--datetime-format DATETIME_FORMAT]
-               [--no-leading-zeroes] [-H] [-K SKIP_LINES] [-v] [-l]
-               [--add-bom] [--zero] [-V] [-c COLUMNS] [--outer] [--left]
-               [--right] [-y SNIFF_LIMIT] [-I]
-               [FILE ...]`;
+const usage = (): string => usageTextForCommand('simple-csv-join');

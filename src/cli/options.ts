@@ -161,7 +161,6 @@ export const commonDialect = (
   maxfieldsize?: number;
   snifflimit?: number;
   sniffLimit?: number;
-  sniffBeforeSkipLines?: boolean;
   stdinTextMode?: boolean;
 } => {
   const skipInitialSpace =
@@ -178,7 +177,6 @@ export const commonDialect = (
     noHeaderRow: lastOptionValue(options.noHeaderRow),
     maxfieldsize: lastOptionValue(options.maxfieldsize),
     snifflimit: lastOptionValue(options.snifflimit) ?? lastOptionValue(options.sniffLimit),
-    sniffBeforeSkipLines: lastOptionValue(options.sniffBeforeSkipLines),
     stdinTextMode: lastOptionValue(options.stdinTextMode),
   };
 };

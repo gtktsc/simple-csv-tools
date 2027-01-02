@@ -70,6 +70,9 @@ const assertPackageContents = (packagePaths: readonly string[]): void => {
     'README.md',
     'package.json',
     'schema/commands.json',
+    'skills/simple-csv-tools/SKILL.md',
+    'skills/simple-csv-tools/references/recipes.md',
+    'skills/simple-csv-tools/references/library.md',
     'dist/index.js',
     'dist/index.d.ts',
     'dist/convert.js',
@@ -85,7 +88,7 @@ const assertPackageContents = (packagePaths: readonly string[]): void => {
     }
   }
   for (const path of packagePaths) {
-    if (/\.md$/i.test(path) && path !== 'README.md') {
+    if (/\.md$/i.test(path) && path !== 'README.md' && !path.startsWith('skills/')) {
       throw new Error(`Packed artifact contains unexpected Markdown: ${path}`);
     }
   }

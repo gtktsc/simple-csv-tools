@@ -16,6 +16,7 @@ export const HELP_TEXT_SQL: Readonly<Record<string, string>> = {
               [-y SNIFF_LIMIT] [-I] [--chunk-size CHUNK_SIZE]
               [--min-col-len MIN_COL_LEN]
               [--col-len-multiplier COL_LEN_MULTIPLIER]
+              [--text-columns COLUMNS] [--integers]
               [FILE ...]
 
 Generate SQL statements for one or more CSV files, or execute those statements
@@ -138,5 +139,12 @@ options:
   --col-len-multiplier COL_LEN_MULTIPLIER
                         Multiply the maximum column length by this multiplier
                         to accomodate larger values in later runs.
+  --text-columns COLUMNS
+                        Comma-separated list of columns (indices, names or
+                        ranges) whose cells stay exact text, so codes such as
+                        007 and NA are kept. May be repeated.
+  --integers            Use integer columns for columns that hold only whole
+                        numbers, including only 0 and 1, so queries return 1
+                        instead of 1.0.
 `,
 };

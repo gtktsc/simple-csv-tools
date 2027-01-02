@@ -14,6 +14,7 @@ usage: simple-csv-stat [-h] [-d DELIMITER] [-t] [-q QUOTECHAR] [-u {0,1,2,3,4,5}
                [--min] [--max] [--sum] [--mean] [--median] [--stdev] [--len]
                [--max-precision] [--freq] [--freq-count FREQ_COUNT] [--count]
                [--decimal-format DECIMAL_FORMAT] [-G] [-y SNIFF_LIMIT] [-I]
+               [--text-columns COLUMNS]
                [FILE]
               [--output PATH] [--force] [--mkdir]
 simple-csv-stat: error: unrecognized arguments: --snapshot-invalid-option

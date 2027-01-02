@@ -112,13 +112,16 @@ const canonicalDecimalText = (value: string, locale: string | undefined): string
  *
  * @param {readonly string[][]} rows - Header-first output rows.
  * @param {boolean} enabled - Whether line numbering is requested.
+ * @param {boolean} hasHeader - Whether the first row is a header.
  * @returns {string[][]} Newly allocated rows with or without the leading column.
  */
 export const applyCsvformatLineNumbers = (
   rows: readonly string[][],
   enabled: boolean,
+  hasHeader: boolean,
 ): string[][] => {
   if (!enabled || rows.length === 0) return rows.map((row) => [...row]);
+  if (!hasHeader) return rows.map((row, index) => [String(index + 1), ...row]);
   const [first, ...rest] = rows;
   return [['line_number', ...first], ...rest.map((row, index) => [String(index + 1), ...row])];
 };

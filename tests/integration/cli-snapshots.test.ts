@@ -29,20 +29,22 @@ describe('CLI snapshot catalog', () => {
       ]),
     );
 
-    expect(cliSnapshotExamples).toHaveLength(1_643);
+    expect(cliSnapshotExamples).toHaveLength(1_667);
     expect(new Set(invocationKeys)).toHaveLength(cliSnapshotExamples.length);
     expect(Object.fromEntries(examplesPerCommand)).toEqual({
       'simple-csv-clean': 104,
-      'simple-csv-cut': 104,
-      'simple-csv-format': 104,
-      'simple-csv-grep': 104,
-      'simple-csv-in2csv': 38,
+      'simple-csv-cut': 105,
+      'simple-csv-dedupe': 7,
+      'simple-csv-diff': 5,
+      'simple-csv-format': 106,
+      'simple-csv-grep': 105,
+      'simple-csv-in2csv': 40,
       'simple-csv-join': 38,
       'simple-csv-js': 545,
-      'simple-csv-json': 104,
-      'simple-csv-look': 104,
-      'simple-csv-sort': 104,
-      'simple-csv-sql': 109,
+      'simple-csv-json': 106,
+      'simple-csv-look': 105,
+      'simple-csv-sort': 105,
+      'simple-csv-sql': 111,
       'simple-csv-sql2csv': 38,
       'simple-csv-stack': 43,
       'simple-csv-stat': 104,

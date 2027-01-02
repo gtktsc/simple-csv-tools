@@ -1,7 +1,6 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import * as XLSX from '@e965/xlsx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -208,11 +207,9 @@ describe('in2csv JSON dispatch', () => {
     expect(text.stdout).toContain('a\na\nb\n');
     expect(object.stdout).toContain('nested/a,nested/text,list/0,list/1');
     expect(sparseObjects.stdout).toBe('a,b\n1,\n,2\n');
-    expect(emptyObject.stderr).toContain('Column names not specified');
-    expect(emptyObject.stderr).toContain(
-      fileURLToPath(new URL('../../src/cli/commands/in2csv.ts', import.meta.url)),
+    expect(emptyObject.stderr).toBe(
+      'simple-csv-tools: warning: the JSON records have no keys, so the output has no columns.\n',
     );
-    expect(emptyObject.stderr).not.toContain('.cache/simple-csv-tools');
   });
 
   it('preserves every JavaScript cell coercion at the parser boundary', async () => {
@@ -495,7 +492,7 @@ describe('in2csv streaming edge cases', () => {
     );
 
     expect(result.stdout).toBe('a,b\n1,2\n');
-    expect(result.stderr).toContain('UnnamedColumnWarning');
+    expect(result.stderr).toContain('column 1 has no name');
   });
 
   it('rejects rows wider than streaming headers', async () => {
@@ -556,11 +553,9 @@ describe('in2csv workbook dispatch', () => {
     });
 
     expect(result.stdout).toBe('value\n1\n');
-    expect(result.stderr).toContain('Unknown extension is not supported');
-    expect(result.stderr).toContain(
-      fileURLToPath(new URL('../../src/cli/commands/in2csv.ts', import.meta.url)),
+    expect(result.stderr).toBe(
+      'simple-csv-tools: warning: the workbook uses an Excel extension that is ignored.\n',
     );
-    expect(result.stderr).not.toContain('.cache/simple-csv-tools');
   });
 
   it('reports missing named and indexed workbook sheets', async () => {
@@ -660,7 +655,7 @@ describe('in2csv workbook dispatch', () => {
         { name: '/../../escaped', rows: [['value'], ['2']] },
       ];
       if (format === 'xls') {
-        const workbook = { sheets, tableWarnings: '', namesWarnings: '' };
+        const workbook = { sheets, warnings: '', tableWarnings: '', namesWarnings: '' };
         vi.mocked(xls.readXlsWorkbook)
           .mockResolvedValueOnce(workbook)
           .mockResolvedValueOnce(workbook);
@@ -734,8 +729,9 @@ describe('in2csv workbook dispatch', () => {
         },
         { name: 'Second', rows: [['value'], ['2']] },
       ],
-      tableWarnings: 'table warning\n',
-      namesWarnings: 'names warning\n',
+      warnings: 'warning\n',
+      tableWarnings: '',
+      namesWarnings: '',
     };
     vi.mocked(xls.readXlsWorkbook).mockResolvedValueOnce(workbook).mockResolvedValueOnce(workbook);
     const directory = await mkdtemp(join(tmpdir(), 'simple-csv-tools-in2csv-xls-'));
@@ -754,19 +750,22 @@ describe('in2csv workbook dispatch', () => {
       { cwd: directory, stdinBuffer: Buffer.from('ignored') },
     );
 
-    expect(names.stdout).toBe('\uFEFFnames warning\nFirst\nSecond\n');
-    expect(written.stdout).toContain('table warning\ndatetime\n2020-01-02 03:04:05\n');
-    expect(written.stdout).toContain('names warning\ntable warning\n');
+    expect(names).toMatchObject({ stdout: '\uFEFFFirst\nSecond\n', stderr: 'warning\n' });
+    expect(written).toMatchObject({
+      stdout: 'datetime\n2020-01-02 03:04:05\n',
+      stderr: 'warning\n',
+    });
     await expect(readFile(join(directory, 'stdin_0.csv'), 'utf8')).resolves.toBe(
       'datetime\n2020-01-02 03:04:05\n',
     );
   });
 
-  it('formats headerless XLS rows and writes named sheets without names warnings', async () => {
+  it('formats headerless XLS rows and keeps warnings out of the data', async () => {
     const workbook = {
       sheets: [{ name: 'Data', rows: [['1', '2'], ['3']] }],
-      tableWarnings: 'table warning\n',
-      namesWarnings: 'names warning\n',
+      warnings: 'warning\n',
+      tableWarnings: '',
+      namesWarnings: '',
     };
     vi.mocked(xls.readXlsWorkbook).mockResolvedValueOnce(workbook);
     const directory = await mkdtemp(join(tmpdir(), 'simple-csv-tools-in2csv-xls-named-'));
@@ -786,8 +785,7 @@ describe('in2csv workbook dispatch', () => {
       { cwd: directory },
     );
 
-    expect(result.stdout).toContain('a,b\n1,2\n3,\n');
-    expect(result.stdout.endsWith('table warning\n')).toBe(true);
-    expect(result.stdout).not.toContain('names warning');
+    expect(result.stdout).toBe('a,b\n1,2\n3,\n');
+    expect(result.stderr).toContain('warning\n');
   });
 });

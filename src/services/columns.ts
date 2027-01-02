@@ -88,6 +88,29 @@ export const resolveColumnIds = (
   return parseIdentifierList(specification, headers, options);
 };
 
+/**
+ * Split a comma-separated selector list, keeping commas inside double quotes.
+ *
+ * Quotes stay in the returned tokens; an unfinished quote is ordinary text.
+ *
+ * @param {string} specification - Selector list such as `id,"Last, First",3-5`.
+ * @returns {string[]} Selector tokens in source order.
+ */
+export const splitColumnList = (specification: string): string[] =>
+  specification.match(/(?<=^|,)(?:"(?:[^"]|"")*"(?=,|$)|[^,]*)/gu) ?? [];
+
+const quotedColumnName = (token: string): string | undefined =>
+  /^"(?:[^"]|"")*"$/u.test(token) ? token.slice(1, -1).replaceAll('""', '"') : undefined;
+
+const unknownQuotedColumn = (
+  columnNames: readonly string[],
+  name: string,
+  options: ColumnIdentifierOptions,
+): ColumnIdentifierError =>
+  new ColumnIdentifierError(
+    `Column '${name}' is invalid. Quoted selectors match column names only. Column names are: ${formatColumnNames(columnNames, options)}`,
+  );
+
 const parseIdentifierList = (
   specification: string,
   columnNames: readonly string[],
@@ -95,7 +118,14 @@ const parseIdentifierList = (
 ): number[] => {
   const columns: number[] = [];
 
-  for (const token of specification.split(',')) {
+  for (const token of splitColumnList(specification)) {
+    const quotedName = quotedColumnName(token);
+    if (quotedName !== undefined && !columnNames.includes(token)) {
+      const index = columnNames.indexOf(quotedName);
+      if (index !== -1) columns.push(index);
+      else if (!options.ignoreUnknown) throw unknownQuotedColumn(columnNames, quotedName, options);
+      continue;
+    }
     try {
       columns.push(matchIdentifier(columnNames, token, options));
       continue;
@@ -198,8 +228,17 @@ const columnNameError = (
   options: ColumnIdentifierOptions,
 ): ColumnIdentifierError => {
   return new ColumnIdentifierError(
-    `Column '${token}' is invalid. It is neither an integer nor a column name. Column names are: ${formatColumnNames(columnNames, options)}`,
+    `Column '${token}' is invalid. It is neither an integer nor a column name. Column names are: ${formatColumnNames(columnNames, options)}${delimiterHint(columnNames)}`,
   );
+};
+
+/** A single name with another delimiter inside usually means the file was split with the wrong one. */
+const delimiterHint = (columnNames: readonly string[]): string => {
+  const [name] = columnNames;
+  if (name === undefined || columnNames.length > 1) return '';
+  const delimiter = [';', '\t', '|', ','].find((character) => name.includes(character));
+  if (delimiter === undefined) return '';
+  return `. The file may use another delimiter; try ${delimiter === '\t' ? '--tabs' : `-d '${delimiter}'`}`;
 };
 
 const columnIndexError = (

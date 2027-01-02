@@ -1,6 +1,7 @@
 import iconv from 'iconv-lite';
 
-import type { XlsWorkbook } from '@adapters/xls/types';
+import type { ParsedXlsWorkbook } from '@adapters/xls/types';
+import { toolWarning } from '@helpers/warnings';
 
 type State = { rows: string[][]; hasCodepage: boolean; codepage?: number };
 
@@ -12,10 +13,13 @@ type State = { rows: string[][]; hasCodepage: boolean; codepage?: number };
  *
  * @param {Buffer} buffer - Complete BIFF2 stream bytes.
  * @param {string} encodingOverride - Optional character encoding for LABEL records.
- * @returns {XlsWorkbook} Single-sheet workbook and compatibility warnings.
+ * @returns {ParsedXlsWorkbook} Single-sheet workbook and compatibility warnings.
  * @throws {Error} When BOF metadata or record bytes are invalid.
  */
-export const parseBiff2Workbook = (buffer: Buffer, encodingOverride?: string): XlsWorkbook => {
+export const parseBiff2Workbook = (
+  buffer: Buffer,
+  encodingOverride?: string,
+): ParsedXlsWorkbook => {
   if (buffer.length < 4 || buffer.readUInt16LE(0) !== 0x0009) {
     throw new Error(
       `XLRDError: Unsupported format, or corrupt file: Expected BOF record; found ${bytesLiteral(buffer.subarray(0, 8))}`,
@@ -50,16 +54,14 @@ export const parseBiff2Workbook = (buffer: Buffer, encodingOverride?: string): X
       (_cell, columnIndex) => state.rows[rowIndex]?.[columnIndex] ?? '',
     ),
   );
-  const warning =
-    state.hasCodepage || encodingOverride
-      ? ''
-      : "*** No CODEPAGE record, no encoding_override: will use 'iso-8859-1'\n";
   return {
     sheets: [{ name: 'Sheet 1', rows }],
-    tableWarnings: `*** WARNING: on_demand is not supported for this Excel version.\n*** Setting on_demand to False.\n${warning}`,
-    namesWarnings: state.hasCodepage
-      ? ''
-      : "*** No CODEPAGE record, no encoding_override: will use 'iso-8859-1'\n",
+    warnings:
+      state.hasCodepage || encodingOverride
+        ? ''
+        : toolWarning(
+            'the workbook does not say which encoding it uses; reading it as iso-8859-1. Set another one with --encoding-xls.',
+          ),
   };
 };
 

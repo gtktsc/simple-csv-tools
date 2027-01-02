@@ -12,6 +12,7 @@ import {
 import { argvBeforeOptionBoundary } from '@cli/commands/argparse-values';
 import { helpTextForCommand } from '@cli/help';
 import type { ArgparseChoice, ArgparseOptionInfo, OptionArity } from '@csv-types/argparse';
+import { closestText } from '@helpers/closest-text';
 
 import type { Argv } from 'yargs';
 
@@ -30,12 +31,16 @@ type ArgparseManifestAction = {
   help: string | null;
   nargs: number | '?' | '+' | '*' | null;
   optionStrings: string[];
+  /** Release that added the option, when it is later than 1.0. */
+  since?: string;
   type: string | null;
 };
 
 type ArgparseManifest = {
   commands: Record<string, { actions: ArgparseManifestAction[] }>;
 };
+
+const OUTPUT_OPTIONS = ['--output', '--force', '--mkdir'];
 
 const optionInfoCache = new Map<string, ArgparseOptionInfo | undefined>();
 
@@ -84,27 +89,52 @@ export const preflightArgparseError = (
 
   const unknown = unknownArguments(info, argv);
   if (unknown.length > 0) {
-    return `${info.usage}\n${command}: error: unrecognized arguments: ${unknown.join(' ')}`;
+    return `${info.usage}\n${command}: error: unrecognized arguments: ${unknown.join(' ')}${optionHint(unknown, info)}`;
   }
 
   return undefined;
+};
+
+const optionHint = (unknown: readonly string[], info: ArgparseOptionInfo): string => {
+  const longOptions = [...info.allowed, ...OUTPUT_OPTIONS].filter((name) => name.startsWith('--'));
+  const hints = unknown
+    .filter((token) => /^--[^=]{3}/.test(token))
+    .flatMap((token) => closestText(token.split('=', 1)[0], longOptions) ?? []);
+  return hints.length > 0 ? `\nDid you mean ${[...new Set(hints)].join(', ')}?` : '';
 };
 
 const ambiguousLongOptionError = (
   info: ArgparseOptionInfo,
   argv: readonly string[],
 ): string | undefined => {
-  const longOptions = [...info.allowed].filter((option) => option.startsWith('--'));
   for (const argument of argvBeforeOptionBoundary(argv)) {
     if (!argument.startsWith('--') || argument === '--') continue;
     const option = argument.split('=', 1)[0];
     if (info.allowed.has(option)) continue;
-    const candidates = longOptions.filter((candidate) => candidate.startsWith(option));
+    const candidates = abbreviatedOptions(info, option);
     if (candidates.length > 1) {
       return `ambiguous option: ${option} could match ${candidates.join(', ')}`;
     }
   }
   return undefined;
+};
+
+/**
+ * Finds the long options that an abbreviation can mean.
+ *
+ * Options added after 1.0 count only when no older option matches, so scripts
+ * that use an abbreviation keep working.
+ *
+ * @param {ArgparseOptionInfo} info - Option contract of one command.
+ * @param {string} option - Start of a long option, with its dashes.
+ * @returns {string[]} Matching option names.
+ */
+export const abbreviatedOptions = (info: ArgparseOptionInfo, option: string): string[] => {
+  const matches = [...info.allowed].filter(
+    (candidate) => candidate.startsWith('--') && candidate.startsWith(option),
+  );
+  const older = matches.filter((candidate) => !info.later.has(candidate));
+  return older.length > 0 ? older : matches;
 };
 
 /**
@@ -126,6 +156,7 @@ export const argparseOptionInfo = (command: string): ArgparseOptionInfo | undefi
   }
 
   const allowed = new Set<string>();
+  const later = new Set<string>();
   const displays = new Map<string, string>();
   const valueOptions = new Map<
     string,
@@ -139,6 +170,7 @@ export const argparseOptionInfo = (command: string): ArgparseOptionInfo | undefi
     const display = action.optionStrings.join('/');
     for (const flag of action.optionStrings) {
       allowed.add(flag);
+      if (action.since !== undefined) later.add(flag);
       displays.set(flag, display);
       const arity = argparseActionArity(action);
       if (arity) {
@@ -152,7 +184,14 @@ export const argparseOptionInfo = (command: string): ArgparseOptionInfo | undefi
     }
   }
 
-  const info = { usage, maxPositionals: maxPositionals(actions), allowed, displays, valueOptions };
+  const info = {
+    usage,
+    maxPositionals: maxPositionals(actions),
+    allowed,
+    later,
+    displays,
+    valueOptions,
+  };
   optionInfoCache.set(command, info);
   return info;
 };
@@ -208,6 +247,21 @@ const argparseActionOptions = (action: ArgparseManifestAction, aliases: readonly
     describe: action.help as string,
   } as const;
 };
+
+/**
+ * Lists the parsed-argument keys of options that hold one value.
+ *
+ * @param {string} command - Canonical public command name.
+ * @returns {string[]} Keys in dashed and camel-case spelling, and short aliases.
+ */
+export const singleValueOptionKeys = (command: string): string[] =>
+  (argparseManifest().commands[command]?.actions ?? [])
+    .filter((action) => !argparseActionIsArray(action))
+    .flatMap((action) => action.optionStrings.map((option) => option.replace(/^-+/, '')))
+    .flatMap((name) => [
+      name,
+      name.replaceAll(/-([a-z])/g, (_match, letter: string) => letter.toUpperCase()),
+    ]);
 
 const argparseActionIsArray = (action: ArgparseManifestAction): boolean =>
   action.action === '_AppendAction' ||

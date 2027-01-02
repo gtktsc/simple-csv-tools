@@ -18,6 +18,7 @@ import {
   type CsvRecordBoundary,
   CsvRecordBoundaryScanner,
 } from '@services/parsing/csv-record-boundaries';
+import { strictCsvStream } from '@services/parsing/csv-strict';
 
 import { prepareCsvReadStream } from './preparation.js';
 
@@ -58,11 +59,14 @@ export async function* parseCsvRecordInfoStream(
 ): AsyncIterable<CsvStreamRecord> {
   const prepared = await prepareCsvReadStream(input, options);
   const readOptions = prepared.options;
-  const normalizedSource = dropInitialPhysicalLines(
+  const delimiter = resolveDelimiter(readOptions);
+  const remainingSource = dropInitialPhysicalLines(
     normalizeCsvInputStream(prepared.input, readOptions.stdinTextMode),
     readOptions.skipLines ?? 0,
   );
-  const delimiter = resolveDelimiter(readOptions);
+  const normalizedSource = readOptions.strict
+    ? strictCsvStream(remainingSource, readOptions, delimiter)
+    : remainingSource;
   const source =
     readOptions.maxfieldsize === undefined
       ? normalizedSource
@@ -140,7 +144,7 @@ const validatedCsvStreamRecord = (
     parsed.record.some((value) => value.startsWith(options.quotechar ?? '"'))
       ? parseCsvRecords(
           parsed.raw,
-          { ...options, skipLines: 0, stdinTextMode: undefined },
+          { ...options, skipLines: 0, stdinTextMode: undefined, strict: false },
           1,
           false,
         ).records[0]
@@ -250,6 +254,7 @@ const parseScannedCsvRecord = (
       delimiter,
       noHeaderRow: true,
       skipLines: 0,
+      strict: false,
     },
     fieldLine,
     sourceStart,

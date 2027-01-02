@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
 import { loadNodeSqlite } from '@adapters/sql/sqlite';
-import { parseCsvsqlArgs } from '@cli/commands/csvsql-args';
+import { parseCsvsqlArgs, rejectColumnTyping } from '@cli/commands/csvsql-args';
 import { createWorkflowTable, importWorkflowRows } from '@cli/commands/csvsql-script/database';
 import {
   registerDecimalFunctions,
@@ -25,6 +25,7 @@ import {
 import type { CliContext } from '@cli/run';
 import type { SchemaCommandOptions } from '@cli/schema-options';
 import type { SqlWorkflowOptions } from '@cli/sql-workflow-options';
+import { requireTextColumns } from '@cli/text-columns';
 import type {
   ImportConfiguration,
   OpenWorkflowInput,
@@ -68,6 +69,7 @@ export const importWorkflowDatabase = async (
     inputs.push(...opened);
     const sourceHeaders = [...new Set(opened.flatMap(({ headers }) => headers))];
     validateSourceSchemas(opened, configuration, schemaOptions);
+    requireTextColumns(configuration.args, [sourceHeaders]);
     const inferSourceColumns =
       schemaOptions.inferSchema ||
       (configuration.schema === undefined && !configuration.args.noInference);
@@ -128,6 +130,7 @@ export const prepareWorkflowConfiguration = async (
   temporaryDirectory: string,
 ): Promise<WorkflowConfiguration> => {
   const args = await parseCsvsqlArgs(workflow.argv);
+  if (schemaOptions.active || manifestOptions.active) rejectColumnTyping(args);
   validateScriptWorkflowArgs(args, manifestOptions, context);
   const scriptPath = requiredWorkflowValue(workflow.script, '--script');
   const script = await readFile(resolve(context.cwd, scriptPath), 'utf8');

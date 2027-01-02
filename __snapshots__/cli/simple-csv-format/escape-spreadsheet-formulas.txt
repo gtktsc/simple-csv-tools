@@ -1,0 +1,14 @@
+$ simple-csv-format --escape-formulas
+stdin:
+name,total
+=HYPERLINK("x"),-5
+@sum,+1 000
+
+exit code: 0
+stdout:
+name,total
+"'=HYPERLINK(""x"")",-5
+'@sum,'+1 000
+
+stderr:
+<empty>

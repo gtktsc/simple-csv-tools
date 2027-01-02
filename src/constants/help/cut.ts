@@ -3,7 +3,8 @@ export const HELP_TEXT_CUT: Readonly<Record<string, string>> = {
   'simple-csv-cut': `usage: simple-csv-cut [-h] [-d DELIMITER] [-t] [-q QUOTECHAR] [-u {0,1,2,3,4,5}] [-b]
               [-p ESCAPECHAR] [-z FIELD_SIZE_LIMIT] [-e ENCODING] [-S] [-H]
               [-K SKIP_LINES] [-v] [-l] [--add-bom] [--zero] [-V] [-n]
-              [-c COLUMNS] [-C NOT_COLUMNS] [-x]
+              [-c COLUMNS] [-C NOT_COLUMNS] [-x] [--rename OLD=NEW]
+              [--offset OFFSET] [--limit LIMIT]
               [FILE]
 
 Filter and truncate CSV files. Like the Unix "cut" command, but for tabular
@@ -66,5 +67,9 @@ options:
                         columns.
   -x, --delete-empty-rows
                         After cutting, delete rows which are completely empty.
+  --rename OLD=NEW      Rename a column in the output, e.g. "id=user_id". OLD
+                        is a column name or index. May be repeated.
+  --offset OFFSET       Skip the first OFFSET data rows.
+  --limit LIMIT         Write at most LIMIT data rows.
 `,
 };

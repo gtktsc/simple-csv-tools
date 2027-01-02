@@ -48,8 +48,8 @@ describe('joinRows', () => {
     expect(() => joinRows([], ' ')).toThrow(RangeError);
   });
 
-  it('rejects joining onto an empty first row like upstream', () => {
-    expect(() => joinRows([[], ['value']], ' ')).toThrow(RangeError);
+  it('joins onto an empty first row', () => {
+    expect(joinRows([[], ['value']], ' ')).toEqual([' value']);
   });
 });
 
@@ -166,7 +166,7 @@ describe('RowChecker', () => {
     ]);
   });
 
-  it('preserves upstream length-check failure during a successful join', () => {
+  it('joins short rows together with a length check', () => {
     const checker = new RowChecker(
       [
         ['a', 'b', 'c'],
@@ -176,7 +176,11 @@ describe('RowChecker', () => {
       { joinShortRows: true, lengthMismatch: true, separator: ' ' },
     );
 
-    expect(() => [...checker.checkedRows()]).toThrow('list.remove(x): x not in list');
+    expect([...checker.checkedRows()]).toEqual([
+      ['1', '2'],
+      ['1', '2 3', '4'],
+    ]);
+    expect(checker.errors).toEqual([]);
   });
 
   it('stops retrying while joined rows remain too short', () => {

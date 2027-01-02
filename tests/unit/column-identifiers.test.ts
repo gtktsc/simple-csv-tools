@@ -6,6 +6,7 @@ import {
   matchColumnIdentifier,
   parseColumnIdentifiers,
   resolveColumnIds,
+  splitColumnList,
 } from '@services/columns';
 
 describe('resolveColumnIds', () => {
@@ -149,6 +150,53 @@ describe('resolveColumnIds', () => {
     });
 
     expect(() => resolveColumnIds(headersWithThrowingIndexOf, 'name')).toThrow('index failure');
+  });
+});
+
+describe('quoted column names', () => {
+  const headers = ['id', 'Last, First', '3', 'say "hi"', '"raw"', ''];
+
+  it('splits a list at commas outside quotes', () => {
+    expect(splitColumnList('id,"Last, First",3-5')).toEqual(['id', '"Last, First"', '3-5']);
+    expect(splitColumnList('a,,b')).toEqual(['a', '', 'b']);
+    expect(splitColumnList('"a,b')).toEqual(['"a', 'b']);
+  });
+
+  it('matches names only, so a quoted number is not an index', () => {
+    expect(resolveColumnIds(headers, '"Last, First",id')).toEqual([1, 0]);
+    expect(resolveColumnIds(headers, '"3"')).toEqual([2]);
+    expect(resolveColumnIds(headers, '"say ""hi"""')).toEqual([3]);
+    expect(resolveColumnIds(headers, '""')).toEqual([5]);
+  });
+
+  it('still finds a header that has quotes in its name', () => {
+    expect(resolveColumnIds(headers, '"raw"')).toEqual([4]);
+  });
+
+  it('reports an unknown quoted name unless unknown columns are ignored', () => {
+    expect(() => resolveColumnIds(headers, '"1"')).toThrow(
+      "Column '1' is invalid. Quoted selectors match column names only.",
+    );
+    expect(resolveColumnIds(headers, '"1",id', { ignoreUnknown: true })).toEqual([0]);
+  });
+});
+
+describe('wrong delimiter hint', () => {
+  it.each([
+    ['id;name', "; try -d ';'"],
+    ['id\tname', '; try --tabs'],
+    ['id|name', "; try -d '|'"],
+    ['id,name', "; try -d ','"],
+  ])('suggests a delimiter for %j', (header, hint) => {
+    expect(() => resolveColumnIds([header], 'id')).toThrow(
+      `. The file may use another delimiter${hint}`,
+    );
+  });
+
+  it('stays out of files that were split', () => {
+    for (const headers of [['id'], ['id', 'a;b']]) {
+      expect(() => resolveColumnIds(headers, 'x')).toThrow(/Column names are: '[^.]*$/);
+    }
   });
 });
 

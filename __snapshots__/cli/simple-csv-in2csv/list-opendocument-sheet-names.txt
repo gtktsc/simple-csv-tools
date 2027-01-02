@@ -1,0 +1,8 @@
+$ simple-csv-in2csv -n tests/fixtures/spreadsheet.ods
+exit code: 0
+stdout:
+Orders
+Codes
+
+stderr:
+<empty>

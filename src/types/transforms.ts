@@ -36,8 +36,50 @@ export type SortCsvOptions = {
   column: CsvColumn;
   /** Sort direction. */
   direction?: 'ascending' | 'descending';
-  /** Compare values numerically when both are finite numbers. */
+  /** Compare numbers by value; other text and empty cells go after them. */
   numeric?: boolean;
+};
+
+/** Options for removing repeated rows. */
+export type DedupeCsvOptions = {
+  /** Columns that identify a row; the whole row by default. */
+  columns?: readonly CsvColumn[];
+  /** Which of the repeated rows stays. Defaults to the first one. */
+  keep?: 'first' | 'last';
+};
+
+/** Options for comparing two CSV tables. */
+export type DiffCsvOptions = {
+  /** Columns that identify a row in both tables; the whole row by default. */
+  key?: CsvColumn | readonly CsvColumn[];
+};
+
+/** One cell that differs between two tables. */
+export type CsvCellChange = {
+  /** Key values of the row, in key-column order. */
+  key: CsvRow;
+  /** Name of the changed column. */
+  column: string;
+  /** Value in the first table. */
+  before: string;
+  /** Value in the second table. */
+  after: string;
+};
+
+/** Differences between two CSV tables. */
+export type CsvDiff = {
+  /** Names of the key columns. */
+  keyColumns: CsvRow;
+  /** Columns present only in the second table. */
+  addedColumns: CsvRow;
+  /** Columns present only in the first table. */
+  removedColumns: CsvRow;
+  /** Rows present only in the second table, with its columns. */
+  added: CsvTableData;
+  /** Rows present only in the first table, with its columns. */
+  removed: CsvTableData;
+  /** Changed cells of rows present in both tables. */
+  changed: CsvCellChange[];
 };
 
 /** Options for normalizing rows. */

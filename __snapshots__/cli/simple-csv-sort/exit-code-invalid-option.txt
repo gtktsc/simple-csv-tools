@@ -10,7 +10,8 @@ usage: simple-csv-sort [-h] [-d DELIMITER] [-t] [-q QUOTECHAR] [-u {0,1,2,3,4,5}
                [--date-format DATE_FORMAT] [--datetime-format DATETIME_FORMAT]
                [--no-leading-zeroes] [-H] [-K SKIP_LINES] [-v] [-l]
                [--add-bom] [--zero] [-V] [-n] [-c COLUMNS] [-r] [-i]
-               [-y SNIFF_LIMIT] [-I]
+               [-y SNIFF_LIMIT] [-I] [--text-columns COLUMNS]
+               [--descending COLUMNS]
                [FILE]
               [--output PATH] [--force] [--mkdir]
 simple-csv-sort: error: unrecognized arguments: --snapshot-invalid-option

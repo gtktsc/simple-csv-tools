@@ -1,0 +1,15 @@
+$ simple-csv-format --transpose
+stdin:
+id,code,qty,price
+007,NA,1,"1,000"
+012,PL,2,2.5
+
+exit code: 0
+stdout:
+id,007,012
+code,NA,PL
+qty,1,2
+price,"1,000",2.5
+
+stderr:
+<empty>

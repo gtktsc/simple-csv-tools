@@ -25,6 +25,7 @@ export const decodeInputBuffer = (buffer: Buffer, encoding: string): string => {
       return iconv.decode(buffer, encoding, { stripBOM: false });
     }
     if (isUtf8Encoding(encoding)) {
+      if (isUtf8SigEncoding(encoding) && utf16BomEncoding(buffer)) return decodeUtf16(buffer);
       return new TextDecoder('utf-8', {
         fatal: true,
         ignoreBOM: !isUtf8SigEncoding(encoding),
@@ -52,6 +53,58 @@ const inputEncodingError = (cause: unknown, encoding: string): Error =>
     `Your file is not "${encoding}" encoded. Please specify the correct encoding with the --encoding flag. Use the -v flag to see the complete error.`,
     { cause },
   );
+
+const utf16BomEncoding = (bytes: Uint8Array): 'utf-16le' | 'utf-16be' | undefined => {
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return 'utf-16be';
+  const utf32 = bytes[2] === 0 && bytes[3] === 0;
+  return bytes[0] === 0xff && bytes[1] === 0xfe && !utf32 ? 'utf-16le' : undefined;
+};
+
+/**
+ * Converts input that starts with a UTF-16 byte-order mark to UTF-8.
+ *
+ * Excel saves "Unicode Text" files this way. Those two bytes are never valid
+ * UTF-8, so other input passes through unchanged.
+ *
+ * @param {AsyncIterable<Uint8Array>} input - Raw input bytes.
+ * @param {string} encoding - Requested encoding; only `utf-8-sig` is detected.
+ * @returns {AsyncIterable<Uint8Array>} Input bytes, converted when needed.
+ */
+export async function* detectUtf16Input(
+  input: AsyncIterable<Uint8Array>,
+  encoding: string,
+): AsyncIterable<Uint8Array> {
+  if (!isUtf8SigEncoding(encoding)) {
+    yield* input;
+    return;
+  }
+  let head: Uint8Array | undefined = new Uint8Array();
+  let decoder: TextDecoder | undefined;
+  const convert = (chunk?: Uint8Array): Uint8Array => {
+    if (!decoder) return chunk ?? new Uint8Array();
+    try {
+      return Buffer.from(decoder.decode(chunk, { stream: chunk !== undefined }));
+    } catch (error) {
+      throw inputEncodingError(error, 'utf-16');
+    }
+  };
+  const start = (bytes: Uint8Array): Uint8Array => {
+    const detected = utf16BomEncoding(bytes);
+    decoder = detected && new TextDecoder(detected, { fatal: true });
+    head = undefined;
+    return convert(bytes);
+  };
+  for await (const chunk of input) {
+    if (head === undefined) {
+      yield convert(chunk);
+      continue;
+    }
+    head = head.length === 0 ? chunk : Buffer.concat([head, chunk]);
+    if (head.length >= 4) yield start(head);
+  }
+  if (head !== undefined && head.length > 0) yield start(head);
+  yield convert();
+}
 
 /** Validates UTF-8 across chunk boundaries without changing bytes or BOM handling. */
 export async function* validateUtf8Input(

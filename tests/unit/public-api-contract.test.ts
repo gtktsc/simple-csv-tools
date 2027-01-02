@@ -90,7 +90,7 @@ describe('TypeScript-native public API', () => {
       }),
     ).toEqual([{ name: 'Ada', score: 'missing' }]);
     expect(() => parseCsvObjects('Ada,10,extra\n', { headers: ['name', 'score'] })).toThrow(
-      'row 1 contains 3 cells',
+      'line 1 contains 3 cells',
     );
     expect(stringifyCsvObjects([{ name: 'Ada' }], { headers: ['name', 'score'] })).toBe(
       'name,score\nAda,\n',

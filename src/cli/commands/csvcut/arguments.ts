@@ -6,6 +6,9 @@ type CsvcutArgs = {
   columns?: string;
   'not-columns'?: string;
   deleteEmptyRows?: boolean;
+  rename?: string[];
+  offset?: number;
+  limit?: number;
 } & CommonOptions &
   PositionalArgs;
 

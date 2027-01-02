@@ -6,6 +6,7 @@ export const HELP_TEXT_FORMAT: Readonly<Record<string, string>> = {
                  [--zero] [-V] [-E] [-D OUT_DELIMITER] [-T] [-A]
                  [-Q OUT_QUOTECHAR] [-U {0,1,2,3,4,5}] [-B]
                  [-P OUT_ESCAPECHAR] [-M OUT_LINETERMINATOR]
+                 [--escape-formulas] [--transpose]
                  [FILE]
 
 Convert a CSV file to a custom output format.
@@ -80,5 +81,10 @@ options:
                         specified.
   -M, --out-lineterminator OUT_LINETERMINATOR
                         Character used to terminate lines in the output file.
+  --escape-formulas     Put a single quote before text cells that a
+                        spreadsheet would run as a formula (=, +, -, @, tab or
+                        carriage return).
+  --transpose           Turn rows into columns and columns into rows. The
+                        whole input is read into memory.
 `,
 };

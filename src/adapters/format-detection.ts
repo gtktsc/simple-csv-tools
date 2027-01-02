@@ -19,6 +19,7 @@ export const guessFormat = (filename: string): GuessableInputFormat | undefined 
     extension === 'csv' ||
     extension === 'dbf' ||
     extension === 'fixed' ||
+    extension === 'ods' ||
     extension === 'xls' ||
     extension === 'xlsx'
   ) {

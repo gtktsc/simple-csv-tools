@@ -126,9 +126,10 @@ describe('typed number compatibility', () => {
     expect(parseTypedNumber('-Infinity')).toBe(-Infinity);
   });
 
-  it('matches Decimal underscores, repeated signs, and quiet NaN payloads', () => {
-    expect(parseTypedNumber('1__000')).toBe(1000);
-    expect(formatTypedCsvCell('1_e_1_0', 'number')).toBe('1E+10');
+  it('keeps underscores as text and matches repeated signs and quiet NaN payloads', () => {
+    expect(parseTypedNumber('1_000')).toBeUndefined();
+    expect(parseTypedNumber('_1')).toBeUndefined();
+    expect(formatTypedCsvCell('1e10', 'number')).toBe('1E+10');
     expect(parseTypedNumber('--1')).toBe(1);
     expect(parseTypedNumber('-+1')).toBe(-1);
     expect(parseTypedNumber('---1')).toBeUndefined();
@@ -141,10 +142,8 @@ describe('typed number compatibility', () => {
     );
   });
 
-  it('checks no-leading-zeroes before Decimal normalizes underscores and Unicode digits', () => {
+  it('checks no-leading-zeroes before Unicode digits are normalized', () => {
     expect(parseTypedNumber('01', { noLeadingZeroes: true })).toBeUndefined();
-    expect(parseTypedNumber('0_.1', { noLeadingZeroes: true })).toBeUndefined();
-    expect(parseTypedNumber('_01', { noLeadingZeroes: true })).toBe(1);
     expect(parseTypedNumber('--001', { noLeadingZeroes: true })).toBe(1);
     for (const value of ['٠١', '۰۱', '０１', '०१']) {
       expect(parseTypedNumber(value, { noLeadingZeroes: true })).toBe(1);

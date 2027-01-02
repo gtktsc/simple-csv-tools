@@ -12,6 +12,7 @@ usage: simple-csv-json [-h] [-d DELIMITER] [-t] [-q QUOTECHAR] [-u {0,1,2,3,4,5}
                [--add-bom] [--zero] [-V] [-i INDENT] [-k KEY] [--lat LAT]
                [--lon LON] [--type TYPE] [--geometry GEOMETRY] [--crs CRS]
                [--no-bbox] [--stream] [-y SNIFF_LIMIT] [-I]
+               [--text-columns COLUMNS] [--integers]
                [FILE]
               [--output PATH] [--force] [--mkdir]
 simple-csv-json: error: unrecognized arguments: --snapshot-invalid-option

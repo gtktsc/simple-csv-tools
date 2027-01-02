@@ -27,6 +27,8 @@ export type CsvjsonArgs = {
   snifflimit?: number;
   /** Whether scalar type inference is disabled. */
   noInference?: boolean;
+  /** Whether whole numbers are written without a decimal point. */
+  integers?: boolean;
 } & CommonOptions &
   PositionalArgs;
 
@@ -45,12 +47,6 @@ export type RawJson = {
   __simpleCsvToolsRawJson: string;
   /** Stable object-key representation. */
   keyString: string;
-};
-
-/** Timedelta value retained for GeoJSON serialization. */
-export type GeoJsonTimeDelta = {
-  /** Exact timedelta text. */
-  __simpleCsvToolsGeoJsonTimeDelta: string;
 };
 
 /** Object retaining original property insertion order. */

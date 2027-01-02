@@ -6,8 +6,10 @@ import type {
   SqliteDatabaseCompat,
   WorkflowCompletion,
 } from '@csv-types/csvsql-script';
-import { isNullLike, type NullOptions } from '@helpers/nulls';
+import type { TypedOptions } from '@csv-types/inference';
+import { isNullLike } from '@helpers/nulls';
 import { formatNumericFloat } from '@services/inference/number-format';
+import { int64Text } from '@services/inference/whole-numbers';
 import { valueAt } from '@services/parsing/csv';
 import { type CsvStreamRecord } from '@services/parsing/csv-stream';
 import { decimalRound, decimalSum } from '@services/schema/decimal';
@@ -86,19 +88,20 @@ export const isUnformattedTemporalColumn = (column: InputSchemaColumn): boolean 
   (column.type === 'date' || column.type === 'datetime') && column.format === undefined;
 
 /**
- * Normalizes an inferred date or datetime the way the buffered query path stores it.
+ * Normalizes an inferred date, datetime, or integer the way the buffered query path stores it.
  *
  * @param {string} value - Source field text.
- * @param {InputSchemaColumn} column - Inferred date or datetime column.
- * @param {NullOptions} options - Null-token rules.
- * @returns {string} Source text with a space-separated datetime, or empty for a null token.
+ * @param {InputSchemaColumn} column - Inferred column.
+ * @param {TypedOptions} options - Null-token and locale rules.
+ * @returns {string} Integer digits, text with a space-separated datetime, or empty for a null token.
  */
-export const unformattedTemporalText = (
+export const inferredCellText = (
   value: string,
   column: InputSchemaColumn,
-  options: NullOptions,
+  options: TypedOptions,
 ): string => {
   if (isNullLike(value, options)) return '';
+  if (column.type === 'integer') return int64Text(value, options) ?? value;
   return column.type === 'datetime' ? value.replace('T', ' ') : value;
 };
 

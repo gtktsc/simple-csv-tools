@@ -1,7 +1,10 @@
 import type { CliSnapshotExample, CliSnapshotResult } from '@csv-types/examples';
 
+import { columnTypeSnapshotExamples } from './cli-snapshot-groups/column-types.js';
 import { csvcleanSnapshotExamples } from './cli-snapshot-groups/csvclean.js';
 import { csvcutSnapshotExamples } from './cli-snapshot-groups/csvcut.js';
+import { csvdedupeSnapshotExamples } from './cli-snapshot-groups/csvdedupe.js';
+import { csvdiffSnapshotExamples } from './cli-snapshot-groups/csvdiff.js';
 import { csvformatSnapshotExamples } from './cli-snapshot-groups/csvformat.js';
 import { csvgrepSnapshotExamples } from './cli-snapshot-groups/csvgrep.js';
 import { csvjoinSnapshotExamples } from './cli-snapshot-groups/csvjoin.js';
@@ -41,6 +44,8 @@ const formatStream = (value: string): string =>
 export const cliSnapshotExamples: readonly CliSnapshotExample[] = [
   ...csvcleanSnapshotExamples,
   ...csvcutSnapshotExamples,
+  ...csvdedupeSnapshotExamples,
+  ...csvdiffSnapshotExamples,
   ...csvformatSnapshotExamples,
   ...csvgrepSnapshotExamples,
   ...csvjoinSnapshotExamples,
@@ -58,6 +63,7 @@ export const cliSnapshotExamples: readonly CliSnapshotExample[] = [
   ...expandedTabularOptionSnapshotExamples,
   ...expandedJavascriptSnapshotExamples,
   ...exitCodeSnapshotExamples,
+  ...columnTypeSnapshotExamples,
 ];
 
 /** Format invocation and exact result as reviewable plain text. */

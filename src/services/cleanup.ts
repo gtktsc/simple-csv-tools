@@ -40,12 +40,9 @@ export const joinRows = (rows: Iterable<readonly string[]>, separator: string): 
     throw new RangeError('joinRows requires at least one row');
   }
 
-  const fixedRow = [...first];
+  // A blank line is one empty cell.
+  const fixedRow = first.length === 0 ? [''] : [...first];
   for (const candidate of source.slice(1)) {
-    if (fixedRow.length === 0) {
-      throw new RangeError('cannot join onto an empty first row');
-    }
-
     const row = candidate.length === 0 ? [''] : candidate;
     const innerIndex = fixedRow.length - 1;
     fixedRow[innerIndex] = `${fixedRow[innerIndex]}${separator}${row[0]}`;
@@ -190,10 +187,8 @@ export class RowChecker {
 
   #removeError(error: CleanupError): void {
     const index = this.errors.indexOf(error);
-    if (index === -1) {
-      throw new RangeError('list.remove(x): x not in list');
-    }
-    this.errors.splice(index, 1);
+    // The row that completes a join is fixed before its own error is recorded.
+    if (index !== -1) this.errors.splice(index, 1);
   }
 }
 

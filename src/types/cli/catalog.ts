@@ -2,6 +2,8 @@
 export type CliCommand =
   | 'simple-csv-clean'
   | 'simple-csv-cut'
+  | 'simple-csv-dedupe'
+  | 'simple-csv-diff'
   | 'simple-csv-format'
   | 'simple-csv-grep'
   | 'simple-csv-join'

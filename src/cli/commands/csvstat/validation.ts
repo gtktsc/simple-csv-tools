@@ -1,3 +1,4 @@
+import { usageTextForCommand } from '@cli/help';
 import type { CliResult } from '@cli/run';
 import type { CsvstatArgs } from '@csv-types/csvstat';
 
@@ -50,20 +51,6 @@ const csvstatArgError = (message: string): CliResult => {
   return {
     exitCode: 2,
     stdout: '',
-    stderr: `${csvstatUsage()}\ncsvstat: error: ${message}\n`,
+    stderr: `${usageTextForCommand('simple-csv-stat')}\nsimple-csv-stat: error: ${message}\n`,
   };
-};
-
-const csvstatUsage = (): string => {
-  return `usage: csvstat [-h] [-d DELIMITER] [-t] [-q QUOTECHAR] [-u {0,1,2,3,4,5}] [-b]
-               [-p ESCAPECHAR] [-z FIELD_SIZE_LIMIT] [-e ENCODING] [-L LOCALE]
-               [-S] [--blanks] [--null-value NULL_VALUES [NULL_VALUES ...]]
-               [--date-format DATE_FORMAT] [--datetime-format DATETIME_FORMAT]
-               [--no-leading-zeroes] [-H] [-K SKIP_LINES] [-v] [-l]
-               [--add-bom] [--zero] [-V] [--csv] [--json] [-i INDENT] [-n]
-               [-c COLUMNS] [--type] [--nulls] [--non-nulls] [--unique]
-               [--min] [--max] [--sum] [--mean] [--median] [--stdev] [--len]
-               [--max-precision] [--freq] [--freq-count FREQ_COUNT] [--count]
-               [--decimal-format DECIMAL_FORMAT] [-G] [-y SNIFF_LIMIT] [-I]
-               [FILE]`;
 };

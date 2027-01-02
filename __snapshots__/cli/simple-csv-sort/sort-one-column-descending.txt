@@ -1,0 +1,18 @@
+$ simple-csv-sort -c 'team,score' --descending score
+stdin:
+team,score
+b,1
+a,2
+a,10
+a,
+
+exit code: 0
+stdout:
+team,score
+a,10
+a,2
+a,
+b,1
+
+stderr:
+<empty>

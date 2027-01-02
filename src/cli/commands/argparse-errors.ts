@@ -173,7 +173,7 @@ export const shortClusterError = (
     if (token === '--') {
       return undefined;
     }
-    if (!/^-[^-].{2,}/.test(token)) {
+    if (!/^-[^-].{2,}/.test(token) || parseOptionToken(token, info).option === undefined) {
       continue;
     }
 

@@ -3,21 +3,21 @@
 [![npm version](https://img.shields.io/npm/v/simple-csv-tools)](https://www.npmjs.com/package/simple-csv-tools)
 [![license](https://img.shields.io/npm/l/simple-csv-tools)](./LICENSE)
 
-Select, filter, sort, join, convert, validate, and query CSV with TypeScript or 14 CLI commands. The commands follow [csvkit](https://csvkit.readthedocs.io/) 2.2 and run on Node.js, with no Python needed.
+Select, filter, sort, join, convert, validate, and query CSV with TypeScript or 16 CLI commands. The commands follow [csvkit](https://csvkit.readthedocs.io/) 2.2 and run on Node.js, with no Python needed. [AI agents](#for-ai-agents) get a ready skill.
 
 [Documentation](https://simple-csv-tools.gtktsc.com/documentation) · [Usage guide](https://simple-csv-tools.gtktsc.com/usage) · [Examples](https://simple-csv-tools.gtktsc.com/examples) · [npm package](https://www.npmjs.com/package/simple-csv-tools)
 
 ## Choose an API
 
-| API                                                       | Use it for                                                      |
-| --------------------------------------------------------- | --------------------------------------------------------------- |
-| [`parseCsv` / `stringifyCsv`](#parse-and-stringify)       | Complete CSV text, positional columns, and repeated headers.    |
-| [`parseCsvObjects` / `stringifyCsvObjects`](#object-rows) | Records with named fields and explicit output order.            |
-| [`parseCsvStream` / `stringifyCsvStream`](#streaming)     | Large inputs and pipelines that process one record at a time.   |
-| [Table transforms](#transforms)                           | Selecting, filtering, sorting, joining, and stacking in memory. |
-| [`simple-csv-tools/convert`](#conversion-subpath)         | Fixed-width records, spreadsheets, DBF, and GeoJSON.            |
-| [`simple-csv-tools/sql`](#sql-subpath)                    | Local SQLite queries and optional external database adapters.   |
-| [CLI commands](#cli-quick-start)                          | Shell pipelines, format conversion, schemas, and SQL reports.   |
+| API                                                       | Use it for                                                        |
+| --------------------------------------------------------- | ----------------------------------------------------------------- |
+| [`parseCsv` / `stringifyCsv`](#parse-and-stringify)       | Complete CSV text, positional columns, and repeated headers.      |
+| [`parseCsvObjects` / `stringifyCsvObjects`](#object-rows) | Records with named fields and explicit output order.              |
+| [`parseCsvStream` / `stringifyCsvStream`](#streaming)     | Large inputs and pipelines that process one record at a time.     |
+| [Table transforms](#transforms)                           | Selecting, sorting, joining, deduplicating, and comparing tables. |
+| [`simple-csv-tools/convert`](#conversion-subpath)         | Fixed-width records, spreadsheets, DBF, and GeoJSON.              |
+| [`simple-csv-tools/sql`](#sql-subpath)                    | Local SQLite queries and optional external database adapters.     |
+| [CLI commands](#cli-quick-start)                          | Shell pipelines, format conversion, schemas, and SQL reports.     |
 
 Start with the quick starts, then copy a recipe for your input.
 Option tables below include types, defaults, and example values.
@@ -29,6 +29,8 @@ Option tables below include types, defaults, and example values.
 - [CLI quick start](#cli-quick-start) and [everyday workflows](#everyday-workflows)
 - [CLI cookbook](#cli-cookbook): [exact matches](#match-substrings-or-whole-cells), [TSV and NDJSON](#export-tsv-and-ndjson-without-changing-ids), [left joins](#keep-unmatched-left-rows), [invalid records](#collect-invalid-rows-and-inspect-exit-3)
 - [Commands](#commands)
+- [For AI agents](#for-ai-agents)
+- [Differences from csvkit](#differences-from-csvkit)
 - [Data preservation](#preserve-data-intentionally) and [large files](#large-files)
 - [TypeScript API](#typescript-api): [rows](#parse-and-stringify), [objects](#object-rows), [streams](#streaming), [transforms](#transforms), [errors](#errors)
 - [Library recipes](#typescript-api): [dialects and BOM](#convert-delimiters-line-endings-and-bom), [explicit headers](#name-headerless-columns-and-fill-missing-cells), [streaming filters](#filter-a-stream-without-buffering-the-file), [fixed-width streams](#stream-fixed-width-records-to-csv), [SQL integers in JSON](#serialize-large-sql-integers-as-json)
@@ -39,6 +41,7 @@ Option tables below include types, defaults, and example values.
 - [Behavior and limits](#behavior-and-limits)
 - [Dependencies and native codecs](#dependencies)
 - [Development](#development) and [release](#release)
+- [Changes in 1.1.0](#changes-in-110)
 - [License and third-party notices](#license)
 
 ## Install
@@ -97,12 +100,12 @@ console.log(result?.rows[0]?.[0]);
 
 ### Library entrypoints
 
-| Entry point                     | Purpose                                                            |
-| ------------------------------- | ------------------------------------------------------------------ |
-| `simple-csv-tools`              | Parse, write, stream, transform, infer, and summarize CSV.         |
-| `simple-csv-tools/convert`      | JSON geometry, fixed-width, DBF, XLS, XLSX, and Zstandard helpers. |
-| `simple-csv-tools/sql`          | Local SQLite and optional external database adapters.              |
-| `simple-csv-tools/package.json` | Package metadata.                                                  |
+| Entry point                     | Purpose                                                                 |
+| ------------------------------- | ----------------------------------------------------------------------- |
+| `simple-csv-tools`              | Parse, write, stream, transform, infer, and summarize CSV.              |
+| `simple-csv-tools/convert`      | JSON geometry, fixed-width, DBF, XLS, XLSX, ODS, and Zstandard helpers. |
+| `simple-csv-tools/sql`          | Local SQLite and optional external database adapters.                   |
+| `simple-csv-tools/package.json` | Package metadata.                                                       |
 
 [Full API reference, options, types, and errors](#typescript-api).
 
@@ -136,7 +139,7 @@ Closed downstream pipes exit without a stack trace.
 
 ## Everyday workflows
 
-Convert Excel, TSV, or JSON to CSV:
+Convert Excel, LibreOffice, TSV, or JSON to CSV:
 
 ```sh
 simple-csv-in2csv workbook.xlsx --sheet Customers | simple-csv-cut -c name,email
@@ -153,6 +156,13 @@ simple-csv-cut -c id,name people.csv --output names.csv
 
 Never redirect `>` to the input file: the shell truncates it before reading.
 Use `--output` to write a temporary file and publish it only after success.
+
+Remove repeated rows, or list what changed between two versions of a file:
+
+```sh
+simple-csv-dedupe -c id --keep last people.csv > unique.csv
+simple-csv-diff -c id people.csv unique.csv
+```
 
 Join, stack, and query:
 
@@ -294,31 +304,52 @@ id,name,score,team
 
 ## Commands
 
-| Command                                     | Purpose                                        |
-| ------------------------------------------- | ---------------------------------------------- |
-| [`simple-csv-cut`](#simple-csv-cut)         | Select and reorder columns.                    |
-| [`simple-csv-grep`](#simple-csv-grep)       | Filter by value, regex, or match file.         |
-| [`simple-csv-sort`](#simple-csv-sort)       | Sort by one or more columns.                   |
-| [`simple-csv-join`](#simple-csv-join)       | Join files by key.                             |
-| [`simple-csv-stack`](#simple-csv-stack)     | Stack rows from multiple files.                |
-| [`simple-csv-clean`](#simple-csv-clean)     | Validate and repair inconsistent rows.         |
-| [`simple-csv-format`](#simple-csv-format)   | Change delimiters, quoting, and line endings.  |
-| [`simple-csv-json`](#simple-csv-json)       | Export JSON, NDJSON, or GeoJSON.               |
-| [`simple-csv-look`](#simple-csv-look)       | Preview a table.                               |
-| [`simple-csv-stat`](#simple-csv-stat)       | Summarize columns.                             |
-| [`simple-csv-in2csv`](#simple-csv-in2csv)   | Convert JSON, Excel, DBF, or fixed-width data. |
-| [`simple-csv-sql`](#simple-csv-sql)         | Generate SQL, query CSV, or load a database.   |
-| [`simple-csv-sql2csv`](#simple-csv-sql2csv) | Export a SQL query to CSV.                     |
-| [`simple-csv-js`](#simple-csv-js)           | Explore a file in a JavaScript REPL.           |
+| Command                                     | Purpose                                             |
+| ------------------------------------------- | --------------------------------------------------- |
+| [`simple-csv-cut`](#simple-csv-cut)         | Select and reorder columns.                         |
+| [`simple-csv-grep`](#simple-csv-grep)       | Filter by value, regex, or match file.              |
+| [`simple-csv-sort`](#simple-csv-sort)       | Sort by one or more columns.                        |
+| [`simple-csv-join`](#simple-csv-join)       | Join files by key.                                  |
+| [`simple-csv-stack`](#simple-csv-stack)     | Stack rows from multiple files.                     |
+| [`simple-csv-dedupe`](#simple-csv-dedupe)   | Remove repeated rows.                               |
+| [`simple-csv-diff`](#simple-csv-diff)       | List the differences between two files.             |
+| [`simple-csv-clean`](#simple-csv-clean)     | Validate and repair inconsistent rows.              |
+| [`simple-csv-format`](#simple-csv-format)   | Change delimiters, quoting, and line endings.       |
+| [`simple-csv-json`](#simple-csv-json)       | Export JSON, NDJSON, or GeoJSON.                    |
+| [`simple-csv-look`](#simple-csv-look)       | Preview a table.                                    |
+| [`simple-csv-stat`](#simple-csv-stat)       | Summarize columns.                                  |
+| [`simple-csv-in2csv`](#simple-csv-in2csv)   | Convert JSON, Excel, ODS, DBF, or fixed-width data. |
+| [`simple-csv-sql`](#simple-csv-sql)         | Generate SQL, query CSV, or load a database.        |
+| [`simple-csv-sql2csv`](#simple-csv-sql2csv) | Export a SQL query to CSV.                          |
+| [`simple-csv-js`](#simple-csv-js)           | Explore a file in a JavaScript REPL.                |
+
+## For AI agents
+
+`skills/simple-csv-tools` holds a skill in the open [Agent Skills](https://agentskills.io/specification) format. It tells an agent which command fits which task, how to look at an unknown file, and how to keep values such as `007` and `NA` unchanged. Install it for the agents you use:
+
+```sh
+npx skills add gtktsc/simple-csv-tools
+```
+
+The same files are in the npm package. In Claude Code the repository also works as a plugin: `/plugin marketplace add gtktsc/simple-csv-tools`, then `/plugin install simple-csv-tools@simple-csv-tools`.
+
+For a tool without skills, add one line to its instructions file:
+
+```text
+To read, check, convert or query CSV files, read node_modules/simple-csv-tools/skills/simple-csv-tools/SKILL.md first.
+```
+
+Tests run every example of the skill and compare the output, so its commands cannot drift from the CLI.
 
 ## Preserve data intentionally
 
-- Library parsers preserve text, including leading zeros. Use `--no-inference` (`-I`) where supported to prevent CLI normalization of identifiers, null tokens, decimals, and dates.
-- Use `-d` for a known delimiter and `-y 0` to disable sniffing where supported.
-- Typed CLI JSON uses IEEE-754 numbers and can round large integers or long decimals. Use `simple-csv-json -I` to keep them as strings.
+- Library parsers preserve text, including leading zeros. Typed commands convert it: `007` becomes `7`, `NA` and `none` become empty, and a column with only `0` and `1` becomes boolean.
+- Use `--text-columns id,code` to keep chosen columns as text and still type the others. Use `--no-inference --blanks` to keep every cell.
+- Use `-d` for a known delimiter and `-y 0` to disable detection where supported.
+- Typed CLI JSON uses IEEE-754 numbers and can round large integers or long decimals. `simple-csv-json --integers` writes whole numbers with every digit; `-I` keeps all numbers as strings.
 - Numeric statistics and `summarizeCsv` have limited precision. Use an [explicit schema and `DECIMAL_SUM`](#exact-decimal) for exact decimal values and totals.
 - Other JSON parsers may round numeric tokens even when the output preserves every digit.
-- Parsing accepts some malformed quotes. Use `simple-csv-clean --length-mismatch` to check row widths and schemas to validate values and handle invalid records.
+- Parsing accepts some malformed quotes. Use `strict: true` in the library or `simple-csv-clean --length-mismatch` to check the structure, and schemas to validate values and handle invalid records.
 - CSV supports escaped quotes, multiline cells, Unicode/BOM, and CRLF/LF. Use row arrays to preserve duplicate headers.
 - Run only trusted JavaScript in `simple-csv-js`; it has your process permissions.
 
@@ -366,7 +397,9 @@ process.stdout.write(output);
 // Ada;10
 ```
 
-Delimiter detection is off unless enabled with `sniffLimit`.
+The delimiter is a comma unless you set another one. Use `delimiter: 'auto'` to detect `,`, `;`, tab, or `|`.
+
+Use `strict: true` for files from other people. It throws `CsvParseError` with the line number for an open quote, text after a closing quote, and a row of a different width.
 
 #### Convert delimiters, line endings, and BOM
 
@@ -407,8 +440,8 @@ process.stdout.write(output);
 Supply `headers` to name columns and treat the first input row as data. With `header: false` and
 no explicit headers, keys are `"1"`, `"2"`, and so on.
 
-Duplicate header names overwrite earlier cells in the same object. Use row arrays to preserve
-every column.
+By default a repeated header name keeps its last value. Use `duplicateHeaders: 'rename'` to get
+`name`, `name_2`, or `'error'` to reject the file.
 
 Without explicit `headers`, `stringifyCsvObjects` uses keys in first-seen order.
 
@@ -434,6 +467,21 @@ process.stdout.write(stringifyCsvObjects(records, { headers: ['name', 'id'] }));
 Extra cells cause an error by default.
 Set `extraColumns: 'ignore'` only when you intend to discard them.
 
+#### Convert values and header names
+
+`cast: true` converts numbers, booleans, and empty cells. Values that would lose information, such as
+`007` or an integer above `Number.MAX_SAFE_INTEGER`, stay text. Pass a function to convert each cell yourself.
+
+```ts
+import { parseCsvObjects } from 'simple-csv-tools';
+
+const records = parseCsvObjects(' ID ,Score,Active\n007,10,true\n', {
+  cast: true,
+  mapHeader: (name) => name.trim().toLowerCase(),
+});
+console.log(JSON.stringify(records)); // [{"id":"007","score":10,"active":true}]
+```
+
 ### Streaming
 
 ```ts
@@ -445,7 +493,8 @@ const rows = parseCsvStream(createReadStream('input.csv'));
 await pipeline(stringifyCsvStream(rows), process.stdout);
 ```
 
-`parseCsvStream` accepts `AsyncIterable<Uint8Array>`; `stringifyCsvStream` accepts async rows.
+`parseCsvStream` and `parseCsvObjectStream` accept iterables of bytes or text, such as Node and web streams.
+`stringifyCsvStream` and `stringifyCsvObjectStream` accept iterables of rows or objects.
 Streaming shares CSV option validation and record semantics with buffered parsing.
 
 Use `for await` or an awaited pipeline to propagate errors and close upstream iteration on early exit.
@@ -528,32 +577,70 @@ console.log(summary?.mean); // 11
 Summary means use JavaScript numbers; use [schema decimals and local SQL](#exact-decimal) for exact
 decimal totals.
 
+#### Find duplicates and differences
+
+`dedupeRows` keeps the first or last row per key. `diffCsvTables` compares two tables by key;
+row order and column order do not matter.
+
+```ts
+import { dedupeRows, diffCsvTables } from 'simple-csv-tools';
+
+const headers = ['id', 'qty'];
+const before = {
+  headers,
+  rows: [
+    ['1', '5'],
+    ['2', '7'],
+    ['2', '7'],
+  ],
+};
+const after = {
+  headers,
+  rows: [
+    ['1', '6'],
+    ['2', '7'],
+    ['3', '1'],
+  ],
+};
+
+const unique = dedupeRows(before, { columns: ['id'] });
+const diff = diffCsvTables(unique, after, { key: 'id' });
+console.log(JSON.stringify(diff.changed)); // [{"key":["1"],"column":"qty","before":"5","after":"6"}]
+console.log(JSON.stringify(diff.added.rows)); // [["3","1"]]
+```
+
 ### Complete root API reference
 
-| Function                                 | Returns                     | Purpose                                     |
-| ---------------------------------------- | --------------------------- | ------------------------------------------- |
-| `parseCsv(text, options?)`               | `CsvRow[]`                  | Parse complete text, including header row.  |
-| `stringifyCsv(rows, options?)`           | `string`                    | Serialize immutable rows.                   |
-| `parseCsvStream(input, options?)`        | `AsyncIterable<CsvRow>`     | Parse UTF-8 chunks with bounded memory.     |
-| `stringifyCsvStream(rows, options?)`     | `AsyncIterable<Uint8Array>` | Serialize async rows to UTF-8 chunks.       |
-| `parseCsvObjects(text, options?)`        | `CsvObject[]`               | Parse header-keyed records.                 |
-| `stringifyCsvObjects(objects, options?)` | `string`                    | Serialize records using deterministic keys. |
-| `selectColumns(table, columns)`          | `CsvTableData`              | Select and reorder columns.                 |
-| `filterRows(table, predicate)`           | `CsvTableData`              | Retain rows accepted by a predicate.        |
-| `cleanRows(rows, options?)`              | `CsvRow[]`                  | Trim and normalize ragged rows.             |
-| `joinCsvTables(left, right, options)`    | `CsvTableData`              | Join two tables by key.                     |
-| `stackCsvTables(tables, options?)`       | `CsvTableData`              | Stack matching or unioned schemas.          |
-| `sortRows(table, options)`               | `CsvTableData`              | Stable-sort by one column.                  |
-| `inferCsvValue(value)`                   | `CsvValueKind`              | Classify one scalar value.                  |
-| `summarizeCsv(table)`                    | `CsvColumnSummary[]`        | Calculate per-column summary data.          |
+| Function                                      | Returns                     | Purpose                                     |
+| --------------------------------------------- | --------------------------- | ------------------------------------------- |
+| `parseCsv(text, options?)`                    | `CsvRow[]`                  | Parse complete text, including header row.  |
+| `stringifyCsv(rows, options?)`                | `string`                    | Serialize immutable rows.                   |
+| `parseCsvStream(input, options?)`             | `AsyncIterable<CsvRow>`     | Parse UTF-8 chunks with bounded memory.     |
+| `stringifyCsvStream(rows, options?)`          | `AsyncIterable<Uint8Array>` | Serialize async rows to UTF-8 chunks.       |
+| `parseCsvObjects(text, options?)`             | `CsvObject[]`               | Parse header-keyed records.                 |
+| `parseCsvObjectStream(input, options?)`       | `AsyncIterable<CsvObject>`  | Parse header-keyed records from chunks.     |
+| `stringifyCsvObjects(objects, options?)`      | `string`                    | Serialize records using deterministic keys. |
+| `stringifyCsvObjectStream(objects, options?)` | `AsyncIterable<Uint8Array>` | Serialize records to UTF-8 chunks.          |
+| `selectColumns(table, columns)`               | `CsvTableData`              | Select and reorder columns.                 |
+| `filterRows(table, predicate)`                | `CsvTableData`              | Retain rows accepted by a predicate.        |
+| `cleanRows(rows, options?)`                   | `CsvRow[]`                  | Trim and normalize ragged rows.             |
+| `joinCsvTables(left, right, options)`         | `CsvTableData`              | Join two tables by key.                     |
+| `stackCsvTables(tables, options?)`            | `CsvTableData`              | Stack matching or unioned schemas.          |
+| `sortRows(table, options)`                    | `CsvTableData`              | Stable-sort by one or more columns.         |
+| `renameColumns(table, names)`                 | `CsvTableData`              | Rename columns with `{ old: 'new' }`.       |
+| `dedupeRows(table, options?)`                 | `CsvTableData`              | Remove repeated rows.                       |
+| `diffCsvTables(before, after, options?)`      | `CsvDiff`                   | List added, removed, and changed rows.      |
+| `transposeTable(table)`                       | `CsvTableData`              | Swap rows and columns.                      |
+| `inferCsvValue(value)`                        | `CsvValueKind`              | Classify one scalar value.                  |
+| `summarizeCsv(table)`                         | `CsvColumnSummary[]`        | Calculate per-column summary data.          |
 
 #### `CsvParseOptions`
 
-Used by `parseCsv`, `parseCsvStream`, and `parseCsvObjects`.
+Used by `parseCsv`, `parseCsvStream`, `parseCsvObjects`, and `parseCsvObjectStream`.
 
 | Option                 | Type           | Default     | Description                                                          | Example     |
 | ---------------------- | -------------- | ----------- | -------------------------------------------------------------------- | ----------- |
-| `delimiter`            | `string`       | `','`       | One-character field delimiter.                                       | `';'`       |
+| `delimiter`            | `string`       | `','`       | One-character field delimiter, or `'auto'` to detect it.             | `';'`       |
 | `quote`                | `string`       | `'"'`       | One-character quote marker.                                          | `'"'`       |
 | `escape`               | `string`       | —           | One-character escape marker.                                         | `'\\'`      |
 | `quoteMode`            | `CsvQuoteMode` | `'minimal'` | `minimal`, `all`, `non-numeric`, `none`, `strings`, or `not-null`.   | `'none'`    |
@@ -564,10 +651,13 @@ Used by `parseCsv`, `parseCsvStream`, and `parseCsvObjects`.
 | `sniffBeforeSkipLines` | `boolean`      | `false`     | Include skipped lines in delimiter detection.                        | `true`      |
 | `maxFieldSize`         | `number`       | —           | Reject decoded fields longer than this size.                         | `1_000_000` |
 | `normalizeLineEndings` | `boolean`      | `false`     | Normalize CRLF and CR input to LF before parsing.                    | `true`      |
+| `trim`                 | `boolean`      | `false`     | Remove whitespace around cells and header names.                     | `true`      |
+| `skipEmptyRows`        | `boolean`      | `false`     | Leave out records whose cells are all empty.                         | `true`      |
+| `strict`               | `boolean`      | `false`     | Reject broken quotes and rows of a different width.                  | `true`      |
 
 #### `CsvStringifyOptions`
 
-Used by `stringifyCsv`, `stringifyCsvStream`, and `stringifyCsvObjects`.
+Used by `stringifyCsv`, `stringifyCsvStream`, `stringifyCsvObjects`, and `stringifyCsvObjectStream`.
 
 | Option            | Type           | Default     | Description                                                        | Example  |
 | ----------------- | -------------- | ----------- | ------------------------------------------------------------------ | -------- |
@@ -578,35 +668,43 @@ Used by `stringifyCsv`, `stringifyCsvStream`, and `stringifyCsvObjects`.
 | `doubleQuote`     | `boolean`      | `true`      | Escape quote markers by doubling them.                             | `false`  |
 | `recordDelimiter` | `string`       | `'\n'`      | Text emitted between records.                                      | `'\r\n'` |
 | `addBom`          | `boolean`      | `false`     | Prefix output with a UTF-8 BOM.                                    | `true`   |
+| `escapeFormulas`  | `boolean`      | `false`     | Put `'` before text that a spreadsheet would run as a formula.     | `true`   |
 
 #### Object-row options
 
 `CsvObjectParseOptions` includes every `CsvParseOptions` field. `CsvObjectStringifyOptions`
 includes every `CsvStringifyOptions` field.
 
-| Option         | Accepted by         | Type                  | Default    | Description                                   | Example          |
-| -------------- | ------------------- | --------------------- | ---------- | --------------------------------------------- | ---------------- |
-| `header`       | Parse and stringify | `boolean`             | `true`     | Consume or emit a property-name row.          | `false`          |
-| `headers`      | Parse and stringify | `readonly string[]`   | Discovered | Explicit property names and output order.     | `['id', 'name']` |
-| `extraColumns` | Parse               | `'error' \| 'ignore'` | `'error'`  | Handling for cells beyond known headers.      | `'ignore'`       |
-| `missingValue` | Parse               | `string \| null`      | `null`     | Value assigned when a row lacks a known cell. | `''`             |
+| Option             | Accepted by         | Type                               | Default    | Description                                                    | Example                 |
+| ------------------ | ------------------- | ---------------------------------- | ---------- | -------------------------------------------------------------- | ----------------------- |
+| `header`           | Parse and stringify | `boolean`                          | `true`     | Consume or emit a property-name row.                           | `false`                 |
+| `headers`          | Parse and stringify | `readonly string[]`                | Discovered | Explicit property names and output order.                      | `['id', 'name']`        |
+| `extraColumns`     | Parse               | `'error' \| 'ignore'`              | `'error'`  | Handling for cells beyond known headers.                       | `'ignore'`              |
+| `missingValue`     | Parse               | `string \| null`                   | `null`     | Value assigned when a row lacks a known cell.                  | `''`                    |
+| `mapHeader`        | Parse               | `(name, column) => string \| null` | —          | Change a header name; `null` leaves the column out.            | `(name) => name.trim()` |
+| `duplicateHeaders` | Parse               | `'last' \| 'rename' \| 'error'`    | `'last'`   | Handling of repeated header names.                             | `'rename'`              |
+| `cast`             | Parse               | `boolean \| (value, context) => T` | `false`    | Convert values; the context has `header`, `column`, and `row`. | `true`                  |
 
 #### Transform options
 
 Column numbers in TypeScript APIs are zero-based. Names use exact header text.
+`sortRows` also accepts an array of options; later entries order rows that are equal in the earlier ones.
 
-| Function         | Option      | Type                                     | Default       | Description                              | Example        |
-| ---------------- | ----------- | ---------------------------------------- | ------------- | ---------------------------------------- | -------------- |
-| `cleanRows`      | `width`     | `number`                                 | Widest row    | Output width; extra cells are removed.   | `3`            |
-| `cleanRows`      | `fill`      | `string`                                 | `''`          | Value appended to short rows.            | `'0'`          |
-| `cleanRows`      | `trim`      | `boolean`                                | `false`       | Trim surrounding cell whitespace.        | `true`         |
-| `joinCsvTables`  | `leftKey`   | `string \| number`                       | **Required**  | Left-table join column.                  | `'id'`         |
-| `joinCsvTables`  | `rightKey`  | `string \| number`                       | `leftKey`     | Right-table join column.                 | `'user_id'`    |
-| `joinCsvTables`  | `kind`      | `'inner' \| 'left' \| 'right' \| 'full'` | `'inner'`     | Unmatched-row policy.                    | `'left'`       |
-| `stackCsvTables` | `mode`      | `'strict' \| 'union'`                    | `'strict'`    | Require equal headers or align a union.  | `'union'`      |
-| `sortRows`       | `column`    | `string \| number`                       | **Required**  | Sort column.                             | `'score'`      |
-| `sortRows`       | `direction` | `'ascending' \| 'descending'`            | `'ascending'` | Sort direction.                          | `'descending'` |
-| `sortRows`       | `numeric`   | `boolean`                                | `false`       | Compare finite numeric cells as numbers. | `true`         |
+| Function         | Option      | Type                                     | Default       | Description                                              | Example        |
+| ---------------- | ----------- | ---------------------------------------- | ------------- | -------------------------------------------------------- | -------------- |
+| `cleanRows`      | `width`     | `number`                                 | Widest row    | Output width; extra cells are removed.                   | `3`            |
+| `cleanRows`      | `fill`      | `string`                                 | `''`          | Value appended to short rows.                            | `'0'`          |
+| `cleanRows`      | `trim`      | `boolean`                                | `false`       | Trim surrounding cell whitespace.                        | `true`         |
+| `joinCsvTables`  | `leftKey`   | `string \| number`                       | **Required**  | Left-table join column.                                  | `'id'`         |
+| `joinCsvTables`  | `rightKey`  | `string \| number`                       | `leftKey`     | Right-table join column.                                 | `'user_id'`    |
+| `joinCsvTables`  | `kind`      | `'inner' \| 'left' \| 'right' \| 'full'` | `'inner'`     | Unmatched-row policy.                                    | `'left'`       |
+| `stackCsvTables` | `mode`      | `'strict' \| 'union'`                    | `'strict'`    | Require equal headers or align a union.                  | `'union'`      |
+| `sortRows`       | `column`    | `string \| number`                       | **Required**  | Sort column.                                             | `'score'`      |
+| `sortRows`       | `direction` | `'ascending' \| 'descending'`            | `'ascending'` | Sort direction.                                          | `'descending'` |
+| `sortRows`       | `numeric`   | `boolean`                                | `false`       | Compare numbers exactly; text, then empty cells go last. | `true`         |
+| `dedupeRows`     | `columns`   | `readonly (string \| number)[]`          | All columns   | Columns that identify a row.                             | `['id']`       |
+| `dedupeRows`     | `keep`      | `'first' \| 'last'`                      | `'first'`     | Which of the repeated rows stays.                        | `'last'`       |
+| `diffCsvTables`  | `key`       | `string \| number` or an array           | Whole row     | Columns that identify a row in both tables.              | `'id'`         |
 
 ```ts
 import { cleanRows, joinCsvTables, stackCsvTables } from 'simple-csv-tools';
@@ -668,22 +766,23 @@ legacy XLS dependency. See [native codec requirements](#dependencies) for CLI st
 
 #### Complete conversion reference
 
-| Export                                                 | Purpose                                                 |
-| ------------------------------------------------------ | ------------------------------------------------------- |
-| `SchemaDecoder(header)`                                | Resolve columns in a CSV-formatted fixed-width schema.  |
-| `FixedWidthRowParser(schema)`                          | Parse fixed-width lines or dictionaries.                |
-| `FixedWidthReader(input, schema, encoding?)`           | Iterate header-first fixed-width rows.                  |
-| `fixedWidthRows(input, schema, options?)`              | Materialize header-first fixed-width rows.              |
-| `fixedWidthRowsAsync(input, schema, options?)`         | Stream fixed-width byte chunks with bounded memory.     |
-| `fixedWidthEncodingSupportsStrictStreaming(encoding)`  | Test whether strict incremental decoding is available.  |
-| `fixedToCsv(input, schema, options?)`                  | Convert fixed-width input to CSV text or writer chunks. |
-| `guessFormat(filename)`                                | Infer `csv`, `dbf`, `fixed`, `json`, `xls`, or `xlsx`.  |
-| `geoJsonToRows(value)` / `geoJsonTextToRows(text)`     | Convert a FeatureCollection to header-first rows.       |
-| `geoJsonToCsv(value)` / `geoJsonTextToCsv(text)`       | Convert a FeatureCollection to CSV text.                |
-| `readDbfTable(path, cwd, encoding?)`                   | Read DBF plus required memo sidecars from disk.         |
-| `readXlsWorkbook(path, cwd, encoding?, inputOptions?)` | Read a legacy XLS workbook.                             |
-| `readXlsxWorkbook(path, cwd, options?)`                | Read an XLSX workbook from a path or injected stdin.    |
-| `decompressZstandardBuffer(buffer, builtIn?)`          | Decompress one Zstandard frame.                         |
+| Export                                                 | Purpose                                                       |
+| ------------------------------------------------------ | ------------------------------------------------------------- |
+| `SchemaDecoder(header)`                                | Resolve columns in a CSV-formatted fixed-width schema.        |
+| `FixedWidthRowParser(schema)`                          | Parse fixed-width lines or dictionaries.                      |
+| `FixedWidthReader(input, schema, encoding?)`           | Iterate header-first fixed-width rows.                        |
+| `fixedWidthRows(input, schema, options?)`              | Materialize header-first fixed-width rows.                    |
+| `fixedWidthRowsAsync(input, schema, options?)`         | Stream fixed-width byte chunks with bounded memory.           |
+| `fixedWidthEncodingSupportsStrictStreaming(encoding)`  | Test whether strict incremental decoding is available.        |
+| `fixedToCsv(input, schema, options?)`                  | Convert fixed-width input to CSV text or writer chunks.       |
+| `guessFormat(filename)`                                | Infer `csv`, `dbf`, `fixed`, `json`, `ods`, `xls`, or `xlsx`. |
+| `geoJsonToRows(value)` / `geoJsonTextToRows(text)`     | Convert a FeatureCollection to header-first rows.             |
+| `geoJsonToCsv(value)` / `geoJsonTextToCsv(text)`       | Convert a FeatureCollection to CSV text.                      |
+| `readDbfTable(path, cwd, encoding?)`                   | Read DBF plus required memo sidecars from disk.               |
+| `readXlsWorkbook(path, cwd, encoding?, inputOptions?)` | Read a legacy XLS workbook.                                   |
+| `readXlsxWorkbook(path, cwd, options?)`                | Read an XLSX workbook from a path or injected stdin.          |
+| `readOdsWorkbook(path, cwd, options?)`                 | Read an OpenDocument (LibreOffice) spreadsheet.               |
+| `decompressZstandardBuffer(buffer, builtIn?)`          | Decompress one Zstandard frame.                               |
 
 #### Convert fixed-width records
 
@@ -777,12 +876,12 @@ const workbook = await readXlsxWorkbook('-', process.cwd(), {
 console.log(workbook.sheets.map((sheet) => sheet.name).join(', '));
 ```
 
-Both workbook readers accept `stdin`, `stdinBuffer`, `readStdin`, and `readStdinBuffer` source options.
+All workbook readers accept `stdin`, `stdinBuffer`, `readStdin`, and `readStdinBuffer` source options.
 
 The lazy providers return `Promise<string | undefined>` and `Promise<Buffer | undefined>`,
 respectively. Prefer byte buffers for binary workbooks.
 
-Pass source options as the fourth argument for XLS or the third for XLSX.
+Pass source options as the fourth argument for XLS or the third for XLSX and ODS.
 Returned `sheets` contain each sheet's `name` and header-first `rows`.
 
 ### SQL subpath
@@ -863,11 +962,11 @@ export async function printUserIds(connectionString: string): Promise<void> {
 
 ### Public type reference
 
-| Entry point                | Exported types                                                                                                                                                                                                                                                                                                                     |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `simple-csv-tools`         | `CsvRow`, `CsvObject`, `CsvQuoteMode`, `CsvParseOptions`, `CsvStringifyOptions`, `CsvObjectParseOptions`, `CsvObjectStringifyOptions`, `CsvTableData`, `CsvColumn`, `CsvJoinKind`, `JoinCsvOptions`, `StackCsvOptions`, `SortCsvOptions`, `CleanCsvOptions`, `CsvValueKind`, `CsvColumnSummary`, `CsvErrorCode`, `CsvErrorOptions` |
-| `simple-csv-tools/convert` | `GuessableInputFormat`, `FixedWidthField`, `FixedWidthOptions`, `FixedWidthAsyncOptions`, `FixedWidthInput`, `FixedToCsvOptions`, `GeoJsonCsvCell`, `GeoJsonCsvRow`, `GeoJsonGeometry`, `GeoJsonFeature`, `GeoJsonFeatureCollection`, `DbfTable`, `XlsSheet`, `XlsWorkbook`, `XlsxSheet`, `XlsxWorkbook`                           |
-| `simple-csv-tools/sql`     | `SqlCell`, `SqlQueryResult`, `SqlQueryEvent`, `SqlBackend`, `SqlQueryOptions`                                                                                                                                                                                                                                                      |
+| Entry point                | Exported types                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `simple-csv-tools`         | `CsvRow`, `CsvObject`, `CsvScalar`, `CsvChunks`, `CsvQuoteMode`, `CsvParseOptions`, `CsvStringifyOptions`, `CsvObjectParseOptions`, `CsvObjectStringifyOptions`, `CsvCast`, `CsvCastOptions`, `CsvCellContext`, `CsvTableData`, `CsvColumn`, `CsvJoinKind`, `JoinCsvOptions`, `StackCsvOptions`, `SortCsvOptions`, `CleanCsvOptions`, `DedupeCsvOptions`, `DiffCsvOptions`, `CsvDiff`, `CsvCellChange`, `CsvValueKind`, `CsvColumnSummary`, `CsvErrorCode`, `CsvErrorOptions` |
+| `simple-csv-tools/convert` | `GuessableInputFormat`, `FixedWidthField`, `FixedWidthOptions`, `FixedWidthAsyncOptions`, `FixedWidthInput`, `FixedToCsvOptions`, `GeoJsonCsvCell`, `GeoJsonCsvRow`, `GeoJsonGeometry`, `GeoJsonFeature`, `GeoJsonFeatureCollection`, `DbfTable`, `XlsSheet`, `XlsWorkbook`, `XlsxSheet`, `XlsxWorkbook`                                                                                                                                                                      |
+| `simple-csv-tools/sql`     | `SqlCell`, `SqlQueryResult`, `SqlQueryEvent`, `SqlBackend`, `SqlQueryOptions`                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 ## CLI reference
 
@@ -901,6 +1000,14 @@ Each command links to its shared options.
 CSV text input uses `--encoding`, then `SIMPLE_CSV_TOOLS_ENCODING`, then `utf-8-sig`.
 This order applies to files, stdin, and schema-backed stack/SQL workflows.
 
+Input that starts with a UTF-16 byte order mark, such as "Unicode Text" from Excel, is read as UTF-16
+when no encoding is set.
+
+Column options accept names, numbers, and ranges: `1,id,3-5`. Put a name that contains a comma, or that
+looks like a number, in double quotes: `-c '"Last, First","2026"'`.
+
+A mistyped long option prints the closest known one.
+
 Streaming UTF-8 rejects malformed bytes and incomplete characters at EOF instead of inserting `�`.
 Other encodings use buffered decoding.
 
@@ -912,16 +1019,17 @@ With `--output`, an error discards the temporary file without publishing partial
 Join, JSON, look, sort, SQL, stat, and in2csv's CSV input support type inference.
 Stack and SQL schema workflows also accept the listed locale/null flags.
 
-| Option                 | Value/default     | Description                                                              |
-| ---------------------- | ----------------- | ------------------------------------------------------------------------ |
-| `-L`, `--locale`       | `'en_US'`         | Parse locale-formatted numbers.                                          |
-| `--blanks`             | `false`           | Keep common null-like text as values instead of converting to NULL.      |
-| `--null-value`         | Repeatable string | Add a value converted to NULL.                                           |
-| `--date-format`        | Format string     | Parse dates using a `strptime`-style format.                             |
-| `--datetime-format`    | Format string     | Parse datetimes using a `strptime`-style format.                         |
-| `--no-leading-zeroes`  | `false`           | Keep numeric-looking values with leading zeroes as text.                 |
-| `-y`, `--snifflimit`   | `1024`            | Delimiter detection sample limit; `0` disables and `-1` reads all input. |
-| `-I`, `--no-inference` | `false`           | Disable scalar inference and its locale/date options.                    |
+| Option                 | Value/default         | Description                                                                              |
+| ---------------------- | --------------------- | ---------------------------------------------------------------------------------------- |
+| `-L`, `--locale`       | `'en_US'`             | Parse locale-formatted numbers.                                                          |
+| `--blanks`             | `false`               | Keep common null-like text as values instead of converting to NULL.                      |
+| `--null-value`         | Repeatable string     | Add a value converted to NULL.                                                           |
+| `--date-format`        | Format string         | Parse dates using a `strptime`-style format.                                             |
+| `--datetime-format`    | Format string         | Parse datetimes using a `strptime`-style format.                                         |
+| `--no-leading-zeroes`  | `false`               | Keep numeric-looking values with leading zeroes as text.                                 |
+| `-y`, `--snifflimit`   | `1024`                | Sample size for detecting `,`, `;`, tab, or `\|`; `0` disables and `-1` reads all input. |
+| `-I`, `--no-inference` | `false`               | Disable scalar inference and its locale/date options.                                    |
+| `--text-columns`       | Selectors; repeatable | Keep these columns as exact text, including `007` and `NA`; infer the others.            |
 
 #### Schema and manifest workflow
 
@@ -944,7 +1052,7 @@ Stack and SQL schema workflows also accept the listed locale/null flags.
 
 #### Atomic file output
 
-The thirteen non-interactive commands accept these exact runner options:
+The fifteen non-interactive commands accept these exact runner options:
 
 ```sh
 simple-csv-stack first.csv second.csv --output reports/stacked.csv --mkdir
@@ -966,7 +1074,7 @@ Buffered commands still buffer data; streaming commands write temporary output w
 ### Complete command reference
 
 Tables list command-specific options; links lead to shared options.
-The thirteen non-interactive commands include these options in `--help`; `simple-csv-js` has brief help
+The fifteen non-interactive commands include these options in `--help`; `simple-csv-js` has brief help
 and a full reference here.
 
 #### `simple-csv-clean`
@@ -1003,12 +1111,64 @@ simple-csv-cut [options] [FILE]
 printf 'name,score\nAda,10\nGrace,12\n' | simple-csv-cut --columns score,name
 ```
 
-| Option                      | Value/default   | Description                                   |
-| --------------------------- | --------------- | --------------------------------------------- |
-| `-n`, `--names`             | `false`         | Print column numbers and names, then exit.    |
-| `-c`, `--columns`           | Selectors; all  | Names, numbers, or ranges such as `1,id,3-5`. |
-| `-C`, `--not-columns`       | Selectors; none | Exclude names, numbers, or ranges.            |
-| `-x`, `--delete-empty-rows` | `false`         | Remove rows empty after projection.           |
+| Option                      | Value/default        | Description                                           |
+| --------------------------- | -------------------- | ----------------------------------------------------- |
+| `-n`, `--names`             | `false`              | Print column numbers and names, then exit.            |
+| `-c`, `--columns`           | Selectors; all       | Names, numbers, or ranges such as `1,id,3-5`.         |
+| `-C`, `--not-columns`       | Selectors; none      | Exclude names, numbers, or ranges.                    |
+| `-x`, `--delete-empty-rows` | `false`              | Remove rows empty after projection.                   |
+| `--rename`                  | Repeatable `OLD=NEW` | Rename a written column.                              |
+| `--offset`                  | `0`                  | Skip this many data rows.                             |
+| `--limit`                   | All rows             | Write at most this many data rows, then stop reading. |
+
+#### `simple-csv-dedupe`
+
+Remove repeated rows and keep the order of the others.
+Shared options: [CSV input and display](#csv-input-and-display) and [atomic file output](#atomic-file-output).
+
+```sh
+simple-csv-dedupe [options] [FILE]
+printf 'email,page\na@x,home\nb@x,home\na@x,docs\n' | simple-csv-dedupe --columns email --keep last
+```
+
+| Option            | Value/default            | Description                         |
+| ----------------- | ------------------------ | ----------------------------------- |
+| `-c`, `--columns` | Selectors; all           | Columns that identify a row.        |
+| `--keep`          | `first`, `last`; `first` | Which of the repeated rows to keep. |
+
+Cells are compared as text, so `1` and `1.0` differ. Rows stream; memory grows with the number of
+different keys.
+
+#### `simple-csv-diff`
+
+List the differences between two files as CSV. Row order, column order, and delimiters do not matter.
+Shared options: [CSV input and display](#csv-input-and-display), `-y, --snifflimit`, and [atomic file output](#atomic-file-output).
+
+```sh
+simple-csv-diff [options] BEFORE AFTER
+simple-csv-diff --columns id january.csv february.csv
+```
+
+| Option            | Value/default        | Description                                |
+| ----------------- | -------------------- | ------------------------------------------ |
+| `-c`, `--columns` | Selectors; whole row | Columns that identify a row in both files. |
+| `--exit-code`     | `false`              | Exit `3` when the files differ.            |
+
+With a key, the output has one row per cell. Here Ann has a new age, Bob is gone, and Dan is new:
+
+```csv
+change,id,column,before,after
+removed,2,name,Bob,
+removed,2,age,30,
+changed,1,age,20,21
+added,4,age,,50
+added,4,name,,Dan
+```
+
+A column that only one file has gives one `column-added` or `column-removed` row.
+
+Without a key, whole rows are compared, so a changed row appears as one `removed` and one `added` row,
+and both files need the same columns. A repeated key is an error. Cells are compared as text.
 
 #### `simple-csv-format`
 
@@ -1031,6 +1191,8 @@ printf 'name,score\nAda,10\n' | simple-csv-format --out-tabs
 | `-B`, `--out-no-doublequote` | `false`       | Disable doubled quotes in output.                              |
 | `-P`, `--out-escapechar`     | Character     | Set output escape marker.                                      |
 | `-M`, `--out-lineterminator` | String        | Set output record delimiter.                                   |
+| `--escape-formulas`          | `false`       | Put `'` before text that a spreadsheet would run as a formula. |
+| `--transpose`                | `false`       | Swap rows and columns; buffers the input.                      |
 
 #### `simple-csv-grep`
 
@@ -1049,10 +1211,11 @@ printf 'name,status\napi,ok\nworker,fail\n' | simple-csv-grep --columns status -
 | `-n`, `--names`        | `false`       | Print column numbers and names, then exit.                       |
 | `-c`, `--columns`      | Selectors     | Search only selected names, numbers, or ranges.                  |
 | `-m`, `--match`        | String        | Match cells containing this substring.                           |
-| `-r`, `--regex`        | Pattern       | JavaScript `RegExp` source compiled without flags.               |
+| `-r`, `--regex`        | Pattern       | JavaScript `RegExp` source.                                      |
 | `-f`, `--file`         | Path          | Match cells against newline-separated exact values.              |
 | `-i`, `--invert-match` | `false`       | Return non-matching rows.                                        |
 | `-a`, `--any-match`    | `false`       | Match any selected cell instead of requiring all selected cells. |
+| `--ignore-case`        | `false`       | Ignore letter case in `--match`, `--regex`, and `--file`.        |
 
 #### `simple-csv-join`
 
@@ -1107,17 +1270,18 @@ simple-csv-json [options] [FILE]
 printf 'name,score\nAda,10\n' | simple-csv-json --indent 2
 ```
 
-| Option           | Value/default | Description                                                       |
-| ---------------- | ------------- | ----------------------------------------------------------------- |
-| `-i`, `--indent` | Integer       | JSON indentation spaces.                                          |
-| `-k`, `--key`    | Column        | Key output object by unique column; also sets GeoJSON feature ID. |
-| `--stream`       | `false`       | Emit one JSON object per line.                                    |
-| `--lat`          | Column        | Latitude column; requires `--lon` and enables GeoJSON.            |
-| `--lon`          | Column        | Longitude column; requires `--lat` and enables GeoJSON.           |
-| `--type`         | Column        | GeoJSON geometry type column.                                     |
-| `--geometry`     | Column        | GeoJSON geometry object column.                                   |
-| `--crs`          | String        | Coordinate reference system included in GeoJSON.                  |
-| `--no-bbox`      | `false`       | Omit calculated GeoJSON bounding box.                             |
+| Option           | Value/default | Description                                                                   |
+| ---------------- | ------------- | ----------------------------------------------------------------------------- |
+| `-i`, `--indent` | Integer       | JSON indentation spaces.                                                      |
+| `-k`, `--key`    | Column        | Key output object by unique column; also sets GeoJSON feature ID.             |
+| `--stream`       | `false`       | Emit one JSON object per line.                                                |
+| `--integers`     | `false`       | Write whole numbers as `1`, not `1.0`, also in columns with only `0` and `1`. |
+| `--lat`          | Column        | Latitude column; requires `--lon` and enables GeoJSON.                        |
+| `--lon`          | Column        | Longitude column; requires `--lat` and enables GeoJSON.                       |
+| `--type`         | Column        | GeoJSON geometry type column.                                                 |
+| `--geometry`     | Column        | GeoJSON geometry object column.                                               |
+| `--crs`          | String        | Coordinate reference system included in GeoJSON.                              |
+| `--no-bbox`      | `false`       | Omit calculated GeoJSON bounding box.                                         |
 
 #### `simple-csv-look`
 
@@ -1149,12 +1313,13 @@ simple-csv-sort [options] [FILE]
 printf 'name,score\nAda,10\nGrace,2\n' | simple-csv-sort --columns score
 ```
 
-| Option                | Value/default | Description                                |
-| --------------------- | ------------- | ------------------------------------------ |
-| `-n`, `--names`       | `false`       | Print column numbers and names, then exit. |
-| `-c`, `--columns`     | Selectors     | Ordered sort keys.                         |
-| `-r`, `--reverse`     | `false`       | Sort descending.                           |
-| `-i`, `--ignore-case` | `false`       | Compare text without case differences.     |
+| Option                | Value/default | Description                                       |
+| --------------------- | ------------- | ------------------------------------------------- |
+| `-n`, `--names`       | `false`       | Print column numbers and names, then exit.        |
+| `-c`, `--columns`     | Selectors     | Ordered sort keys.                                |
+| `-r`, `--reverse`     | `false`       | Sort descending.                                  |
+| `--descending`        | Selectors     | Sort only these of the sorted columns descending. |
+| `-i`, `--ignore-case` | `false`       | Compare text without case differences.            |
 
 #### `simple-csv-sql`
 
@@ -1167,31 +1332,34 @@ printf 'name,score\nAda,10\nGrace,12\n' \
   | simple-csv-sql --query 'select name from stdin where score >= 11'
 ```
 
-| Option                   | Value/default                                      | Description                                                      |
-| ------------------------ | -------------------------------------------------- | ---------------------------------------------------------------- |
-| `-i`, `--dialect`        | `sqlite`, `postgresql`, `mysql`, `mssql`, `oracle` | SQL generation dialect; excludes `--db`.                         |
-| `--db`                   | Connection URI                                     | Execute against local/external database instead of printing DDL. |
-| `--engine-option`        | Repeatable `NAME VALUE`                            | Driver initialization option.                                    |
-| `--query`                | Repeatable SQL or filename                         | Execute queries and emit final result.                           |
-| `--query-file`           | File                                               | Execute queries from file and emit final result.                 |
-| `--script`               | File                                               | Execute one complete local SQLite script.                        |
-| `--result`               | Repeatable `NAME=PATH`                             | Export named table/view from `--script`.                         |
-| `--execution-manifest`   | JSON file                                          | Required status/hash output for `--script`.                      |
-| `--insert`               | `false`                                            | Insert CSV rows; requires `--db` or `--query`.                   |
-| `--prefix`               | Repeatable expression                              | Add expression after `INSERT`, such as `OR IGNORE`.              |
-| `--before-insert`        | SQL                                                | Run statements before insert.                                    |
-| `--after-insert`         | SQL                                                | Run statements after insert.                                     |
-| `--sql-delimiter`        | `';'`                                              | Split query/before/after SQL text.                               |
-| `--tables`               | Comma-separated names                              | Override table names derived from files or `stdin`.              |
-| `--no-constraints`       | `false`                                            | Generate DDL without length limits or null checks.               |
-| `--unique-constraint`    | Comma-separated columns                            | Add a `UNIQUE` constraint.                                       |
-| `--no-create`            | `false`                                            | Skip table creation during insert.                               |
-| `--create-if-not-exists` | `false`                                            | Keep existing table instead of failing creation.                 |
-| `--overwrite`            | `false`                                            | Drop existing table before insert; excludes `--no-create`.       |
-| `--db-schema`            | Name                                               | Database schema containing generated tables.                     |
-| `--chunk-size`           | Integer                                            | Insert batch size; requires `--insert`.                          |
-| `--min-col-len`          | `1`                                                | Minimum generated text-column length.                            |
-| `--col-len-multiplier`   | `1`                                                | Multiply observed maximum text length.                           |
+| Option                   | Value/default                                      | Description                                                        |
+| ------------------------ | -------------------------------------------------- | ------------------------------------------------------------------ |
+| `-i`, `--dialect`        | `sqlite`, `postgresql`, `mysql`, `mssql`, `oracle` | SQL generation dialect; excludes `--db`.                           |
+| `--db`                   | Connection URI                                     | Execute against local/external database instead of printing DDL.   |
+| `--engine-option`        | Repeatable `NAME VALUE`                            | Driver initialization option.                                      |
+| `--query`                | Repeatable SQL or filename                         | Execute queries and emit final result.                             |
+| `--query-file`           | File                                               | Execute queries from file and emit final result.                   |
+| `--script`               | File                                               | Execute one complete local SQLite script.                          |
+| `--result`               | Repeatable `NAME=PATH`                             | Export named table/view from `--script`.                           |
+| `--execution-manifest`   | JSON file                                          | Required status/hash output for `--script`.                        |
+| `--insert`               | `false`                                            | Insert CSV rows; requires `--db` or `--query`.                     |
+| `--prefix`               | Repeatable expression                              | Add expression after `INSERT`, such as `OR IGNORE`.                |
+| `--before-insert`        | SQL                                                | Run statements before insert.                                      |
+| `--after-insert`         | SQL                                                | Run statements after insert.                                       |
+| `--sql-delimiter`        | `';'`                                              | Split query/before/after SQL text.                                 |
+| `--tables`               | Comma-separated names                              | Override table names derived from files or `stdin`.                |
+| `--no-constraints`       | `false`                                            | Generate DDL without length limits or null checks.                 |
+| `--unique-constraint`    | Comma-separated columns                            | Add a `UNIQUE` constraint.                                         |
+| `--integers`             | `false`                                            | Use integer columns for whole numbers, also with only `0` and `1`. |
+| `--no-create`            | `false`                                            | Skip table creation during insert.                                 |
+| `--create-if-not-exists` | `false`                                            | Keep existing table instead of failing creation.                   |
+| `--overwrite`            | `false`                                            | Drop existing table before insert; excludes `--no-create`.         |
+| `--db-schema`            | Name                                               | Database schema containing generated tables.                       |
+| `--chunk-size`           | Integer                                            | Insert batch size; requires `--insert`.                            |
+| `--min-col-len`          | `1`                                                | Minimum generated text-column length.                              |
+| `--col-len-multiplier`   | `1`                                                | Multiply observed maximum text length.                             |
+
+`--text-columns` and `--integers` cannot be combined with schema or manifest options; set the types in the schema.
 
 `--before-insert`, `--after-insert`, `--no-create`, `--create-if-not-exists`, and `--overwrite`
 require `--insert`.
@@ -1263,17 +1431,17 @@ simple-csv-in2csv [options] [FILE]
 simple-csv-in2csv customers.xlsx --sheet Customers
 ```
 
-| Option               | Value/default        | Description                                                           |
-| -------------------- | -------------------- | --------------------------------------------------------------------- |
-| `-f`, `--format`     | Inferred             | `csv`, `dbf`, `fixed`, `geojson`, `json`, `ndjson`, `xls`, or `xlsx`. |
-| `-s`, `--schema`     | CSV file             | Fixed-width `column,start,length` schema.                             |
-| `-k`, `--key`        | String               | Top-level JSON key containing records.                                |
-| `-n`, `--names`      | `false`              | Print workbook sheet names, then exit.                                |
-| `--sheet`            | Name                 | Convert one workbook sheet.                                           |
-| `--write-sheets`     | Names/indexes or `-` | Write comma-separated sheets to files; `-` means all.                 |
-| `--use-sheet-names`  | `false`              | Name written files from workbook sheet names.                         |
-| `--reset-dimensions` | `false`              | Recalculate XLSX worksheet dimensions.                                |
-| `--encoding-xls`     | Encoding             | Override legacy XLS codepage.                                         |
+| Option               | Value/default        | Description                                                                  |
+| -------------------- | -------------------- | ---------------------------------------------------------------------------- |
+| `-f`, `--format`     | Inferred             | `csv`, `dbf`, `fixed`, `geojson`, `json`, `ndjson`, `ods`, `xls`, or `xlsx`. |
+| `-s`, `--schema`     | CSV file             | Fixed-width `column,start,length` schema.                                    |
+| `-k`, `--key`        | String               | Top-level JSON key containing records.                                       |
+| `-n`, `--names`      | `false`              | Print workbook sheet names, then exit.                                       |
+| `--sheet`            | Name                 | Convert one workbook sheet.                                                  |
+| `--write-sheets`     | Names/indexes or `-` | Write comma-separated sheets to files; `-` means all.                        |
+| `--use-sheet-names`  | `false`              | Name written files from workbook sheet names.                                |
+| `--reset-dimensions` | `false`              | Recalculate XLSX worksheet dimensions.                                       |
+| `--encoding-xls`     | Encoding             | Override legacy XLS codepage.                                                |
 
 Flags for other formats are ignored or rejected.
 DBF requires a filename to locate any memo sidecars.
@@ -1503,13 +1671,15 @@ The limits below apply even when a command accepts the input successfully.
 
 A final bare CR is accepted on stdin; an interior bare CR in an unquoted field fails.
 In quoted fields, CLI text input converts embedded CRLF to two LF characters on stdin and one LF in files.
+`simple-csv-diff` uses one LF for both.
 
 Public `parseCsv` preserves embedded line endings unless `normalizeLineEndings: true` is requested.
 
 ### Precision and validation boundaries
 
-- `simple-csv-sort` compares numeric values exactly, including adjacent integers above `Number.MAX_SAFE_INTEGER`. The library's `sortRows` with `numeric: true` uses JavaScript numbers.
-- Typed CLI JSON rounds `9007199254740993` to `9007199254740992.0` and can round long decimals. Use `-I` to preserve numeric cells as strings.
+- `simple-csv-sort` compares numeric values exactly, including adjacent integers above `Number.MAX_SAFE_INTEGER`. The library's `sortRows` with `numeric: true` does the same.
+- Typed CLI JSON rounds `9007199254740993` to `9007199254740992.0` and can round long decimals. Use `--integers` to keep every digit of whole numbers, or `-I` to write numbers as strings.
+- JSON has no `NaN` or infinity, so typed JSON writes them as `null`.
 - `--no-leading-zeroes` protects leading-zero identifiers but leaves other numeric inference enabled.
 - Scalar statistics have numeric and formatting limits. Use schema `decimal` and local SQLite `DECIMAL_SUM` for exact decimal totals.
 - CSV cleaning checks record shape and selected empty columns. Use explicit schemas when records must satisfy a typed contract.
@@ -1518,13 +1688,35 @@ Public `parseCsv` preserves embedded line endings unless `normalizeLineEndings: 
 
 | Area             | Limit                                                                                                                                      |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Spreadsheets     | XLS numeric cells retain decimal spelling; XLSX integers may use integer spelling. Both formats buffer workbook data.                      |
+| Spreadsheets     | XLS numeric cells retain decimal spelling; XLSX and ODS integers use integer spelling. All three formats buffer workbook data.             |
 | Compressed files | Files ending in `.gz`, `.xz`, `.zst`, or `.zstd` are decompressed; `.bz2` is rejected. XZ and Zstandard buffer input.                      |
 | JavaScript REPL  | `--typed` exposes plain table metadata and rows. Stdin is reserved for expressions.                                                        |
 | External SQL     | PostgreSQL, MySQL, Microsoft SQL Server, and Oracle require optional drivers. Live server checks are separate from the standard test gate. |
 
 Decompress compressed stdin before piping it into a CSV command.
 See [large files](#large-files) for memory limits and [dependencies](#dependencies) for native codec requirements.
+
+## Differences from csvkit
+
+Output matches csvkit 2.2.0 unless the original is wrong or this package adds an option.
+
+These results differ on purpose:
+
+| Command or area             | csvkit 2.2.0                                                                                                | Here                                                  |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Delimiter detection         | May pick a letter, space, or colon                                                                          | Only `,`, `;`, tab, or `\|`; a warning when none fits |
+| `join --outer`, three files | Later files match only the first file ([#1434](https://github.com/wireservice/csvkit/issues/1434))          | Later files match the first known key                 |
+| `join --zero`               | Ignored for column numbers ([#1397](https://github.com/wireservice/csvkit/issues/1397))                     | Column numbers start at 0                             |
+| `json --lat 2 --lon 3`      | Numbers count from 0, and from 1 with `--zero` ([#1403](https://github.com/wireservice/csvkit/issues/1403)) | Numbers count from 1, and from 0 with `--zero`        |
+| `json --stream --indent`    | Breaks the one-object-per-line format ([#1420](https://github.com/wireservice/csvkit/issues/1420))          | Each object stays on one line                         |
+| Numbers such as `1_000`     | `1000`                                                                                                      | Text                                                  |
+| `NaN` and infinity in JSON  | Invalid JSON                                                                                                | `null`                                                |
+| Warnings                    | Python warnings with source lines                                                                           | One plain sentence on stderr                          |
+| Regular expressions         | Python syntax                                                                                               | JavaScript syntax                                     |
+
+csvkit has no equivalent of `simple-csv-dedupe`, `simple-csv-diff`, `--text-columns`, `--integers`,
+`--descending`, `--rename`, `--offset`, `--limit`, `--ignore-case` in `grep`, `--transpose`,
+`--escape-formulas`, `--output`, ODS input, schemas, and SQL scripts. `simple-csv-js` replaces `csvpy`.
 
 ## Dependencies
 
@@ -1613,7 +1805,7 @@ npm run lint
 After `npm ci`, local tests need no registry access. `check-exports` builds with `npm pack` and
 installs the tarball into a temporary consumer without repository sources or optional SQL drivers.
 
-Checks cover API operations, README recipes, TypeScript declarations, all 14 CLI binaries,
+Checks cover API operations, README recipes, TypeScript declarations, all 16 CLI binaries,
 package contents, and the same tarball's exports with Are The Types Wrong.
 
 Require 100% line coverage and 99% branch, function, and statement coverage. Typed promise and
@@ -1663,8 +1855,9 @@ compiled but never called or connected to a server.
 
 `src/examples` covers contributor internals; its command handlers and import aliases are not npm APIs.
 
-The 1,643 snapshot cases preserve invocations, stdin, stdout, stderr, and exit codes.
-They protect prior behavior.
+The 1,667 snapshot cases preserve invocations, stdin, stdout, stderr, and exit codes.
+They protect prior behavior. `__snapshots__/cli-baseline-allowlist.json` names each output that changed on
+purpose since 1.0 and the reason.
 
 Do not regenerate snapshots to hide failures. Use `npm run snapshots -- --generate` only for
 explicit, reviewed behavior changes.
@@ -1707,6 +1900,43 @@ The verification tarball is temporary; review and publish from the same unchange
 Review the packed artifact, README examples, public declaration changes, third-party notices,
 and documented limits. Record exact commands, runtime versions, results, and blocked
 platforms/integrations; never label an unavailable check as passed.
+
+## Changes in 1.1.0
+
+New:
+
+- Commands `simple-csv-dedupe` and `simple-csv-diff`.
+- Options `--text-columns`, `--integers` (`json`, `sql`), `--descending` (`sort`), `--rename`, `--offset`, `--limit` (`cut`), `--ignore-case` (`grep`), `--transpose`, and `--escape-formulas` (`format`).
+- OpenDocument (ODS) input, UTF-16 detection from the byte order mark, quoted column names, and hints for mistyped options and wrong delimiters.
+- Library: object streams, `strict`, `cast`, `trim`, `skipEmptyRows`, `delimiter: 'auto'`, `mapHeader`, `duplicateHeaders`, `escapeFormulas`, `dedupeRows`, `diffCsvTables`, `renameColumns`, `transposeTable`, `readOdsWorkbook`, and sorting by several columns.
+- An [agent skill](#for-ai-agents).
+
+Results that change:
+
+- Delimiter detection no longer picks a space or a colon. Pass `-d` for such files.
+- A third file in `simple-csv-join --outer` now matches rows that only the second file has.
+- `simple-csv-json` writes `NaN` and infinity as `null`, and ignores `--indent` with `--stream`.
+- GeoJSON numbers are numbers, not strings, and properties equal to `0` or `false` are written. So are points at 0, 0.
+- `--lat`, `--lon`, `--type`, and `-k` of `simple-csv-json` count columns from 1, like other options. Pass `--zero` to count from 0.
+- `simple-csv-json -H -I --stream -y 0` names the keys `a`, `b`, `c` and writes the first row as data.
+- `simple-csv-grep -l -H` matches the column that `-c` names. Version 1.0 counted the line numbers as a column.
+- `simple-csv-format -E -l` numbers the data rows from 1.
+- With `-K`, delimiter detection on stdin starts after the skipped lines, as it does for files.
+- `1_000` is text, not the number 1000.
+- Warnings are one plain sentence on stderr. Warnings about old XLS files no longer go to stdout.
+- Oracle tables use `NUMBER(19)` for whole numbers, because Oracle has no `BIGINT`.
+- `sortRows` with `numeric: true` compares exact values and puts empty cells last.
+- `stringifyCsv` keeps `\r` inside a cell. Version 1.0 changed it to `\n`.
+- `summarizeCsv` calls a column with `1` and `2.5` `number`, not `text`, and gives no mean for text such as `0x10`.
+- `parseCsvObjects` errors name the line in the file instead of the row.
+- `readXlsWorkbook` returns diagnostics in `warnings`. `tableWarnings` has the same text, and `namesWarnings` is empty; both are deprecated.
+
+Fixed:
+
+- `--null-value=NA file.csv` no longer takes the file name as another value, and `--null-value -999` accepts a negative number.
+- `simple-csv-sql --query-file` works with date columns, and `--insert` keeps text values.
+- An option given twice, such as `-c id -c name`, uses the last value instead of failing with an internal error.
+- More than twenty smaller errors, most of them shared with csvkit; see [Differences from csvkit](#differences-from-csvkit).
 
 ## Related projects
 

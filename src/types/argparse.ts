@@ -22,6 +22,8 @@ export type ArgparseOptionInfo = {
   maxPositionals: number;
   /** Accepted option spellings. */
   allowed: Set<string>;
+  /** Options added after 1.0, which must not make an older abbreviation ambiguous. */
+  later: Set<string>;
   /** Display spelling for each normalized option. */
   displays: Map<string, string>;
   /** Options that consume values and their constraints. */

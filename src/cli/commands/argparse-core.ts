@@ -1,11 +1,11 @@
-import { fileURLToPath } from 'node:url';
-
 import yargs from 'yargs/yargs';
 
 import {
+  abbreviatedOptions,
   applyArgparseSchema,
   argparseOptionInfo,
   preflightArgparseError,
+  singleValueOptionKeys,
 } from '@cli/commands/argparse-manifest';
 import {
   argparseMessage,
@@ -24,12 +24,6 @@ import type { Argv } from 'yargs';
 
 export { repoRoot } from './argparse-manifest.js';
 export { argvBeforeOptionBoundary } from './argparse-values.js';
-
-/** Runtime path used in helper warning tracebacks. */
-export const helpersSourcePath = fileURLToPath(import.meta.url).replace(
-  /argparse-core(\.[^.]+)$/u,
-  'helpers$1',
-);
 
 // Protect argparse values that yargs would reinterpret as stdin, options, or numbers.
 const argparseDashValue = '\0simple-csv-tools-argparse-dash-value\0';
@@ -87,7 +81,10 @@ export const parseCommandArgs = async <T extends PositionalArgs>(
       }),
   );
 
-  const parsed = restoreProtectedArgparseValues((await parser.parseAsync()) as unknown as T);
+  const parsed = keepLastOptionValues(
+    command,
+    restoreProtectedArgparseValues((await parser.parseAsync()) as unknown as T),
+  );
   recordCliVerbose(sourceArgv, Boolean((parsed as T & { verbose?: unknown }).verbose));
   return parsed;
 };
@@ -97,20 +94,21 @@ const protectArgparseValues = (command: string, argv: readonly string[]): string
   if (!info) return [...argv];
 
   const protectedArgv: string[] = [];
+  // yargs reads a file after `--null-value=NA` as a second value, so these tokens go last.
+  const inlineLists: string[] = [];
   for (let index = 0; index < argv.length; index += 1) {
     const token = argv[index];
     const parsed = parseOptionToken(token, info);
-    protectedArgv.push(protectPositionalArgparseValue(token, parsed));
-    if (parsed.stopOptions) {
-      protectedArgv.push(...argv.slice(index + 1));
-      break;
-    }
+    if (parsed.stopOptions) return [...protectedArgv, ...inlineLists, ...argv.slice(index)];
 
     const valueInfo =
       parsed.option === undefined ? undefined : info.valueOptions.get(parsed.option);
-    if (!valueInfo || parsed.hasInlineValue) {
+    if (parsed.hasInlineValue && valueInfo?.arity.kind === 'plus') {
+      inlineLists.push(token);
       continue;
     }
+    protectedArgv.push(protectPositionalArgparseValue(token, parsed));
+    if (!valueInfo || parsed.hasInlineValue) continue;
 
     const valueCount =
       valueInfo.arity.kind === 'fixed'
@@ -122,7 +120,7 @@ const protectArgparseValues = (command: string, argv: readonly string[]): string
     }
     index += valueCount;
   }
-  return protectedArgv;
+  return [...protectedArgv, ...inlineLists];
 };
 
 const protectPositionalArgparseValue = (
@@ -190,6 +188,16 @@ const restoreProtectedArgparseValues = <T extends PositionalArgs>(parsed: T): T 
         typeof item === 'string' ? restoreArgparseValue(item) : item,
       );
     }
+  }
+  return parsed;
+};
+
+/** yargs collects a repeated option in an array; only options that hold a list may keep it. */
+const keepLastOptionValues = <T extends PositionalArgs>(command: string, parsed: T): T => {
+  const values = parsed as unknown as Record<string, unknown>;
+  for (const key of singleValueOptionKeys(command)) {
+    const value = values[key];
+    if (Array.isArray(value)) values[key] = value.at(-1);
   }
   return parsed;
 };
@@ -284,7 +292,6 @@ const consumeSpecialActionValues = (
 const normalizeLongOptionAbbreviations = (command: string, argv: readonly string[]): string[] => {
   const info = argparseOptionInfo(command);
   if (!info) return [...argv];
-  const longOptions = [...info.allowed].filter((option) => option.startsWith('--'));
   const normalized: string[] = [];
   let optionsEnabled = true;
   for (const argument of argv) {
@@ -303,7 +310,7 @@ const normalizeLongOptionAbbreviations = (command: string, argv: readonly string
       normalized.push(argument);
       continue;
     }
-    const candidates = longOptions.filter((candidate) => candidate.startsWith(option));
+    const candidates = abbreviatedOptions(info, option);
     normalized.push(candidates.length === 1 ? `${candidates[0]}${match?.[2] ?? ''}` : argument);
   }
   return normalized;
