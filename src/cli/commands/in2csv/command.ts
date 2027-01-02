@@ -1,6 +1,7 @@
 import { VERSION } from '@package-version';
 import { FixedWidthError, fixedWidthRows, geoJsonTextToRows } from '@adapters/convert';
 import { readDbfTable } from '@adapters/dbf';
+import { readOdsWorkbook } from '@adapters/ods';
 import { readXlsWorkbook } from '@adapters/xls';
 import { readXlsxWorkbook } from '@adapters/xlsx';
 import {
@@ -27,17 +28,17 @@ import {
   selectWorkbookSheet,
   writeWorkbookSheets,
   writeXlsWorkbookSheets,
-  xlsWriteWarnings,
   xlsxExtensionWarning,
 } from '@cli/commands/in2csv/workbook';
 import { CliError } from '@cli/errors';
 import { readCommandInput } from '@cli/input';
 import { commonDialect } from '@cli/options';
 import type { CliContext, CliResult } from '@cli/run';
+import { requireTextColumns } from '@cli/text-columns';
 import type { In2csvArgs } from '@csv-types/in2csv';
 import { isJsonNumber, isJsonObject, parseJson } from '@helpers/json-values';
 import { formatTypedCsvRows, inferTypedColumnTypes } from '@services/inference/typed';
-import { csvSniffWarning, parseCsv } from '@services/parsing/csv';
+import { csvSniffWarning, type CsvTable, parseCsv } from '@services/parsing/csv';
 
 /**
  * Converts supported tabular, workbook, fixed-width, or JSON inputs to CSV.
@@ -56,8 +57,8 @@ export const in2csv = async (argv: string[], context: CliContext): Promise<CliRe
   const validation = validateIn2csvFormat(args, file, format);
   if (validation) return validation;
   const supportedFormat = format as string;
-  if (supportedFormat === 'xlsx') {
-    return in2csvXlsx(args, file, context);
+  if (supportedFormat === 'xlsx' || supportedFormat === 'ods') {
+    return in2csvWorkbook(args, file, context, supportedFormat);
   }
   if (supportedFormat === 'xls') {
     return in2csvXls(args, file, context);
@@ -84,9 +85,9 @@ const validateIn2csvFormat = (
     return in2csvArgError(
       args.format === undefined
         ? 'Unable to automatically determine the format of the input file. Try specifying a format with --format.'
-        : `argument -f/--format: invalid choice: '${format}' (choose from 'csv', 'dbf', 'fixed', 'geojson', 'json', 'ndjson', 'xls', 'xlsx')`,
+        : `argument -f/--format: invalid choice: '${format}' (choose from 'csv', 'dbf', 'fixed', 'geojson', 'json', 'ndjson', 'ods', 'xls', 'xlsx')`,
     );
-  if (args.names && format !== 'xls' && format !== 'xlsx')
+  if (args.names && !['ods', 'xls', 'xlsx'].includes(format))
     return in2csvArgError('You cannot use the -n or --names options with non-Excel files.');
   if (format === 'fixed' && !args.schema)
     return {
@@ -103,28 +104,38 @@ const validateIn2csvFormat = (
   return undefined;
 };
 
-const in2csvXlsx = async (
+const in2csvWorkbook = async (
   args: In2csvArgs,
   file: string | undefined,
   context: CliContext,
+  format: 'ods' | 'xlsx',
 ): Promise<CliResult> => {
-  const workbook = await readXlsxWorkbook(file, context.cwd, {
-    resetDimensions: args.resetDimensions,
+  const input = {
     stdin: context.stdin,
     stdinBuffer: context.stdinBuffer,
     readStdin: context.readStdin,
     readStdinBuffer: context.readStdinBuffer,
-  });
+  };
+  const workbook =
+    format === 'ods'
+      ? await readOdsWorkbook(file, context.cwd, input)
+      : await readXlsxWorkbook(file, context.cwd, {
+          ...input,
+          resetDimensions: args.resetDimensions,
+        });
   if (args.names)
     return {
       exitCode: 0,
       stdout: `${args.addBom ? '\uFEFF' : ''}${formatWorkbookNames(workbook)}`,
       stderr: '',
     };
-  const normalizedRows = normalizeIn2csvHeaders(
-    excelCsvRows(selectWorkbookSheet(workbook, args.sheet).rows, args),
-    context.cwd,
-  );
+  const rows = excelCsvRows(selectWorkbookSheet(workbook, args.sheet).rows, args);
+  const otherSheets = args.writeSheets ? workbook.sheets : [];
+  requireTextColumns(args, [
+    ...rows.slice(0, 1),
+    ...otherSheets.flatMap((sheet) => excelCsvRows(sheet.rows, args).slice(0, 1)),
+  ]);
+  const normalizedRows = normalizeIn2csvHeaders(rows, context.cwd);
   await writeWorkbookSheets(workbook, args, file, context.cwd);
   return {
     exitCode: 0,
@@ -148,19 +159,22 @@ const in2csvXls = async (
   if (args.names)
     return {
       exitCode: 0,
-      stdout: `${bom}${workbook.namesWarnings}${formatWorkbookNames(workbook)}`,
-      stderr: '',
+      stdout: `${bom}${formatWorkbookNames(workbook)}`,
+      stderr: workbook.warnings,
     };
-  const normalizedRows = normalizeIn2csvHeaders(
-    excelRawCsvRows(selectWorkbookSheet(workbook, args.sheet), args),
-    context.cwd,
-  );
+  const rows = excelRawCsvRows(selectWorkbookSheet(workbook, args.sheet), args);
+  const otherSheets = args.writeSheets ? workbook.sheets : [];
+  requireTextColumns(args, [
+    ...rows.slice(0, 1),
+    ...otherSheets.flatMap((sheet) => excelRawCsvRows(sheet, args).slice(0, 1)),
+  ]);
+  const normalizedRows = normalizeIn2csvHeaders(rows, context.cwd);
   const stdout = finalizeIn2csv(normalizedRows.rows, { ...args, addBom: false });
   await writeXlsWorkbookSheets(workbook, args, file, context.cwd);
   return {
     exitCode: 0,
-    stdout: `${bom}${workbook.tableWarnings}${stdout}${xlsWriteWarnings(workbook, args)}`,
-    stderr: normalizedRows.stderr,
+    stdout: `${bom}${stdout}`,
+    stderr: `${workbook.warnings}${normalizedRows.stderr}`,
   };
 };
 
@@ -170,13 +184,7 @@ const in2csvDbf = async (
   context: CliContext,
 ): Promise<CliResult> => {
   const table = await readDbfTable(file, context.cwd, args.encoding);
-  const dataRows = args.noInference
-    ? table.rows
-    : formatTypedCsvRows(
-        table.rows,
-        inferTypedColumnTypes(table.rows, table.headers.length, in2csvInferenceOptions(args)),
-        in2csvInferenceOptions(args),
-      );
+  const dataRows = inferredCsvRows(table, args);
   const normalizedRows = normalizeIn2csvHeaders([table.headers, ...dataRows], context.cwd);
   return {
     exitCode: 0,
@@ -215,6 +223,13 @@ const in2csvTextFormat = async (
   throw new CliError(`Unsupported input format: ${format}`, 2);
 };
 
+const inferredCsvRows = ({ headers, rows }: CsvTable, args: In2csvArgs): string[][] => {
+  requireTextColumns(args, [headers]);
+  if (args.noInference) return rows;
+  const options = in2csvInferenceOptions(args, headers);
+  return formatTypedCsvRows(rows, inferTypedColumnTypes(rows, headers.length, options), options);
+};
+
 const in2csvCsv = (
   input: string,
   args: In2csvArgs,
@@ -223,23 +238,15 @@ const in2csvCsv = (
 ): CliResult => {
   const inputOptions = {
     ...args,
-    sniffBeforeSkipLines: (!file || file === '-') && Boolean(args.skipLines),
     stdinTextMode: !file || file === '-',
   };
   const stderr = csvSniffWarning(input, inputOptions);
   const table = parseCsv(input, commonDialect(inputOptions));
   validateTypedRows(table.headers, table.rows);
-  const rows = args.noInference
-    ? [table.headers, ...table.rows]
-    : [
-        table.headers,
-        ...formatTypedCsvRows(
-          table.rows,
-          inferTypedColumnTypes(table.rows, table.headers.length, in2csvInferenceOptions(args)),
-          in2csvInferenceOptions(args),
-        ),
-      ];
-  const normalizedRows = normalizeIn2csvHeaders(rows, cwd);
+  const normalizedRows = normalizeIn2csvHeaders(
+    [table.headers, ...inferredCsvRows(table, args)],
+    cwd,
+  );
   return {
     exitCode: 0,
     stdout: finalizeIn2csv(normalizedRows.rows, args),
@@ -286,5 +293,3 @@ const in2csvJson = (input: string, args: In2csvArgs, cwd: string): CliResult => 
 
 const isNonIterableJsonValue = (value: unknown): boolean =>
   isJsonNumber(value) || typeof value === 'number' || typeof value === 'boolean' || value === null;
-
-export { in2csvSourcePath } from './dispatch.js';

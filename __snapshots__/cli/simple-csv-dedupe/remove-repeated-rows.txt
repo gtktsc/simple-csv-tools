@@ -1,0 +1,15 @@
+$ simple-csv-dedupe
+stdin:
+id,name
+1,Ada
+2,Grace
+1,Ada
+
+exit code: 0
+stdout:
+id,name
+1,Ada
+2,Grace
+
+stderr:
+<empty>

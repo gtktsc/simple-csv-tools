@@ -4,6 +4,7 @@ export const HELP_TEXT_GREP: Readonly<Record<string, string>> = {
                [-p ESCAPECHAR] [-z FIELD_SIZE_LIMIT] [-e ENCODING] [-S] [-H]
                [-K SKIP_LINES] [-v] [-l] [--add-bom] [--zero] [-V] [-n]
                [-c COLUMNS] [-m PATTERN] [-r REGEX] [-f MATCHFILE] [-i] [-a]
+               [--ignore-case]
                [FILE]
 
 Search CSV files. Like the Unix "grep" command, but for tabular data.
@@ -66,5 +67,7 @@ options:
   -i, --invert-match    Select non-matching rows, instead of matching rows.
   -a, --any-match       Select rows in which any column matches, instead of
                         all columns.
+  --ignore-case         Ignore letter case in the --match, --regex and --file
+                        values.
 `,
 };

@@ -1,0 +1,13 @@
+$ simple-csv-grep -c code -m pl --ignore-case
+stdin:
+id,code,qty,price
+007,NA,1,"1,000"
+012,PL,2,2.5
+
+exit code: 0
+stdout:
+id,code,qty,price
+012,PL,2,2.5
+
+stderr:
+<empty>

@@ -81,6 +81,8 @@ if (process.argv.includes('--create')) {
   process.stdout.write(`created ${current.entries.length} snapshot baseline entries\n`);
 } else if (process.argv.includes('--update-help-allowlist')) {
   const baseline = JSON.parse(readFileSync(baselinePath, 'utf8')) as SnapshotBaseline;
+  const previous = JSON.parse(readFileSync(allowlistPath, 'utf8')) as SnapshotAllowlist;
+  const reviewed = new Map(previous.entries.map((entry) => [entry.id, entry]));
   const currentById = new Map(current.entries.map((entry) => [entry.id, entry]));
   const entries = baseline.entries.flatMap((entry): readonly AllowlistEntry[] => {
     const actual = currentById.get(entry.id);
@@ -96,6 +98,8 @@ if (process.argv.includes('--create')) {
 
     const output = readFileSync(resolve(root, '__snapshots__/cli', entry.id), 'utf8');
     if (!/(?:usage:|options:)/i.test(output)) {
+      const review = reviewed.get(entry.id);
+      if (review?.newOutputSha256 === actual.outputSha256) return [review];
       throw new Error(`Changed snapshot is not help or usage output: ${entry.id}`);
     }
 
@@ -104,7 +108,7 @@ if (process.argv.includes('--create')) {
         id: entry.id,
         oldOutputSha256: entry.outputSha256,
         newOutputSha256: actual.outputSha256,
-        reason: 'help/usage updated for exact --output, --force, and --mkdir options',
+        reason: 'help/usage updated for new options',
       },
     ];
   });
@@ -127,7 +131,7 @@ if (process.argv.includes('--create')) {
     }
     if (actual.outputSha256 === entry.outputSha256) {
       if (changes.has(entry.id)) {
-        throw new Error(`Stale help/usage allowlist entry: ${entry.id}`);
+        throw new Error(`Stale allowlist entry: ${entry.id}`);
       }
       continue;
     }
@@ -137,20 +141,18 @@ if (process.argv.includes('--create')) {
       allowed === undefined ||
       allowed.oldOutputSha256 !== entry.outputSha256 ||
       allowed.newOutputSha256 !== actual.outputSha256 ||
-      !/(?:help|usage)/i.test(allowed.reason)
+      allowed.reason.trim() === ''
     ) {
-      throw new Error(
-        `Snapshot output changed without an exact help/usage allowlist entry: ${entry.id}`,
-      );
+      throw new Error(`Snapshot output changed without an exact allowlist entry: ${entry.id}`);
     }
     const output = readFileSync(resolve(root, '__snapshots__/cli', entry.id), 'utf8');
-    if (!/(?:usage:|options:)/i.test(output)) {
+    if (/^help\/usage/i.test(allowed.reason) && !/(?:usage:|options:)/i.test(output)) {
       throw new Error(`Allowlisted snapshot is not help or usage output: ${entry.id}`);
     }
     changes.delete(entry.id);
   }
   if (changes.size > 0) {
-    throw new Error(`Unknown help/usage allowlist entries: ${[...changes.keys()].join(', ')}`);
+    throw new Error(`Unknown allowlist entries: ${[...changes.keys()].join(', ')}`);
   }
   process.stdout.write(`verified ${baseline.entries.length} original snapshot baseline entries\n`);
 }

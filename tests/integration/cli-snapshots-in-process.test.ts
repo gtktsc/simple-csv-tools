@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest';
 
 import { csvclean } from '@cli/commands/csvclean';
 import { csvcut } from '@cli/commands/csvcut';
+import { csvdedupe } from '@cli/commands/csvdedupe';
+import { csvdiff } from '@cli/commands/csvdiff';
 import { csvformat } from '@cli/commands/csvformat';
 import { csvgrep } from '@cli/commands/csvgrep';
 import { csvjoin } from '@cli/commands/csvjoin';
@@ -31,6 +33,8 @@ import { repoRoot, runCommand } from '../helpers/run-command.js';
 const handlers = {
   'simple-csv-clean': csvclean,
   'simple-csv-cut': csvcut,
+  'simple-csv-dedupe': csvdedupe,
+  'simple-csv-diff': csvdiff,
   'simple-csv-format': csvformat,
   'simple-csv-grep': csvgrep,
   'simple-csv-in2csv': in2csv,

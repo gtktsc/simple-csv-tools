@@ -14,6 +14,7 @@ import {
   type CommonOptions,
 } from '@cli/options';
 import type { CliContext, CliResult } from '@cli/run';
+import { columnOptions, requireTextColumns, resolveTextColumns } from '@cli/text-columns';
 import { expandTypedDecimalText, typedDecimalPlaces } from '@services/inference/decimal-text';
 import {
   canonicalTypedDecimalText,
@@ -62,23 +63,14 @@ export const csvlook = async (argv: string[], context: CliContext): Promise<CliR
   const input = await readCommandInput(inputFile, context, args.encoding);
   const inputOptions = {
     ...args,
-    sniffBeforeSkipLines: shouldSniffBeforeSkippedStdin(inputFile, args.skipLines),
     stdinTextMode: isStdinInput(inputFile),
   };
-  const sniffStderr = csvSniffWarning(input, inputOptions);
+  const stderr = csvSniffWarning(input, inputOptions);
   if (input.length === 0) {
-    return { exitCode: 0, stdout: withCsvlookBom('||\n|  |\n', args), stderr: sniffStderr };
+    return { exitCode: 0, stdout: withCsvlookBom('||\n|  |\n', args), stderr };
   }
   const dialect = commonDialect(inputOptions);
   const parsedTable = parseCsv(input, dialect);
-  // Suppress the sniffing warning when skipped metadata leaves a delimited header.
-  const skippedFileHasDelimitedHeader = hasDelimitedHeaderAfterSkippedLines(
-    sniffStderr,
-    inputFile,
-    args.skipLines,
-    parsedTable.headers.length,
-  );
-  const stderr = skippedFileHasDelimitedHeader ? '' : sniffStderr;
   const table = args.linenumbers
     ? withCsvReaderLineNumbers(parsedTable, input, dialect)
     : parsedTable;
@@ -96,9 +88,22 @@ export const csvlook = async (argv: string[], context: CliContext): Promise<CliR
       stderr: `${stderr}${normalized.stderr}${formatCliError(error, { argv, command: 'simple-csv-look', cwd: context.cwd })}`,
     };
   }
+  const lineNumberColumns = args.linenumbers ? 1 : 0;
+  const dataHeaders = parsedTable.defaultHeaders
+    ? parsedTable.headers
+    : rawHeaders.slice(lineNumberColumns);
+  requireTextColumns(args, [dataHeaders]);
+  const textColumns = new Set(
+    [...resolveTextColumns(args, dataHeaders)].map((index) => index + lineNumberColumns),
+  );
   const columnTypes = args.noInference
     ? rawHeaders.map(() => 'text' as const)
-    : inferTypedColumnTypes(visibleRawRows, rawHeaders.length, commonInferenceOptions(args));
+    : inferTypedColumnTypes(visibleRawRows, rawHeaders.length, {
+        ...commonInferenceOptions(args),
+        textColumns,
+      });
+  // A single row would make the line numbers a column of ones, which reads as true.
+  if (args.linenumbers && !args.noInference) columnTypes[0] = 'number';
   const visibleColumnCount = args.maxColumns ?? rawHeaders.length;
   const hasHiddenColumns = rawHeaders.length > visibleColumnCount;
   const headers = rawHeaders
@@ -121,9 +126,10 @@ export const csvlook = async (argv: string[], context: CliContext): Promise<CliR
         )
       : { scale: 0, truncated: false },
   );
+  const columnArgs = headers.map((_, index) => columnOptions(args, textColumns, index));
   const rows = rawRows.map((row) =>
     row.map((cell, index) =>
-      formatLookCell(cell, selectedTypes[index], args, numberFormats[index]),
+      formatLookCell(cell, selectedTypes[index], columnArgs[index], numberFormats[index]),
     ),
   );
   const widths = headers.map((header, index) =>
@@ -141,23 +147,6 @@ export const csvlook = async (argv: string[], context: CliContext): Promise<CliR
 
 const isStdinInput = (inputFile: string | undefined): boolean =>
   inputFile === undefined || inputFile === '-';
-
-const shouldSniffBeforeSkippedStdin = (
-  inputFile: string | undefined,
-  skipLines: number | undefined,
-): boolean => isStdinInput(inputFile) && Boolean(skipLines);
-
-const hasDelimitedHeaderAfterSkippedLines = (
-  warning: string,
-  inputFile: string | undefined,
-  skipLines: number | undefined,
-  headerCount: number,
-): boolean =>
-  Boolean(warning) &&
-  inputFile !== undefined &&
-  inputFile !== '-' &&
-  (skipLines ?? 0) > 0 &&
-  headerCount > 1;
 
 const withCsvlookBom = (stdout: string, args: CsvlookArgs): string => {
   return `${args.addBom ? '\uFEFF' : ''}${stdout}`;

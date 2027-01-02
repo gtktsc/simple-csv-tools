@@ -3,6 +3,7 @@ import { canStreamCsvjson } from '@cli/commands/csvjson/validation';
 import { isRawJson, rawJson } from '@cli/commands/csvjson/values';
 import { commonInferenceOptions, commonNullOptions } from '@cli/options';
 import type { CliResult } from '@cli/run';
+import { columnOptions } from '@cli/text-columns';
 import type { ColumnType, CsvjsonArgs, CsvjsonValue, JsonObject } from '@csv-types/csvjson';
 import { jsonFloatText } from '@helpers/json-values';
 import { isNullLike } from '@helpers/nulls';
@@ -17,6 +18,7 @@ import {
   parseTypedNumber,
 } from '@services/inference/typed';
 import { inferTypedLikeValue } from '@services/inference/value-inference';
+import { wholeNumberText } from '@services/inference/whole-numbers';
 import { valueAt } from '@services/parsing/csv';
 
 /**
@@ -28,6 +30,7 @@ import { valueAt } from '@services/parsing/csv';
  * @param {readonly string[]} row - Source cells to convert.
  * @param {CsvjsonArgs} args - Null, locale, and inference options.
  * @param {readonly ColumnType[]} columnTypes - Inferred category for each column.
+ * @param {ReadonlySet<number>} textColumns - Columns whose cells stay exact text.
  * @returns {JsonObject} Converted row keyed by its headers.
  */
 export const rowToObject = (
@@ -35,13 +38,14 @@ export const rowToObject = (
   row: readonly string[],
   args: CsvjsonArgs,
   columnTypes: readonly ColumnType[],
+  textColumns?: ReadonlySet<number>,
 ): JsonObject => {
   const object: JsonObject = {};
 
   headers.forEach((header, index) => {
     object[header] = csvjsonValue(
       valueAt(row, index),
-      args,
+      columnOptions(args, textColumns, index),
       columnTypes[index],
       index >= row.length,
     );
@@ -56,18 +60,24 @@ export const rowToObject = (
  * @param {readonly string[]} headers - Headers that determine result width.
  * @param {readonly string[][]} rows - Data rows inspected for inference.
  * @param {CsvjsonArgs} args - Inference and locale options.
+ * @param {ReadonlySet<number>} textColumns - Columns to keep as text.
  * @returns {ColumnType[]} One conversion category per header.
  */
 export const inferColumnTypes = (
   headers: readonly string[],
   rows: readonly string[][],
   args: CsvjsonArgs,
+  textColumns?: ReadonlySet<number>,
 ): ColumnType[] => {
   if (args.noInference) {
     return headers.map(() => 'text');
   }
 
-  return inferTypedColumnTypes(rows, headers.length, commonInferenceOptions(args));
+  return inferTypedColumnTypes(rows, headers.length, {
+    ...commonInferenceOptions(args),
+    textColumns,
+    integers: args.integers,
+  });
 };
 
 const csvjsonValue = (
@@ -166,16 +176,16 @@ export const valueKeyString = (value: CsvjsonValue | undefined): string => {
   return String(value);
 };
 
-const numberTokenJson = (value: string, args?: CsvjsonArgs): string => {
-  const numberValue = parseTypedNumber(value, args) as number;
-  return jsonFloatText(numberValue);
+const numberTokenJson = (value: string, args: CsvjsonArgs): string => {
+  const wholeNumber = args.integers ? wholeNumberText(value, args) : undefined;
+  return wholeNumber ?? jsonFloatText(parseTypedNumber(value, args) as number);
 };
 
 const numberTokenKey = (value: string, args?: Pick<CsvjsonArgs, 'locale'>): string => {
   const normalized = normalizeNumberText(value, args?.locale);
   const match = /^([+-]?)(\d*|\d*\.\d+)(?:[eE]([+-]?\d+))?$/.exec(normalized);
   if (!match) {
-    return numberTokenJson(value);
+    return String(parseTypedNumber(value));
   }
 
   const sign = match[1] === '-' ? '-' : '';

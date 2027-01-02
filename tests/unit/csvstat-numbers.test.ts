@@ -56,7 +56,7 @@ describe('csvstat numeric helpers', () => {
     expect(standardDeviation(['1', '1'], {})).toBe(0);
     expect(standardDeviation(['-1', '-2'], {})).toBeCloseTo(Math.SQRT1_2);
     expect(standardDeviation(['1e2', '2e2'], {})).toBeCloseTo(Math.SQRT1_2 * 100);
-    expect(standardDeviation(['1_000', '2_000'], {})).toBeCloseTo(Math.SQRT1_2 * 1000);
+    expect(standardDeviation(['1_000', '2_000'], {})).toBeUndefined();
     expect(standardDeviation(['$1', '$2'], {})).toBeCloseTo(Math.SQRT1_2);
     expect(standardDeviation(['1e-101', '2e-101'], {})).toBeCloseTo(Math.SQRT1_2 * 1e-101);
     expect(standardDeviation(['1e101', '2e101'], {})).toBeCloseTo(Math.SQRT1_2 * 1e101);
@@ -113,7 +113,7 @@ describe('csvstat numeric helpers', () => {
     const finite = rawNumber(1.5);
     const infinite = rawNumber(Number.POSITIVE_INFINITY);
     expect(finite).toEqual({ __rawJson: '1.5' });
-    expect(infinite).toEqual({ __rawJson: 'Infinity' });
+    expect(infinite).toEqual({ __rawJson: 'null' });
     expect(isRawJson(finite)).toBe(true);
     expect(isRawJson(null)).toBe(false);
     expect(isRawJson({ value: 1 })).toBe(false);

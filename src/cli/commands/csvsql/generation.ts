@@ -2,8 +2,10 @@ import { basename } from 'node:path';
 
 import { sqlReservedIdentifiers } from '@adapters/sql/reserved-identifiers';
 import { type CsvsqlArgs } from '@cli/commands/csvsql-args';
+import { usageTextForCommand } from '@cli/help';
 import { commonInferenceOptions, commonNullOptions } from '@cli/options';
 import { type CliResult } from '@cli/run';
+import { columnOptions } from '@cli/text-columns';
 import type { SqlColumnType } from '@csv-types/csvsql';
 import { isNullLike } from '@helpers/nulls';
 import {
@@ -76,28 +78,8 @@ export const csvsqlArgError = (message: string): CliResult => {
   return {
     exitCode: 2,
     stdout: '',
-    stderr: `${csvsqlUsage()}\ncsvsql: error: ${message}\n`,
+    stderr: `${usageTextForCommand('simple-csv-sql')}\nsimple-csv-sql: error: ${message}\n`,
   };
-};
-
-const csvsqlUsage = (): string => {
-  return `usage: csvsql [-h] [-d DELIMITER] [-t] [-q QUOTECHAR] [-u {0,1,2,3,4,5}] [-b]
-              [-p ESCAPECHAR] [-z FIELD_SIZE_LIMIT] [-e ENCODING] [-L LOCALE]
-              [-S] [--blanks] [--null-value NULL_VALUES [NULL_VALUES ...]]
-              [--date-format DATE_FORMAT] [--datetime-format DATETIME_FORMAT]
-              [--no-leading-zeroes] [-H] [-K SKIP_LINES] [-v] [-l] [--add-bom]
-              [--zero] [-V] [-i {mssql,mysql,oracle,postgresql,sqlite}]
-              [--db CONNECTION_STRING]
-              [--engine-option ENGINE_OPTION ENGINE_OPTION] [--query QUERIES]
-              [--insert] [--prefix PREFIX] [--before-insert BEFORE_INSERT]
-              [--after-insert AFTER_INSERT] [--sql-delimiter SQL_DELIMITER]
-              [--tables TABLE_NAMES] [--no-constraints]
-              [--unique-constraint UNIQUE_CONSTRAINT] [--no-create]
-              [--create-if-not-exists] [--overwrite] [--db-schema DB_SCHEMA]
-              [-y SNIFF_LIMIT] [-I] [--chunk-size CHUNK_SIZE]
-              [--min-col-len MIN_COL_LEN]
-              [--col-len-multiplier COL_LEN_MULTIPLIER]
-              [FILE ...]`;
 };
 
 /**
@@ -106,8 +88,8 @@ const csvsqlUsage = (): string => {
  * @returns {string} Usage text and validation message.
  */
 export const csvsqlInsertWithoutDbError = (): string => {
-  return `${csvsqlUsage()}
-csvsql: error: The --insert option is only valid when either --db or --query is specified.`;
+  return `${usageTextForCommand('simple-csv-sql')}
+simple-csv-sql: error: The --insert option is only valid when either --db or --query is specified.`;
 };
 
 /**
@@ -136,6 +118,7 @@ export const defaultTableName = (path: string | undefined): string => {
  * @param {CsvsqlArgs} args - Dialect and constraint options.
  * @param {readonly SqlColumnType[]} columnTypes - Resolved SQL type per column.
  * @param {ReadonlyMap<number, number>} decimalScales - Schema-defined decimal scales by index.
+ * @param {ReadonlySet<number>} textColumns - Columns whose cells stay exact text.
  * @returns {string} Complete CREATE TABLE statement.
  */
 export const createTableStatement = (
@@ -145,6 +128,7 @@ export const createTableStatement = (
   args: CsvsqlArgs,
   columnTypes: readonly SqlColumnType[],
   decimalScales: ReadonlyMap<number, number> = new Map(),
+  textColumns?: ReadonlySet<number>,
 ): string => {
   validateUniqueConstraintColumns(name, headers, args);
   validateDialectCompileConstraints(name, headers, columnTypes, args);
@@ -152,11 +136,12 @@ export const createTableStatement = (
     const values = rows.flatMap((row) => (index in row ? [row[index]] : []));
     const hasMissing = rows.some((row) => !(index in row));
     const columnType = columnTypes[index];
+    const nullOptions = commonNullOptions(columnOptions(args, textColumns, index));
     const notNull =
       !args.noConstraints &&
       columnType !== 'datetime' &&
       !hasMissing &&
-      values.every((value) => !isNullLike(value, commonNullOptions(args)));
+      values.every((value) => !isNullLike(value, nullOptions));
     const nullability = notNull
       ? ' NOT NULL'
       : mysqlTimestampNullability(columnType, args) || mssqlNullability(args);
@@ -269,7 +254,7 @@ const sqlType = (
   values: readonly string[],
   decimalSchemaScale?: number,
 ): string => {
-  if (type === 'integer') return args.dialect === 'sqlite' ? 'INTEGER' : 'BIGINT';
+  if (type === 'integer') return sqlIntegerType(args);
   if (type === 'decimal')
     return args.dialect === 'sqlite' ? 'TEXT' : `DECIMAL(38, ${decimalSchemaScale ?? 0})`;
   if (type === 'number') return sqlNumberType(args, values);
@@ -300,6 +285,11 @@ const sqlTimedeltaType = (args: CsvsqlArgs): string => {
 const sqlDatetimeType = (args: CsvsqlArgs): string => {
   if (args.dialect === 'mssql') return 'DATETIME';
   return args.dialect === 'postgresql' ? 'TIMESTAMP WITHOUT TIME ZONE' : 'TIMESTAMP';
+};
+
+const sqlIntegerType = (args: CsvsqlArgs): string => {
+  if (args.dialect === 'sqlite') return 'INTEGER';
+  return args.dialect === 'oracle' ? 'NUMBER(19)' : 'BIGINT';
 };
 
 const sqlTextType = (args: CsvsqlArgs, values: readonly string[]): string => {

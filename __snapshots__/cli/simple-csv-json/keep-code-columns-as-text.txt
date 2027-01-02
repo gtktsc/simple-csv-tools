@@ -1,0 +1,12 @@
+$ simple-csv-json --text-columns 'id,code'
+stdin:
+id,code,qty,price
+007,NA,1,"1,000"
+012,PL,2,2.5
+
+exit code: 0
+stdout:
+[{"id": "007", "code": "NA", "qty": 1.0, "price": 1000.0}, {"id": "012", "code": "PL", "qty": 2.0, "price": 2.5}]
+
+stderr:
+<empty>

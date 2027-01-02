@@ -8,7 +8,9 @@ import { CliError, formatCliError, RequiredHeaderError, withCliErrorStdout } fro
 import { readCommandInput } from '@cli/input';
 import { commonDialect } from '@cli/options';
 import type { CliContext, CliResult } from '@cli/run';
-import { resolveColumnIds } from '@services/columns';
+import { columnOptions, requireTextColumns, resolveTextColumns } from '@cli/text-columns';
+import { usageError } from '@cli/usage-error';
+import { ColumnIdentifierError, resolveColumnIds } from '@services/columns';
 import {
   formatTypedCsvRows,
   inferTypedColumnTypes,
@@ -37,7 +39,6 @@ export const csvsort = async (argv: string[], context: CliContext): Promise<CliR
   const input = await readCommandInput(inputFile, context, args.encoding);
   const inputOptions = {
     ...args,
-    sniffBeforeSkipLines: isStdin(inputFile) && Boolean(args.skipLines),
     stdinTextMode: isStdin(inputFile),
   };
   const table = parseCsv(input, commonDialect(inputOptions));
@@ -55,21 +56,33 @@ export const csvsort = async (argv: string[], context: CliContext): Promise<CliR
       defaultHeaders: table.defaultHeaders,
       tupleColumnNames: true,
     });
+    const descendingIds = descendingColumnIds(headers, ids, args);
+    requireTextColumns(args, [headers]);
+    const inferenceOptions = {
+      ...csvsortInferenceOptions(args),
+      textColumns: resolveTextColumns(args, headers),
+    };
     const columnTypes = args.noInference
       ? headers.map(() => 'text' as const)
-      : inferTypedColumnTypes(table.rows, headers.length, csvsortInferenceOptions(args));
+      : inferTypedColumnTypes(table.rows, headers.length, inferenceOptions);
+    const sortColumns = ids.map((id) => ({
+      id,
+      type: columnTypes[id],
+      args: columnOptions(args, inferenceOptions.textColumns, id),
+      descending: descendingIds.has(id),
+    }));
     const sorted = table.rows
       .map((row, index) => ({ row, index }))
       .sort((left, right) =>
         stableCsvsortResult(
-          compareRows(left.row, right.row, ids, args, columnTypes),
+          compareRows(left.row, right.row, sortColumns),
           left.index,
           right.index,
           args.reverse,
         ),
       )
       .map(({ row }) => row);
-    const formattedRows = formatTypedCsvRows(sorted, columnTypes, csvsortInferenceOptions(args));
+    const formattedRows = formatTypedCsvRows(sorted, columnTypes, inferenceOptions);
     const outputHeaders = args.linenumbers ? ['line_number', ...headers] : headers;
     const outputRows = args.linenumbers
       ? formattedRows.map((row, index) => [String(index + 1), ...row])
@@ -88,7 +101,27 @@ export const csvsort = async (argv: string[], context: CliContext): Promise<CliR
   }
 };
 
+const descendingColumnIds = (
+  headers: string[],
+  sortIds: readonly number[],
+  args: CsvsortArgs,
+): ReadonlySet<number> => {
+  if (!args.descending) return new Set();
+  const ids = resolveColumnIds(headers, args.descending, { zero: args.zero });
+  const unsorted = ids.find((id) => !sortIds.includes(id));
+  if (unsorted !== undefined)
+    throw new ColumnIdentifierError(
+      `Column '${headers[unsorted]}' is in --descending but not in --columns.`,
+    );
+  return new Set(ids);
+};
+
 const validateCsvsortHeaders = (args: CsvsortArgs): void => {
+  if (args.descending && args.reverse)
+    throw usageError(
+      'simple-csv-sort',
+      `argument --descending: not allowed with argument -r/--reverse`,
+    );
   if (args.names && args.noHeaderRow) {
     throw withCliErrorStdout(
       new RequiredHeaderError('You cannot use --no-header-row with the -n or --names options.'),

@@ -100,6 +100,7 @@ describe('guessFormat', () => {
   it('maps JavaScript extensions to JSON without guessing explicit-only JSON formats', () => {
     expect(guessFormat('records.js')).toBe('json');
     expect(guessFormat('layout.fixed')).toBe('fixed');
+    expect(guessFormat('Budget.ODS')).toBe('ods');
     expect(guessFormat('records.geojson')).toBeUndefined();
     expect(guessFormat('records.ndjson')).toBeUndefined();
   });

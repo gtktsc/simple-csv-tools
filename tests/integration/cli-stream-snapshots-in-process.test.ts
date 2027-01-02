@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { csvcleanStream } from '@cli/commands/csvclean';
 import { csvcutStream } from '@cli/commands/csvcut';
+import { csvdedupeStream } from '@cli/commands/csvdedupe';
 import { csvformatStream } from '@cli/commands/csvformat';
 import { csvgrepStream } from '@cli/commands/csvgrep';
 import { csvjsonStream } from '@cli/commands/csvjson';
@@ -26,6 +27,7 @@ import { repoRoot } from '../helpers/run-command.js';
 const handlers = new Map<CliCommand, StreamingCommandHandler>([
   ['simple-csv-clean', csvcleanStream],
   ['simple-csv-cut', csvcutStream],
+  ['simple-csv-dedupe', csvdedupeStream],
   ['simple-csv-format', csvformatStream],
   ['simple-csv-grep', csvgrepStream],
   ['simple-csv-in2csv', in2csvStream],

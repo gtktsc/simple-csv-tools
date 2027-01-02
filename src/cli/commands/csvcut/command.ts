@@ -15,7 +15,12 @@ import { parseCsvRecordStream } from '@services/parsing/csv-stream';
 import { streamSafeEncoding } from '@services/streaming';
 
 import { parseCsvcutArgs } from './arguments.js';
-import { csvcutOutputRow, csvcutSelectedColumns, csvcutStdout } from './projection.js';
+import {
+  csvcutOutputHeaders,
+  csvcutRowProjector,
+  csvcutSelectedColumns,
+  csvcutStdout,
+} from './projection.js';
 
 type CsvcutArgs = Awaited<ReturnType<typeof parseCsvcutArgs>>;
 
@@ -175,28 +180,17 @@ async function* csvcutStreamOutput(
     }
 
     const selected = csvcutSelectedColumns(headers, args);
+    const outputHeaders = csvcutOutputHeaders(headers, selected, args);
+    const projector = csvcutRowProjector(selected, args);
     async function* outputRecords(): AsyncIterable<string[]> {
-      yield csvcutOutputRow(headers, selected, args, 0, true);
-      let rowNumber = 1;
-      if (args.noHeaderRow && !first.done) {
-        const row = csvcutOutputRow(first.value, selected, args, rowNumber, false);
-        const data = args.linenumbers ? row.slice(1) : row;
-        if (!args.deleteEmptyRows || data.some((value) => value.length > 0)) {
-          yield row;
-          rowNumber += 1;
-        }
-      }
-      for (;;) {
-        const next = await iterator.next();
-        if (next.done) {
-          break;
-        }
-        const row = csvcutOutputRow(next.value, selected, args, rowNumber, false);
-        const data = args.linenumbers ? row.slice(1) : row;
-        if (!args.deleteEmptyRows || data.some((value) => value.length > 0)) {
-          yield row;
-          rowNumber += 1;
-        }
+      yield outputHeaders;
+      let next = args.noHeaderRow ? first : undefined;
+      while (!projector.finished()) {
+        next ??= await iterator.next();
+        if (next.done) return;
+        const row = projector.project(next.value);
+        if (row) yield row;
+        next = undefined;
       }
     }
 

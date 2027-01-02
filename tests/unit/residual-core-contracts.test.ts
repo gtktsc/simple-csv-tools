@@ -7,7 +7,7 @@ import { parseWorksheetRows } from '@adapters/xlsx/worksheet';
 import { requiredCapture } from '@adapters/xlsx/xml';
 import { normalizeIn2csvHeaders } from '@cli/commands/in2csv/dispatch';
 import { cliCommandSlug } from '@constants/commands';
-import { parseCsvObjects } from '@services/csv';
+import { parseCsvObjects } from '@services/csv-objects';
 import { normalizeTimezone } from '@services/inference/typed-date-utils';
 import { integerFromFloat, timeDeltaFloatMicroseconds } from '@services/inference/typed-duration';
 
@@ -69,7 +69,7 @@ describe('residual core contracts', () => {
   });
 
   it('rejects extra object cells with source line context', () => {
-    expect(() => parseCsvObjects('a\n1,2\n')).toThrow('row 1 contains 2 cells for 1 headers');
+    expect(() => parseCsvObjects('a\n1,2\n')).toThrow('line 2 contains 2 cells for 1 headers');
   });
 
   it('keeps empty converted inputs empty', () => {

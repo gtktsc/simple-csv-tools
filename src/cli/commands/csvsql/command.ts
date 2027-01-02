@@ -26,7 +26,7 @@ import {
   recordSummary,
   requiredManifestValue,
 } from '@cli/commands/csvsql/schema';
-import { type CsvsqlArgs, parseCsvsqlArgs } from '@cli/commands/csvsql-args';
+import { type CsvsqlArgs, parseCsvsqlArgs, rejectColumnTyping } from '@cli/commands/csvsql-args';
 import { runCsvsqlScript, runCsvsqlStreamingQuery } from '@cli/commands/csvsql-script';
 import { normalizeTypedHeaders, validateTypedRows } from '@cli/commands/helpers';
 import { CliError } from '@cli/errors';
@@ -44,8 +44,11 @@ import {
 } from '@cli/run';
 import { parseSchemaCommandOptions, type SchemaCommandOptions } from '@cli/schema-options';
 import { parseSqlWorkflowOptions } from '@cli/sql-workflow-options';
+import { columnOptions, requireTextColumns, resolveTextColumns } from '@cli/text-columns';
 import type { QueryTable, SchemaSqlState, SqlColumnType } from '@csv-types/csvsql';
+import { isNullLike } from '@helpers/nulls';
 import { inferTypedColumnTypes } from '@services/inference/typed';
+import { int64Text } from '@services/inference/whole-numbers';
 import { readInputManifest } from '@services/input-manifest';
 import { csvSniffWarning, parseCsv, valueAt } from '@services/parsing/csv';
 
@@ -69,6 +72,8 @@ export const csvsql = async (argv: string[], context: CliContext): Promise<CliRe
     workflow.queryFile || schemaOptions.active || manifestOptions.active
       ? await parseCsvsqlArgs(workflow.argv)
       : undefined;
+  if (parsedWorkflowArgs && (schemaOptions.active || manifestOptions.active))
+    rejectColumnTyping(parsedWorkflowArgs);
   if (
     parsedWorkflowArgs &&
     shouldUseStreamingQuery(workflow, schemaOptions, manifestOptions, parsedWorkflowArgs)
@@ -137,6 +142,7 @@ export const csvsqlStream = (argv: string[], context: CliContext): CliStreamResu
       if (workflow.script)
         return runCsvsqlScript(workflow, schemaOptions, manifestOptions, context);
       const args = await parseCsvsqlArgs(workflow.argv);
+      if (schemaOptions.active || manifestOptions.active) rejectColumnTyping(args);
       if (shouldUseStreamingQuery(workflow, schemaOptions, manifestOptions, args)) {
         return runCsvsqlStreamingQuery(workflow, schemaOptions, manifestOptions, context);
       }
@@ -326,6 +332,7 @@ const materializeCsvsqlTables = async (
   const materializedTableNames: string[] = [];
   const statements: string[] = [];
   const queryTables: QueryTable[] = [];
+  const tableHeaders: string[][] = [];
   let stderr = '';
   for (const [index, path] of paths.entries()) {
     const table = await materializeCsvsqlTable(
@@ -338,11 +345,13 @@ const materializeCsvsqlTables = async (
       manifestInput,
     );
     stderr += table.stderr;
+    tableHeaders.push(table.headers);
     if (!table.queryTable) continue;
     materializedTableNames.push(table.queryTable.name);
     queryTables.push(table.queryTable);
     statements.push(...table.statements);
   }
+  requireTextColumns(args, tableHeaders);
   return { materializedTableNames, statements, queryTables, stderr };
 };
 
@@ -354,32 +363,36 @@ const materializeCsvsqlTable = async (
   context: CliContext,
   schemaState: SchemaSqlState | undefined,
   manifestInput: SqlManifestInput | undefined,
-): Promise<{ stderr: string; queryTable?: QueryTable; statements: string[] }> => {
+): Promise<{
+  stderr: string;
+  headers: string[];
+  queryTable?: QueryTable;
+  statements: string[];
+}> => {
   const input = manifestInput?.input ?? (await readCommandInput(path, context, args.encoding));
   const inputOptions = {
     ...args,
-    sniffBeforeSkipLines: (!path || path === '-') && Boolean(args.skipLines),
     stdinTextMode: !path || path === '-',
   };
   const warning = manifestInput?.stderr ?? csvSniffWarning(input, inputOptions);
   const table = manifestInput?.table ?? parseCsv(input, commonDialect(inputOptions));
   if (!schemaState) validateTypedRows(table.headers, table.rows);
   const normalized = normalizeTypedHeaders(table.headers, context.cwd);
+  const source = { stderr: `${warning}${normalized.stderr}`, headers: normalized.headers };
   let normalizedTable = { ...table, headers: normalized.headers };
-  if (normalizedTable.headers.length === 0)
-    return { stderr: `${warning}${normalized.stderr}`, statements: [] };
+  if (normalizedTable.headers.length === 0) return { ...source, statements: [] };
   const typed = await resolveCsvsqlTableTypes(normalizedTable, path, args, schemaState);
   normalizedTable = typed.table;
-  if (normalizedTable.rows.length === 0 && !schemaState)
-    return { stderr: `${warning}${normalized.stderr}`, statements: [] };
+  if (normalizedTable.rows.length === 0 && !schemaState) return { ...source, statements: [] };
   const queryTable = {
     name,
     table: normalizedTable,
     columnTypes: typed.columnTypes,
     decimalScales: typed.decimalScales,
+    textColumns: typed.textColumns,
   };
   return {
-    stderr: `${warning}${normalized.stderr}`,
+    ...source,
     queryTable,
     statements: csvsqlTableStatements(queryTable, args, ddlArgs),
   };
@@ -394,12 +407,49 @@ const resolveCsvsqlTableTypes = async (
   table: QueryTable['table'];
   columnTypes: SqlColumnType[];
   decimalScales: Map<number, number>;
+  textColumns?: ReadonlySet<number>;
 }> => {
   if (state) return applySchemaToSqlTable(table, path, args, state);
+  const textColumns = resolveTextColumns(args, table.headers);
   const columnTypes = args.noInference
     ? table.headers.map(() => 'text' as const)
-    : inferTypedColumnTypes(table.rows, table.headers.length, commonInferenceOptions(args));
-  return { table, columnTypes, decimalScales: new Map() };
+    : inferTypedColumnTypes(table.rows, table.headers.length, {
+        ...commonInferenceOptions(args),
+        textColumns,
+        integers: args.integers,
+      });
+  return {
+    ...(args.integers ? withIntegerColumns(table, columnTypes, args) : { table, columnTypes }),
+    decimalScales: new Map(),
+    textColumns,
+  };
+};
+
+const withIntegerColumns = (
+  table: QueryTable['table'],
+  columnTypes: readonly SqlColumnType[],
+  args: CsvsqlArgs,
+): Pick<QueryTable, 'table' | 'columnTypes'> => {
+  const options = commonInferenceOptions(args);
+  const integerText = (value: string): string | undefined =>
+    isNullLike(value, options) ? value : int64Text(value, options);
+  const types = columnTypes.map((type, index) =>
+    type === 'number' &&
+    table.rows.every((row) => !(index in row) || integerText(row[index]) !== undefined)
+      ? 'integer'
+      : type,
+  );
+  return {
+    table: {
+      ...table,
+      rows: table.rows.map((row) =>
+        row.map((value, index) =>
+          types[index] === 'integer' ? (integerText(value) ?? value) : value,
+        ),
+      ),
+    },
+    columnTypes: types,
+  };
 };
 
 const csvsqlTableStatements = (
@@ -417,6 +467,7 @@ const csvsqlTableStatements = (
         ddlArgs,
         table.columnTypes,
         table.decimalScales,
+        table.textColumns,
       ),
     );
   if (args.insert)
@@ -431,4 +482,4 @@ const csvsqlInsertStatement = (
   args: CsvsqlArgs,
   ddlArgs: CsvsqlArgs,
 ): string =>
-  `${insertVerb(args)} INTO ${qualifiedTableName(table.name, ddlArgs)} (${table.table.headers.map((header) => quoteIdent(header, ddlArgs)).join(', ')}) VALUES (${table.table.headers.map((_, column) => sqlValue(valueAt(row, column), ddlArgs, table.columnTypes[column], !(column in row))).join(', ')});`;
+  `${insertVerb(args)} INTO ${qualifiedTableName(table.name, ddlArgs)} (${table.table.headers.map((header) => quoteIdent(header, ddlArgs)).join(', ')}) VALUES (${table.table.headers.map((_, column) => sqlValue(valueAt(row, column), columnOptions(ddlArgs, table.textColumns, column), table.columnTypes[column], !(column in row))).join(', ')});`;

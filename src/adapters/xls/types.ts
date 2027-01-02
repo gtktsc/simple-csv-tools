@@ -6,14 +6,25 @@ export type XlsSheet = {
   datetimeCells?: boolean[][];
 } & XlsxSheet;
 
-/** Parsed legacy Excel workbook and xlrd-compatible warnings. */
+/** Parsed legacy Excel workbook and its reader warnings. */
 export type XlsWorkbook = {
   /** Worksheets in workbook order. */
   sheets: XlsSheet[];
   /** Zero-based active worksheet when the workbook declares one. */
   activeSheetIndex?: number;
-  /** Warnings emitted while reading worksheet tables. */
+  /** Diagnostic lines for stderr, or empty text. */
+  warnings: string;
+  /**
+   * Same text as `warnings`.
+   * @deprecated Use `warnings`.
+   */
   tableWarnings: string;
-  /** Warnings emitted while reading workbook names. */
+  /**
+   * Always empty.
+   * @deprecated Use `warnings`.
+   */
   namesWarnings: string;
 };
+
+/** Workbook before the fields of version 1.0 are added. */
+export type ParsedXlsWorkbook = Omit<XlsWorkbook, 'tableWarnings' | 'namesWarnings'>;

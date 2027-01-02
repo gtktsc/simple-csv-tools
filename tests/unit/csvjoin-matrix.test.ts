@@ -54,8 +54,9 @@ describe('csvjoin validation and header contracts', () => {
     const result = await csvjoin(paths, context());
 
     expect(result.stdout).toBe('a,a2,a2_2\nTrue,left,right\n');
-    expect(result.stderr).toContain('DuplicateColumnWarning');
-    expect(result.stderr).toContain('renamed to "a2_2"');
+    expect(result.stderr).toContain(
+      'column name "a2" is repeated; the later one is renamed to "a2_2"',
+    );
   });
 
   it('pads either side of sequential joins', async () => {

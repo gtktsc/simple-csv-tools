@@ -20,7 +20,9 @@ import { CliError, formatCliError } from '@cli/errors';
 import { readCommandInput, readCsvInputStream, resolveInputEncoding } from '@cli/input';
 import { addCommonOptions, commonDialect } from '@cli/options';
 import type { CliContext, CliResult, CliStreamResult } from '@cli/run';
+import { requireTextColumns, resolveTextColumns } from '@cli/text-columns';
 import type { ColumnType, CsvjsonArgs, JsonObject } from '@csv-types/csvjson';
+import { makeDefaultHeaders } from '@helpers/default-headers';
 import { validateTypedLocale } from '@services/inference/typed';
 import { csvSniffWarning, parseCsv } from '@services/parsing/csv';
 import { parseCsvRecordStream } from '@services/parsing/csv-stream';
@@ -59,8 +61,12 @@ export const csvjson = async (argv: string[], context: CliContext): Promise<CliR
 
   try {
     validateTypedRows(headers, table.rows);
-    const columnTypes = inferColumnTypes(headers, table.rows, args);
-    const objects = table.rows.map((row) => rowToObject(headers, row, args, columnTypes));
+    requireTextColumns(args, [headers]);
+    const textColumns = resolveTextColumns(args, headers);
+    const columnTypes = inferColumnTypes(headers, table.rows, args, textColumns);
+    const objects = table.rows.map((row) =>
+      rowToObject(headers, row, args, columnTypes, textColumns),
+    );
     return renderCsvjson(objects, args, table.headers, headers, columnTypes, tableStderr);
   } catch (error) {
     return {
@@ -73,7 +79,7 @@ export const csvjson = async (argv: string[], context: CliContext): Promise<CliR
 
 const csvjsonInputOptions = (args: CsvjsonArgs, inputFile: string | undefined): CsvjsonArgs => {
   const stdin = inputFile === undefined || inputFile === '-';
-  return { ...args, sniffBeforeSkipLines: stdin && Boolean(args.skipLines), stdinTextMode: stdin };
+  return { ...args, stdinTextMode: stdin };
 };
 
 const renderCsvjson = (
@@ -84,7 +90,7 @@ const renderCsvjson = (
   columnTypes: readonly ColumnType[],
   stderr: string,
 ): CliResult => {
-  if (args.lat && args.lon) return geoJsonResult(objects, args, headers, columnTypes, stderr);
+  if (args.lat && args.lon) return geoJsonResult(objects, args, headers, stderr);
   if (args.stream) return csvjsonStreamResult(objects, args, stderr);
   if (args.key) return keyedCsvjsonResult(objects, args.key, sourceHeaders, args, stderr);
   return jsonResult(objects, args, stderr);
@@ -246,14 +252,16 @@ async function* csvjsonStreamOutput(
   const iterator = records[Symbol.asyncIterator]();
   try {
     const first = await iterator.next();
-    if (first.done) {
-      throw new Error('StopIteration: ');
+    if (first.done) return;
+    const headers = args.noHeaderRow ? makeDefaultHeaders(first.value.length) : first.value;
+    requireTextColumns(args, [headers]);
+    if (args.noHeaderRow) {
+      yield `${jsonStringify(rawRowToObject(headers, first.value))}\n`;
     }
-    const headers = first.value;
     for (;;) {
       const next = await iterator.next();
       if (next.done) break;
-      yield `${jsonStringify(rawRowToObject(headers, next.value), args.indent)}\n`;
+      yield `${jsonStringify(rawRowToObject(headers, next.value))}\n`;
     }
   } finally {
     await iterator.return?.().catch(() => undefined);
@@ -271,9 +279,4 @@ async function* csvjsonStreamError(
 }
 
 export { canStreamCsvjson } from './validation.js';
-export {
-  GEOJSON_TIMEDELTA_MARKER,
-  rawJsonValues,
-  geoJsonTimeDeltaValues,
-  orderedJsonObjects,
-} from './values.js';
+export { rawJsonValues, orderedJsonObjects } from './values.js';

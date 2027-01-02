@@ -53,10 +53,10 @@ describe('csvjson raw quoting modes', () => {
     );
   });
 
-  it('reports empty raw input as StopIteration and preserves a requested BOM', async () => {
+  it('returns no records for empty input and keeps a requested BOM', async () => {
     const result = await runCommand(csvjson, rawArgs(4, '--add-bom'), { stdin: '' });
 
-    expect(result).toEqual({ exitCode: 1, stdout: '\uFEFF', stderr: 'StopIteration: \n' });
+    expect(result).toEqual({ exitCode: 0, stdout: '\uFEFF', stderr: '' });
   });
 });
 
@@ -66,7 +66,7 @@ describe('csvjson raw GeoJSON', () => {
       csvjson,
       rawArgs(2, '--lat', 'lat', '--lon', 'lon', '--key', 'id'),
       {
-        stdin: '"id","lat","lon","name"\n1,52.2,21.0,"Warsaw"\n2,0,4,"Zero"\n',
+        stdin: '"id","lat","lon","name"\n1,52.2,21.0,"Warsaw"\n2,,4,"Nowhere"\n',
       },
     );
 

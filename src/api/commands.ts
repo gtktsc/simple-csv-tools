@@ -1,5 +1,7 @@
 export { csvclean, csvcleanStream } from '@cli/commands/csvclean';
 export { csvcut, csvcutStream } from '@cli/commands/csvcut';
+export { csvdedupe, csvdedupeStream } from '@cli/commands/csvdedupe';
+export { csvdiff } from '@cli/commands/csvdiff';
 export { csvformat, csvformatStream } from '@cli/commands/csvformat';
 export { csvgrep, csvgrepStream } from '@cli/commands/csvgrep';
 export { csvjoin } from '@cli/commands/csvjoin';

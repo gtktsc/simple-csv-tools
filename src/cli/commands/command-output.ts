@@ -1,6 +1,6 @@
-import { helpersSourcePath } from '@cli/commands/argparse-core';
 import type { PositionalArgs } from '@csv-types/cli';
 import { makeDefaultHeaders } from '@helpers/default-headers';
+import { duplicateColumnWarning, unnamedColumnWarning } from '@helpers/warnings';
 
 /**
  * Reads the first positional input filename from parsed command arguments.
@@ -70,9 +70,7 @@ export const normalizeTypedHeaders = (
   for (const [index, header] of headers.entries()) {
     const base = header === '' ? defaults[index] : header;
     if (header === '') {
-      stderr += `${helpersSourcePath}:272: UnnamedColumnWarning: Column ${index} has no name. Using "${base}".
-  warn_unnamed_column(i, new_value)
-`;
+      stderr += unnamedColumnWarning(index + 1, base);
     }
 
     let name = base;
@@ -82,9 +80,7 @@ export const normalizeTypedHeaders = (
       occurrence += 1;
     }
     if (name !== base) {
-      stderr += `${helpersSourcePath}:288: DuplicateColumnWarning: Column name "${base}" already exists in Table. Column will be renamed to "${name}".
-  warn_duplicate_column(new_value, final_value)
-`;
+      stderr += duplicateColumnWarning(base, name);
     }
     used.add(name);
     normalized.push(name);

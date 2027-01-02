@@ -1,4 +1,5 @@
 import { positionalFile } from '@cli/commands/helpers';
+import { usageTextForCommand } from '@cli/help';
 import { readCommandInput } from '@cli/input';
 import { commonDialect } from '@cli/options';
 import type { CliContext, CliResult } from '@cli/run';
@@ -41,21 +42,7 @@ export const csvclean = async (argv: string[], context: CliContext): Promise<Cli
     lineNumbers: csvDataLineNumbers(input, dialect, table.rows.length),
   });
   const headers = checker.columnNames;
-  const outputRows: Array<Array<string | null>> = [];
-  try {
-    for (const row of checker.checkedRows()) outputRows.push(row);
-  } catch (error: unknown) {
-    if (error instanceof RangeError && error.message === 'list.remove(x): x not in list') {
-      return {
-        exitCode: 1,
-        stdout: stringifyCsv(withLineNumbers([headers, ...outputRows], args), {
-          addBom: args.addBom,
-        }),
-        stderr: 'ValueError: list.remove(x): x not in list\n',
-      };
-    }
-    throw error;
-  }
+  const outputRows = [...checker.checkedRows()];
 
   const errorLabel = csvcleanErrorLabel(args, inputFile);
   const errors: string[][] = [
@@ -114,15 +101,7 @@ const withLineNumbers = (
   ];
 };
 
-const usage =
-  (): string => `usage: simple-csv-clean [-h] [-d DELIMITER] [-t] [-q QUOTECHAR] [-u {0,1,2,3,4,5}]
-                [-b] [-p ESCAPECHAR] [-z FIELD_SIZE_LIMIT] [-e ENCODING] [-S]
-                [-H] [-K SKIP_LINES] [-v] [-l] [--add-bom] [--zero] [-V]
-                [--length-mismatch] [--empty-columns] [-a] [--omit-error-rows]
-                [--label LABEL] [--header-normalize-space] [--join-short-rows]
-                [--separator SEPARATOR] [--fill-short-rows]
-                [--fillvalue FILLVALUE]
-                [FILE]`;
+const usage = (): string => usageTextForCommand('simple-csv-clean');
 
 const noChecksError = (): string => `${usage()}
 simple-csv-clean: error: No checks or fixes were enabled. See available options with: simple-csv-clean --help`;

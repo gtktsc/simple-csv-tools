@@ -6,7 +6,8 @@ export const HELP_TEXT_SORT: Readonly<Record<string, string>> = {
                [--date-format DATE_FORMAT] [--datetime-format DATETIME_FORMAT]
                [--no-leading-zeroes] [-H] [-K SKIP_LINES] [-v] [-l]
                [--add-bom] [--zero] [-V] [-n] [-c COLUMNS] [-r] [-i]
-               [-y SNIFF_LIMIT] [-I]
+               [-y SNIFF_LIMIT] [-I] [--text-columns COLUMNS]
+               [--descending COLUMNS]
                [FILE]
 
 Sort CSV files. Like the Unix "sort" command, but for tabular data.
@@ -84,5 +85,12 @@ options:
   -I, --no-inference    Disable type inference (and --locale, --date-format,
                         --datetime-format, --no-leading-zeroes) when parsing
                         the input.
+  --text-columns COLUMNS
+                        Comma-separated list of columns (indices, names or
+                        ranges) whose cells stay exact text, so codes such as
+                        007 and NA are kept. May be repeated.
+  --descending COLUMNS  Comma-separated list of sort columns to order from
+                        highest to lowest. Empty cells stay last. Cannot be
+                        used with --reverse.
 `,
 };

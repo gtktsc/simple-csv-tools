@@ -3,18 +3,12 @@ import {
   collectCoordinatePairs,
   parseGeoJsonGeometry,
 } from '@cli/commands/csvjson/geometry';
-import { csvjsonPrimitive, jsonFloat, serializeGeoJson } from '@cli/commands/csvjson/serialization';
+import { csvjsonPrimitive, jsonFloat, jsonStringify } from '@cli/commands/csvjson/serialization';
 import { withCsvjsonBom } from '@cli/commands/csvjson/standard';
-import { geoJsonTimeDeltaValues, isRawJson } from '@cli/commands/csvjson/values';
+import { isRawJson } from '@cli/commands/csvjson/values';
 import { asErrorMessage } from '@cli/errors';
 import type { CliResult } from '@cli/run';
-import type {
-  ColumnType,
-  CsvjsonArgs,
-  CsvjsonValue,
-  GeoJsonTimeDelta,
-  JsonObject,
-} from '@csv-types/csvjson';
+import type { CsvjsonArgs, CsvjsonValue, JsonObject, RawJson } from '@csv-types/csvjson';
 import { isJsonObject, jsonGet } from '@helpers/json-values';
 import { stringRepr } from '@helpers/value-repr';
 import {
@@ -22,7 +16,6 @@ import {
   parseNumericFloat,
   parseNumericInteger,
 } from '@services/inference/number-format';
-import { parseTimeDeltaMicroseconds } from '@services/inference/typed';
 
 type GeoJsonSelectors = {
   lat?: string;
@@ -35,12 +28,9 @@ type GeoJsonSelectors = {
 /**
  * Converts inferred row objects to a GeoJSON feature collection or feature stream.
  *
- * Serialization failures retain the valid prefix produced before the unsupported value.
- *
  * @param {JsonObject[]} objects - Converted CSV rows.
  * @param {CsvjsonArgs} args - Geometry selectors and output options.
  * @param {readonly string[]} headers - Normalized column names.
- * @param {readonly ColumnType[]} columnTypes - Inferred category for every header.
  * @param {string} stderr - Diagnostics accumulated during input parsing.
  * @returns {CliResult} GeoJSON output, diagnostics, and exit status.
  */
@@ -48,28 +38,14 @@ export const geoJsonResult = (
   objects: JsonObject[],
   args: CsvjsonArgs,
   headers: readonly string[],
-  columnTypes: readonly ColumnType[],
   stderr = '',
 ): CliResult => {
   const selectors = resolveGeoJsonSelectors(args, headers);
-  const columnTypeByName = new Map(headers.map((header, index) => [header, columnTypes[index]]));
-
   if (args.stream) {
     let stdout = '';
     for (const object of objects) {
       try {
-        const serialized = serializeGeoJson(
-          geoJsonFeature(object, selectors, columnTypeByName),
-          args.indent,
-        );
-        if (serialized.kind === 'error') {
-          return {
-            exitCode: 1,
-            stdout: withCsvjsonBom(`${stdout}${serialized.partial}`, args),
-            stderr: `${stderr}${serialized.message}\n`,
-          };
-        }
-        stdout += `${serialized.text}\n`;
+        stdout += `${jsonStringify(geoJsonFeature(object, selectors))}\n`;
       } catch (error) {
         return {
           exitCode: 1,
@@ -86,7 +62,7 @@ export const geoJsonResult = (
     };
   }
 
-  const features = objects.map((object) => geoJsonFeature(object, selectors, columnTypeByName));
+  const features = objects.map((object) => geoJsonFeature(object, selectors));
 
   const collection: Record<string, unknown> = {
     type: 'FeatureCollection',
@@ -95,14 +71,13 @@ export const geoJsonResult = (
   if (!args.noBbox && args.bbox !== false && features.length === 0) {
     collection.bbox = [null, null, null, null];
   } else if (!args.noBbox && args.bbox !== false) {
-    const numericCoordinates = features.flatMap((feature) => {
-      if (feature.geometry === null || feature.geometry === undefined) {
-        throw new Error("TypeError: argument of type 'NoneType' is not a container or iterable");
-      }
-      return collectCoordinatePairs(
-        isJsonObject(feature.geometry) ? jsonGet(feature.geometry, 'coordinates') : undefined,
-      );
-    });
+    const numericCoordinates = features.flatMap(({ geometry }) =>
+      geometry === null
+        ? []
+        : collectCoordinatePairs(
+            isJsonObject(geometry) ? jsonGet(geometry, 'coordinates') : undefined,
+          ),
+    );
     collection.bbox = [
       bboxCoordinate(numericCoordinates, 0, 'min'),
       bboxCoordinate(numericCoordinates, 1, 'min'),
@@ -122,17 +97,9 @@ export const geoJsonResult = (
     };
   }
 
-  const serialized = serializeGeoJson(collection, args.indent);
-  if (serialized.kind === 'error') {
-    return {
-      exitCode: 1,
-      stdout: withCsvjsonBom(serialized.partial, args),
-      stderr: `${stderr}${serialized.message}\n`,
-    };
-  }
   return {
     exitCode: 0,
-    stdout: withCsvjsonBom(serialized.text, args),
+    stdout: withCsvjsonBom(jsonStringify(collection, args.indent), args),
     stderr,
   };
 };
@@ -140,20 +107,18 @@ export const geoJsonResult = (
 const geoJsonFeature = (
   object: JsonObject,
   selectors: GeoJsonSelectors,
-  columnTypeByName: ReadonlyMap<string, ColumnType>,
 ): Record<string, unknown> => {
   const properties = Object.fromEntries(
-    Object.entries(object)
-      .filter(
-        ([key, value]) =>
-          key !== selectors.lon &&
-          key !== selectors.lat &&
-          key !== selectors.key &&
-          key !== selectors.type &&
-          key !== selectors.geometry &&
-          geoJsonValueIsTruthy(value, columnTypeByName.get(key)),
-      )
-      .map(([key, value]) => [key, geoJsonPropertyValue(value, columnTypeByName.get(key))]),
+    Object.entries(object).filter(
+      ([key, value]) =>
+        key !== selectors.lon &&
+        key !== selectors.lat &&
+        key !== selectors.key &&
+        key !== selectors.type &&
+        key !== selectors.geometry &&
+        value !== null &&
+        value !== '',
+    ),
   );
 
   const feature: Record<string, unknown> = {
@@ -171,10 +136,10 @@ const geoJsonFeature = (
       ? object[key]
       : undefined;
   if (key && idValue !== null && idValue !== undefined) {
-    feature.id = geoJsonIdValue(idValue, columnTypeByName.get(key));
+    feature.id = geoJsonIdValue(idValue);
   }
 
-  feature.geometry = geoJsonGeometry(object, selectors, columnTypeByName);
+  feature.geometry = geoJsonGeometry(object, selectors);
 
   return feature;
 };
@@ -192,77 +157,12 @@ const resolveGeoJsonSelectors = (
   };
 };
 
-const geoJsonIdValue = (
-  value: Exclude<CsvjsonValue, null>,
-  columnType: ColumnType | undefined,
-): unknown => {
-  if (columnType === 'timedelta') {
-    return geoJsonTimeDelta(value as string);
-  }
-  if (isRawJson(value)) {
-    return value.__simpleCsvToolsRawJson === 'true' || value.__simpleCsvToolsRawJson === 'false'
-      ? value
-      : value.keyString;
-  }
-  return value;
-};
+/** An id stays text, such as `7`, because feature ids identify rows and are not measured. */
+const geoJsonIdValue = (value: Exclude<CsvjsonValue, null>): unknown =>
+  isRawJson(value) && !isRawBoolean(value) ? value.keyString : value;
 
-const geoJsonPropertyValue = (value: CsvjsonValue, columnType: ColumnType | undefined): unknown => {
-  if (columnType === 'timedelta') {
-    return geoJsonTimeDelta(value as string);
-  }
-  if (!isRawJson(value)) {
-    return value;
-  }
-  return value.__simpleCsvToolsRawJson === 'true' || value.__simpleCsvToolsRawJson === 'false'
-    ? value
-    : value.keyString;
-};
-
-const geoJsonTimeDelta = (value: string): GeoJsonTimeDelta => {
-  const timeDelta = {
-    __simpleCsvToolsGeoJsonTimeDelta: timeDeltaRepr(parseTimeDeltaMicroseconds(value) as bigint),
-  };
-  geoJsonTimeDeltaValues.add(timeDelta);
-  return timeDelta;
-};
-
-const timeDeltaRepr = (totalMicroseconds: bigint): string => {
-  const microsecondsPerSecond = 1_000_000n;
-  const microsecondsPerDay = 86_400n * microsecondsPerSecond;
-  let days = totalMicroseconds / microsecondsPerDay;
-  if (totalMicroseconds < 0n && totalMicroseconds % microsecondsPerDay !== 0n) {
-    days -= 1n;
-  }
-  let remainder = totalMicroseconds - days * microsecondsPerDay;
-  const wholeSeconds = remainder / microsecondsPerSecond;
-  remainder -= wholeSeconds * microsecondsPerSecond;
-  const parts: string[] = [];
-  if (days !== 0n) parts.push(`days=${days}`);
-  if (wholeSeconds !== 0n) parts.push(`seconds=${wholeSeconds}`);
-  if (remainder !== 0n) parts.push(`microseconds=${remainder}`);
-  return parts.length === 0 ? 'datetime.timedelta(0)' : `datetime.timedelta(${parts.join(', ')})`;
-};
-
-const geoJsonValueIsTruthy = (value: CsvjsonValue, columnType: ColumnType | undefined): boolean => {
-  if (value === null) {
-    return false;
-  }
-  if (columnType === 'timedelta') {
-    return parseTimeDeltaMicroseconds(value as string) !== 0n;
-  }
-  if (isRawJson(value)) {
-    if (value.__simpleCsvToolsRawJson === 'true' || value.__simpleCsvToolsRawJson === 'false') {
-      return value.__simpleCsvToolsRawJson === 'true';
-    }
-    const numericValue = Number(value.keyString);
-    return Number.isNaN(numericValue) ? value.keyString.length > 0 : numericValue !== 0;
-  }
-  if (typeof value === 'number') {
-    return value !== 0;
-  }
-  return Boolean(value);
-};
+const isRawBoolean = (value: RawJson): boolean =>
+  value.__simpleCsvToolsRawJson === 'true' || value.__simpleCsvToolsRawJson === 'false';
 
 const resolveGeoJsonSelector = (
   selector: string | undefined,
@@ -302,10 +202,12 @@ export const resolveGeoJsonSelectorIndex = (
     );
   }
 
-  const offset = args.zero ? 1 : 0;
+  const offset = args.zero ? 0 : 1;
   const columnIndex = numericSelector - offset;
   if (columnIndex < 0) {
-    throw new Error(`ColumnIdentifierError: Column ${selector} is invalid. Columns are 1-based.`);
+    throw new Error(
+      `ColumnIdentifierError: Column ${selector} is invalid. Columns are ${offset}-based.`,
+    );
   }
   if (columnIndex >= headers.length) {
     throw new Error(
@@ -320,30 +222,13 @@ const formatGeoJsonColumnNames = (headers: readonly string[]): string => {
   return headers.length === 1 ? `${names},` : names;
 };
 
-const geoJsonGeometry = (
-  object: JsonObject,
-  selectors: GeoJsonSelectors,
-  columnTypeByName: ReadonlyMap<string, ColumnType>,
-): unknown => {
+const geoJsonGeometry = (object: JsonObject, selectors: GeoJsonSelectors): unknown => {
   if (selectors.geometry) {
-    if (columnTypeByName.get(selectors.geometry) === 'timedelta') {
-      throw new Error('TypeError: the JSON object must be str, bytes or bytearray, not timedelta');
-    }
     const rawGeometry = csvjsonPrimitive(object[selectors.geometry]);
-    if (rawGeometry === null || rawGeometry === '') {
-      throw new Error('TypeError: the JSON object must be str, bytes or bytearray, not NoneType');
-    }
+    if (rawGeometry === null || rawGeometry === '') return null;
     return parseGeoJsonGeometry(String(rawGeometry));
   }
 
-  if (
-    columnTypeByName.get(selectors.lon ?? '') === 'timedelta' ||
-    columnTypeByName.get(selectors.lat ?? '') === 'timedelta'
-  ) {
-    throw new Error(
-      "TypeError: float() argument must be a string or a real number, not 'datetime.timedelta'",
-    );
-  }
   const rawLon = geoJsonCoordinateValue(object, selectors.lon);
   const rawLat = geoJsonCoordinateValue(object, selectors.lat);
   const lon = geoJsonCoordinate(rawLon);
@@ -351,7 +236,7 @@ const geoJsonGeometry = (
     return null;
   }
   const lat = geoJsonCoordinate(rawLat);
-  if (lat === undefined || lon === 0 || lat === 0) {
+  if (lat === undefined) {
     return null;
   }
   return {
@@ -365,10 +250,7 @@ const geoJsonCoordinateValue = (
   selector: string | undefined,
 ): string | number | boolean | null => {
   const value = object[selector ?? ''];
-  if (
-    isRawJson(value) &&
-    (value.__simpleCsvToolsRawJson === 'true' || value.__simpleCsvToolsRawJson === 'false')
-  ) {
+  if (isRawJson(value) && isRawBoolean(value)) {
     return value.__simpleCsvToolsRawJson === 'true';
   }
   return csvjsonPrimitive(value);
@@ -378,19 +260,10 @@ const geoJsonCoordinateValue = (
  * Converts a JSON cell to a finite GeoJSON coordinate when numeric.
  *
  * @param {string | number | boolean | null} value - Converted CSV cell.
- * @returns {number | undefined} Numeric coordinate, or undefined for non-numeric input.
+ * @returns {number | undefined} Numeric coordinate, or undefined for missing and non-numeric input.
  */
 export const geoJsonCoordinate = (value: string | number | boolean | null): number | undefined => {
-  if (value === null) {
-    throw new Error(
-      "TypeError: float() argument must be a string or a real number, not 'NoneType'",
-    );
-  }
-
-  if (typeof value === 'string') {
-    return parseNumericFloat(value);
-  }
-  return Number(value);
+  if (value === null) return undefined;
+  const coordinate = typeof value === 'string' ? parseNumericFloat(value) : Number(value);
+  return Number.isFinite(coordinate) ? coordinate : undefined;
 };
-
-export { isGeoJsonTimeDelta } from './values.js';

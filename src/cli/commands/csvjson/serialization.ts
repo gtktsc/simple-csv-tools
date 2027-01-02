@@ -1,11 +1,5 @@
-import {
-  GEOJSON_TIMEDELTA_MARKER,
-  isGeoJsonTimeDelta,
-  isOrderedJsonObject,
-  isRawJson,
-  rawJson,
-} from '@cli/commands/csvjson/values';
-import type { CsvjsonValue, GeoJsonTimeDelta, RawJson } from '@csv-types/csvjson';
+import { isOrderedJsonObject, isRawJson, rawJson } from '@cli/commands/csvjson/values';
+import type { CsvjsonValue, RawJson } from '@csv-types/csvjson';
 import {
   isJsonNumber,
   isJsonObject,
@@ -43,56 +37,10 @@ export const jsonFloat = (value: number): RawJson => {
   return rawJson(text, text);
 };
 
-type GeoJsonSerialization =
-  { kind: 'success'; text: string } | { kind: 'error'; partial: string; message: string };
-
-/**
- * Serializes GeoJSON and reports the precise valid prefix before a timedelta failure.
- *
- * @param {unknown} value - GeoJSON-compatible structure to serialize.
- * @param {number | undefined} indent - Optional spaces per nesting level.
- * @returns {GeoJsonSerialization} Complete text or partial text with a compatibility error.
- */
-export const serializeGeoJson = (
-  value: unknown,
-  indent: number | undefined,
-): GeoJsonSerialization => {
-  const text = jsonStringify(value, indent);
-  const timeDelta = firstGeoJsonTimeDelta(value);
-  if (timeDelta === undefined) {
-    return { kind: 'success', text };
-  }
-  return {
-    kind: 'error',
-    partial: text.slice(0, text.indexOf(GEOJSON_TIMEDELTA_MARKER)),
-    message: `TypeError: ${timeDelta.__simpleCsvToolsGeoJsonTimeDelta} is not JSON serializable`,
-  };
-};
-
-const firstGeoJsonTimeDelta = (value: unknown): GeoJsonTimeDelta | undefined => {
-  if (isGeoJsonTimeDelta(value)) {
-    return value;
-  }
-  if (Array.isArray(value)) {
-    for (const child of value) {
-      const found = firstGeoJsonTimeDelta(child);
-      if (found !== undefined) return found;
-    }
-    return undefined;
-  }
-  if (isJsonObject(value)) {
-    for (const [, child] of jsonEntries(value)) {
-      const found = firstGeoJsonTimeDelta(child);
-      if (found !== undefined) return found;
-    }
-  }
-  return undefined;
-};
-
 /**
  * Serializes JSON and trusted lossless wrappers with optional indentation.
  *
- * Non-finite numbers remain bare tokens to reproduce Python encoder failure output.
+ * NaN and infinity become null, because JSON has no token for them.
  *
  * @param {unknown} value - Value to serialize.
  * @param {number} indent - Optional spaces per nesting level.
@@ -107,7 +55,7 @@ export const jsonStringify = (value: unknown, indent?: number): string => {
     return JSON.stringify(value);
   }
   if (typeof value === 'number') {
-    return Number.isFinite(value) ? JSON.stringify(value) : String(value);
+    return JSON.stringify(value);
   }
 
   if (isRawJson(value)) {
@@ -116,10 +64,6 @@ export const jsonStringify = (value: unknown, indent?: number): string => {
 
   if (isJsonNumber(value)) {
     return jsonNumberText(value);
-  }
-
-  if (isGeoJsonTimeDelta(value)) {
-    return GEOJSON_TIMEDELTA_MARKER;
   }
 
   if (isOrderedJsonObject(value)) {
@@ -146,7 +90,7 @@ const jsonStringifyIndented = (value: unknown, indent: number, level: number): s
     return JSON.stringify(value);
   }
   if (typeof value === 'number') {
-    return Number.isFinite(value) ? JSON.stringify(value) : String(value);
+    return JSON.stringify(value);
   }
 
   if (isRawJson(value)) {
@@ -155,10 +99,6 @@ const jsonStringifyIndented = (value: unknown, indent: number, level: number): s
 
   if (isJsonNumber(value)) {
     return jsonNumberText(value);
-  }
-
-  if (isGeoJsonTimeDelta(value)) {
-    return GEOJSON_TIMEDELTA_MARKER;
   }
 
   const indentWidth = Math.max(0, indent);

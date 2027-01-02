@@ -5,10 +5,10 @@ import { prepareSqliteQuery, sqliteOperationalErrorMessage } from '@adapters/sql
 import { type CsvsqlArgs } from '@cli/commands/csvsql-args';
 import {
   formatWorkflowCell,
+  inferredCellText,
   isUnformattedTemporalColumn,
   logicalWorkflowRecord,
   quoteIdentifier,
-  unformattedTemporalText,
   workflowBindValue,
   workflowInputRows,
   workflowRowShapeIssues,
@@ -85,10 +85,13 @@ export const importWorkflowRows = async (
     `INSERT INTO ${quoteIdentifier(tableName)} (${schema.headers.map(quoteIdentifier).join(', ')}) VALUES (${placeholders})`,
   );
   const inferenceOptions = commonInferenceOptions(configuration.args);
-  // Default inference types dates and datetimes without a schema format, so these
-  // columns keep their source text like the buffered query path.
+  // Default inference gives dates no schema format and accepts integers such as 1,000,
+  // so these columns keep their source text until they are bound.
   const sourceText = schema.columns.map(
-    (column) => !schemaOptions.inferSchema && isUnformattedTemporalColumn(column),
+    (column) =>
+      !schemaOptions.inferSchema &&
+      (isUnformattedTemporalColumn(column) ||
+        (Boolean(configuration.args.integers) && column.type === 'integer')),
   );
   const validationSchema: ResolvedInputSchema = {
     headers: schema.headers,
@@ -141,7 +144,7 @@ export const importWorkflowRows = async (
             const present =
               configuration.metadataHeaders.includes(header) || input.headers.includes(header);
             return workflowBindValue(
-              sourceText[index] ? unformattedTemporalText(value, column, inferenceOptions) : value,
+              sourceText[index] ? inferredCellText(value, column, inferenceOptions) : value,
               column,
               present,
             );

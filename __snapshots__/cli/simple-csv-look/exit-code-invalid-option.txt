@@ -13,7 +13,7 @@ usage: simple-csv-look [-h] [-d DELIMITER] [-t] [-q QUOTECHAR] [-u {0,1,2,3,4,5}
                [--max-columns MAX_COLUMNS]
                [--max-column-width MAX_COLUMN_WIDTH]
                [--max-precision MAX_PRECISION] [--no-number-ellipsis]
-               [-y SNIFF_LIMIT] [-I]
+               [-y SNIFF_LIMIT] [-I] [--text-columns COLUMNS]
                [FILE]
               [--output PATH] [--force] [--mkdir]
 simple-csv-look: error: unrecognized arguments: --snapshot-invalid-option

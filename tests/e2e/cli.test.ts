@@ -24,6 +24,8 @@ const bins = Object.keys(metadata.bin).sort();
 const expectedBins = [
   'simple-csv-clean',
   'simple-csv-cut',
+  'simple-csv-dedupe',
+  'simple-csv-diff',
   'simple-csv-format',
   'simple-csv-grep',
   'simple-csv-in2csv',

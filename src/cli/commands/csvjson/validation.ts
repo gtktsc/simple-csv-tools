@@ -1,3 +1,4 @@
+import { usageTextForCommand } from '@cli/help';
 import { lastOptionValue } from '@cli/options';
 import type { CliResult } from '@cli/run';
 import type { CsvjsonArgs } from '@csv-types/csvjson';
@@ -37,20 +38,8 @@ const csvjsonArgError = (message: string): CliResult => {
   return {
     exitCode: 2,
     stdout: '',
-    stderr: `${csvjsonUsage()}\ncsvjson: error: ${message}\n`,
+    stderr: `${usageTextForCommand('simple-csv-json')}\nsimple-csv-json: error: ${message}\n`,
   };
-};
-
-const csvjsonUsage = (): string => {
-  return `usage: csvjson [-h] [-d DELIMITER] [-t] [-q QUOTECHAR] [-u {0,1,2,3,4,5}] [-b]
-               [-p ESCAPECHAR] [-z FIELD_SIZE_LIMIT] [-e ENCODING] [-L LOCALE]
-               [-S] [--blanks] [--null-value NULL_VALUES [NULL_VALUES ...]]
-               [--date-format DATE_FORMAT] [--datetime-format DATETIME_FORMAT]
-               [--no-leading-zeroes] [-H] [-K SKIP_LINES] [-v] [-l]
-               [--add-bom] [--zero] [-V] [-i INDENT] [-k KEY] [--lat LAT]
-               [--lon LON] [--type TYPE] [--geometry GEOMETRY] [--crs CRS]
-               [--no-bbox] [--stream] [-y SNIFF_LIMIT] [-I]
-               [FILE]`;
 };
 
 /**

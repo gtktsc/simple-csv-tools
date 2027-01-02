@@ -1,0 +1,7 @@
+$ simple-csv-diff -c id --exit-code tests/fixtures/diff_before.csv tests/fixtures/diff_before.csv
+exit code: 0
+stdout:
+change,id,column,before,after
+
+stderr:
+<empty>

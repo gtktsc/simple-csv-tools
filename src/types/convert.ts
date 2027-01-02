@@ -1,5 +1,5 @@
 /** Input formats inferred from common filenames. */
-export type GuessableInputFormat = 'csv' | 'dbf' | 'fixed' | 'json' | 'xls' | 'xlsx';
+export type GuessableInputFormat = 'csv' | 'dbf' | 'fixed' | 'json' | 'ods' | 'xls' | 'xlsx';
 
 /** One field in a fixed-width input schema. */
 export type FixedWidthField = {

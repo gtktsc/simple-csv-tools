@@ -1,11 +1,17 @@
 import { formatNames, positionalFile } from '@cli/commands/helpers';
 import { RequiredHeaderError, withCliErrorStdout } from '@cli/errors';
+import { usageTextForCommand } from '@cli/help';
 import { readCommandInput, readCsvInputStream, resolveInputEncoding } from '@cli/input';
 import { commonDialect } from '@cli/options';
 import type { CliContext, CliResult, CliStreamResult } from '@cli/run';
 import { makeDefaultHeaders } from '@helpers/default-headers';
 import { resolveColumnIds } from '@services/columns';
-import { parseCsv, stringifyCsv } from '@services/parsing/csv';
+import {
+  type CsvDialectOptions,
+  type CsvTable,
+  parseCsv,
+  stringifyCsv,
+} from '@services/parsing/csv';
 import { withCsvReaderLineNumbers } from '@services/parsing/csv-line-numbers';
 import { parseCsvRecordStream, stringifyCsvRecordStream } from '@services/parsing/csv-stream';
 import { type IndexedFilteringCSVPredicate, rowMatchesPatterns } from '@services/row-filtering';
@@ -69,14 +75,13 @@ const runBufferedCsvgrep = async (
   }
 
   const matcher = await createMatcher(args, context.cwd);
-  if (args.linenumbers) {
-    table = withCsvReaderLineNumbers(table, input, dialect);
-  }
-  const columnIds = resolveColumnIds(
-    table.headers,
-    args.columns,
-    csvgrepColumnOptions(args, table.defaultHeaders),
-  );
+  // Selectors name data columns, so resolve them before the line-number column exists.
+  const dataColumnIds = resolveColumnIds(table.headers, args.columns, {
+    zero: args.zero,
+    defaultHeaders: table.defaultHeaders,
+  });
+  const columnIds = args.linenumbers ? dataColumnIds.map((index) => index + 1) : dataColumnIds;
+  if (args.linenumbers) table = numberedTable(table, input, dialect);
   const patterns = csvgrepPatterns(columnIds, matcher);
   const matchOptions = { anyMatch: args.anyMatch, inverse: args.invertMatch };
   const filtered = table.rows.filter((row) => rowMatchesPatterns(row, patterns, matchOptions));
@@ -98,16 +103,12 @@ const csvgrepInputOptions = (args: CsvgrepArgs, inputFile: string | undefined): 
 const csvgrepMatcherMissing = (args: CsvgrepArgs): boolean =>
   [args.regex, args.match, args.file].every((value) => value === undefined);
 
-const csvgrepColumnOptions = (
-  args: CsvgrepArgs,
-  defaultHeaders: boolean | undefined,
-): { zero?: boolean; columnOffset?: number; defaultHeaders?: boolean } => ({
-  zero: args.zero,
-  columnOffset: args.linenumbers ? csvgrepLineNumberOffset(args.zero) : undefined,
-  defaultHeaders,
-});
-
-const csvgrepLineNumberOffset = (zero: boolean | undefined): number => (zero ? -1 : 0);
+const numberedTable = (table: CsvTable, input: string, dialect: CsvDialectOptions): CsvTable => {
+  const numbered = withCsvReaderLineNumbers(table, input, dialect);
+  return table.defaultHeaders
+    ? { ...numbered, headers: ['line_numbers', ...table.headers] }
+    : numbered;
+};
 
 type CsvgrepStreamPreparation =
   | { kind: 'stream'; args: CsvgrepArgs; inputFile: string | undefined }
@@ -249,19 +250,11 @@ const csvgrepCommandError = (args: CsvgrepArgs, message: string): CliResult => {
 };
 
 const csvgrepMissingColumnsError = (): string => {
-  return `usage: simple-csv-grep [-h] [-d DELIMITER] [-t] [-q QUOTECHAR] [-u {0,1,2,3,4,5}] [-b]
-               [-p ESCAPECHAR] [-z FIELD_SIZE_LIMIT] [-e ENCODING] [-S] [-H]
-               [-K SKIP_LINES] [-v] [-l] [--add-bom] [--zero] [-V] [-n]
-               [-c COLUMNS] [-m PATTERN] [-r REGEX] [-f MATCHFILE] [-i] [-a]
-               [FILE]
+  return `${usageTextForCommand('simple-csv-grep')}
 simple-csv-grep: error: You must specify at least one column to search using the -c option.`;
 };
 
 const csvgrepMissingMatcherError = (): string => {
-  return `usage: simple-csv-grep [-h] [-d DELIMITER] [-t] [-q QUOTECHAR] [-u {0,1,2,3,4,5}] [-b]
-               [-p ESCAPECHAR] [-z FIELD_SIZE_LIMIT] [-e ENCODING] [-S] [-H]
-               [-K SKIP_LINES] [-v] [-l] [--add-bom] [--zero] [-V] [-n]
-               [-c COLUMNS] [-m PATTERN] [-r REGEX] [-f MATCHFILE] [-i] [-a]
-               [FILE]
+  return `${usageTextForCommand('simple-csv-grep')}
 simple-csv-grep: error: One of -r, -m or -f must be specified, unless using the -n option.`;
 };

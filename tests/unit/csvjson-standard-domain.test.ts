@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { bboxCoordinate, collectCoordinatePairs } from '@cli/commands/csvjson/geometry';
-import {
-  csvjsonPrimitive,
-  jsonFloat,
-  jsonStringify,
-  serializeGeoJson,
-} from '@cli/commands/csvjson/serialization';
+import { csvjsonPrimitive, jsonFloat, jsonStringify } from '@cli/commands/csvjson/serialization';
 import {
   inferColumnTypes,
   isOrderedJsonObject,
@@ -148,7 +143,7 @@ describe('csvjson serialization', () => {
     expect(jsonStringify(false)).toBe('false');
     expect(jsonStringify('x')).toBe('"x"');
     expect(jsonStringify(1.5)).toBe('1.5');
-    expect(jsonStringify(Number.POSITIVE_INFINITY)).toBe('Infinity');
+    expect(jsonStringify(Number.POSITIVE_INFINITY)).toBe('null');
     expect(jsonStringify(rawJson('1.0', '1.0'))).toBe('1.0');
     expect(jsonStringify(exact)).toBe('1.23');
     expect(jsonStringify(undefined)).toBe('null');
@@ -178,13 +173,6 @@ describe('csvjson serialization', () => {
     expect(jsonStringify([1, { a: true }], 2)).toContain('\n  1,\n  {\n    "a": true');
     expect(jsonStringify(orderedJsonObject([['a', [1]]]), -1)).toBe('{\n"a": [\n1\n]\n}');
     expect(jsonStringify(Symbol.for('x'), 2)).toBe('null');
-  });
-
-  it('reports successful GeoJSON serialization when no duration marker exists', () => {
-    expect(serializeGeoJson({ type: 'Point', coordinates: [1, 2] }, undefined)).toEqual({
-      kind: 'success',
-      text: '{"type": "Point", "coordinates": [1, 2]}',
-    });
   });
 });
 

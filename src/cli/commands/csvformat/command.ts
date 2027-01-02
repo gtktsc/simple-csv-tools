@@ -4,6 +4,7 @@ import { readCommandInput, readCsvInputStream, resolveInputEncoding } from '@cli
 import { commonDialect } from '@cli/options';
 import type { CliContext, CliResult, CliStreamResult } from '@cli/run';
 import { makeDefaultHeaders } from '@helpers/default-headers';
+import { escapeFormula } from '@services/csv-cells';
 import {
   CsvParseError,
   type CsvTable,
@@ -12,6 +13,7 @@ import {
   type CsvWriteOptions,
   parseCsv,
   stringifyCsv,
+  valueAt,
 } from '@services/parsing/csv';
 import { parseCsvRecordStream, stringifyCsvRecordStream } from '@services/parsing/csv-stream';
 import { streamSafeEncoding } from '@services/streaming';
@@ -133,6 +135,7 @@ const prepareCsvformatStream = async (
     !streamSafeEncoding(resolveInputEncoding(args.encoding, context)) ||
     unsupportedQuoting ||
     args.skipInitialSpace ||
+    args.transpose ||
     args.outNoDoublequote
   ) {
     return { kind: 'buffered', result: runBufferedCsvformat(args, argv, context) };
@@ -173,8 +176,9 @@ async function* csvformatStreamOutput(
     }
 
     async function* outputRecords(): AsyncIterable<string[]> {
-      let outputIndex = 0;
-      const emit = (row: readonly string[]): string[] => {
+      let outputIndex = args.skipHeader ? 1 : 0;
+      const emit = (source: readonly string[]): string[] => {
+        const row = args.escapeFormulas ? source.map(escapeFormula) : source;
         if (!args.linenumbers) {
           return [...row];
         }
@@ -248,7 +252,8 @@ const parseErrorEmptyStdout = (args: CsvformatArgs): string => {
   return args.addBom ? '\uFEFF' : '';
 };
 
-const csvformatStdout = (table: CsvTable, args: CsvformatArgs): string => {
+const csvformatStdout = (source: CsvTable, args: CsvformatArgs): string => {
+  const table = args.transpose ? transposedTable(source, args) : source;
   const quoteNonnumeric =
     args.outQuoting === 2
       ? quoteNonnumericCsvformatRows(table.headers, table.rows, args)
@@ -258,12 +263,31 @@ const csvformatStdout = (table: CsvTable, args: CsvformatArgs): string => {
     : args.skipHeader
       ? table.rows.map((row) => [...row])
       : [table.headers, ...table.rows].map((row) => [...row]);
-  const rows = applyCsvformatLineNumbers(csvRows, Boolean(args.linenumbers));
+  const rows = applyCsvformatLineNumbers(csvRows, Boolean(args.linenumbers), !args.skipHeader);
   const outputRows = quoteNonnumeric
     ? quoteNonnumericOutputRows(rows, quoteNonnumeric.columnTypes, args)
     : rows;
 
-  return stringifyCsv(outputRows, csvformatWriteOptions(args));
+  return stringifyCsv(
+    args.escapeFormulas
+      ? outputRows.map((row) =>
+          row.map((cell) => (typeof cell === 'string' ? escapeFormula(cell) : cell)),
+        )
+      : outputRows,
+    csvformatWriteOptions(args),
+  );
+};
+
+const transposedTable = (table: CsvTable, args: CsvformatArgs): CsvTable => {
+  const source = args.skipHeader ? table.rows : [table.headers, ...table.rows];
+  const width = source.reduce((widest, row) => Math.max(widest, row.length), 0);
+  const rows = Array.from({ length: width }, (_, column) =>
+    source.map((row) => valueAt(row, column)),
+  );
+  // With --skip-header the names are never written; they only give the width.
+  return args.skipHeader
+    ? { headers: source.map(() => ''), rows }
+    : { headers: rows[0] ?? [], rows: rows.slice(1) };
 };
 
 const csvformatWriteOptions = (args: CsvformatArgs): CsvWriteOptions => {

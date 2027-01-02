@@ -11,6 +11,8 @@ type CsvformatArgs = {
   outNoDoublequote?: boolean;
   outEscapechar?: string;
   outLineterminator?: string;
+  escapeFormulas?: boolean;
+  transpose?: boolean;
 } & CommonOptions &
   PositionalArgs;
 

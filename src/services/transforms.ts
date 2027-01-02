@@ -13,7 +13,15 @@ import { CsvRangeError } from '@services/errors';
 import { compareDecimalValues } from '@services/inference/decimal-comparison';
 import { validDateParts } from '@services/inference/typed-date-utils';
 
-const columnIndex = (headers: readonly string[], column: CsvColumn): number => {
+/**
+ * Resolves a named or numeric column.
+ *
+ * @param {readonly string[]} headers - Column names in order.
+ * @param {CsvColumn} column - Column name or zero-based position.
+ * @returns {number} Zero-based position.
+ * @throws {CsvRangeError} When the column does not exist.
+ */
+export const columnIndex = (headers: readonly string[], column: CsvColumn): number => {
   const index = typeof column === 'number' ? column : headers.indexOf(column);
   if (!Number.isInteger(index) || index < 0 || index >= headers.length) {
     throw new CsvRangeError('ERR_CSV_INVALID_VALUE', `Unknown CSV column: ${String(column)}`, {
@@ -33,7 +41,14 @@ const validateRowWidth = (row: CsvRow, width: number, rowIndex: number): void =>
   }
 };
 
-const copyTable = (table: Readonly<CsvTableData>): CsvTableData => ({
+/**
+ * Copies a table and pads short rows with empty cells.
+ *
+ * @param {Readonly<CsvTableData>} table - Source headers and rows.
+ * @returns {CsvTableData} Independent rectangular table.
+ * @throws {CsvRangeError} When a row has more cells than the header.
+ */
+export const copyTable = (table: Readonly<CsvTableData>): CsvTableData => ({
   headers: [...table.headers],
   rows: table.rows.map((row, rowIndex) => {
     validateRowWidth(row, table.headers.length, rowIndex);
@@ -212,40 +227,106 @@ export const stackCsvTables = (
   return { headers, rows };
 };
 
-const compareCells = (left: string, right: string, numeric: boolean): number => {
-  if (numeric) {
-    const leftNumber = Number(left);
-    const rightNumber = Number(right);
-    if (Number.isFinite(leftNumber) && Number.isFinite(rightNumber)) {
-      const decimal = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i;
-      if (decimal.test(left.trim()) && decimal.test(right.trim()))
-        return compareDecimalValues(left.trim(), right.trim());
-      return leftNumber - rightNumber;
-    }
-  }
-  return left.localeCompare(right);
+const decimalCell = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/iu;
+
+/** Numbers come first, then other text, then empty cells. */
+const numericRank = (value: string): number => {
+  if (value === '') return 2;
+  return decimalCell.test(value) ? 0 : 1;
+};
+
+const compareNumericCells = (left: string, right: string, direction: number): number => {
+  const rank = numericRank(left);
+  const rankDifference = rank - numericRank(right);
+  if (rankDifference !== 0) return rankDifference;
+  return direction * (rank === 0 ? compareDecimalValues(left, right) : left.localeCompare(right));
+};
+
+const rowComparator = (
+  headers: readonly string[],
+  options: SortCsvOptions,
+): ((left: CsvRow, right: CsvRow) => number) => {
+  const index = columnIndex(headers, options.column);
+  const direction = options.direction === 'descending' ? -1 : 1;
+  return (left, right) => {
+    const leftCell = left[index] ?? '';
+    const rightCell = right[index] ?? '';
+    return options.numeric
+      ? compareNumericCells(leftCell.trim(), rightCell.trim(), direction)
+      : direction * leftCell.localeCompare(rightCell);
+  };
 };
 
 /**
- * Stable-sort table rows by one column.
+ * Stable-sort table rows by one or more columns.
+ *
+ * With `numeric`, numbers come first, then other text, then empty cells. The
+ * direction changes the order inside each group.
  *
  * @param {Readonly<CsvTableData>} table - Source table copied before sorting.
- * @param {SortCsvOptions} options - Column, direction, and numeric comparison controls.
+ * @param {SortCsvOptions | readonly SortCsvOptions[]} options - Sort rules; later rules break ties.
  * @returns {CsvTableData} Stably ordered independent table.
  */
-export const sortRows = (table: Readonly<CsvTableData>, options: SortCsvOptions): CsvTableData => {
-  const index = columnIndex(table.headers, options.column);
-  const direction = options.direction === 'descending' ? -1 : 1;
+export const sortRows = (
+  table: Readonly<CsvTableData>,
+  options: SortCsvOptions | readonly SortCsvOptions[],
+): CsvTableData => {
+  const rules = Array.isArray(options)
+    ? (options as readonly SortCsvOptions[])
+    : [options as SortCsvOptions];
+  const comparators = rules.map((rule) => rowComparator(table.headers, rule));
   const rows = table.rows
-    .map((row, sourceIndex) => ({ row, sourceIndex }))
-    .sort(
-      (left, right) =>
-        direction *
-          compareCells(left.row[index] ?? '', right.row[index] ?? '', options.numeric === true) ||
-        left.sourceIndex - right.sourceIndex,
-    )
-    .map(({ row }) => [...row]);
+    .map((row) => [...row])
+    .sort((left, right) => {
+      for (const compare of comparators) {
+        const order = compare(left, right);
+        if (order !== 0) return order;
+      }
+      return 0;
+    });
   return { headers: [...table.headers], rows };
+};
+
+/**
+ * Rename columns without changing their order.
+ *
+ * @param {Readonly<CsvTableData>} table - Source headers and rows.
+ * @param {Readonly<Record<string, string>>} names - New name for each old name.
+ * @returns {CsvTableData} Independent table with new headers.
+ * @throws {CsvRangeError} When an old name is missing or a new name is already taken.
+ */
+export const renameColumns = (
+  table: Readonly<CsvTableData>,
+  names: Readonly<Record<string, string>>,
+): CsvTableData => {
+  const headers = [...table.headers];
+  for (const [name, renamed] of Object.entries(names)) {
+    headers[columnIndex(table.headers, name)] = renamed;
+  }
+  for (const renamed of Object.values(names)) {
+    if (headers.indexOf(renamed) !== headers.lastIndexOf(renamed)) {
+      throw new CsvRangeError('ERR_CSV_INVALID_VALUE', `CSV column already exists: ${renamed}`, {
+        path: 'headers',
+      });
+    }
+  }
+  return { headers, rows: table.rows.map((row) => [...row]) };
+};
+
+/**
+ * Turn columns into rows. The first column becomes the new header row.
+ *
+ * @param {Readonly<CsvTableData>} table - Source headers and rows.
+ * @returns {CsvTableData} Independent transposed table.
+ * @throws {CsvRangeError} When a row has more cells than the header.
+ */
+export const transposeTable = (table: Readonly<CsvTableData>): CsvTableData => {
+  const source = copyTable(table);
+  const [headers = [], ...rows] = source.headers.map((header, index) => [
+    header,
+    ...source.rows.map((row) => row[index]),
+  ]);
+  return { headers, rows };
 };
 
 /**
@@ -280,16 +361,31 @@ export const summarizeCsv = (table: Readonly<CsvTableData>): CsvColumnSummary[] 
     const values = table.rows.map((row) => row[index] ?? '');
     const nonEmpty = values.filter((value) => value !== '');
     const kinds = nonEmpty.map(inferCsvValue);
-    const numeric = nonEmpty.map(Number);
+    const mean = columnMean(nonEmpty);
     return {
       column,
       count: values.length,
       empty: values.length - nonEmpty.length,
       distinct: new Set(values).size,
-      kind: kinds.every((kind) => kind === kinds[0]) ? (kinds[0] ?? 'empty') : 'text',
-      ...(numeric.length > 0 && numeric.every(Number.isFinite)
-        ? { mean: numeric.reduce((sum, value) => sum + value, 0) / numeric.length }
-        : {}),
+      kind: columnKind(kinds),
+      ...(mean === undefined ? {} : { mean }),
     };
   });
+};
+
+/** Spaces around a number do not matter; text such as `0x10` is not a number here. */
+const columnMean = (values: readonly string[]): number | undefined => {
+  const kinds = new Set(values.map((value) => inferCsvValue(value.trim())));
+  if (![...kinds].every((kind) => kind === 'integer' || kind === 'number')) return undefined;
+  const numbers = values.map(Number);
+  return numbers.length > 0 && numbers.every(Number.isFinite)
+    ? numbers.reduce((sum, value) => sum + value, 0) / numbers.length
+    : undefined;
+};
+
+const columnKind = (kinds: readonly CsvValueKind[]): CsvValueKind => {
+  const distinct = new Set(kinds);
+  if (distinct.size === 0) return 'empty';
+  if (distinct.size === 1) return kinds[0];
+  return [...distinct].every((kind) => kind === 'integer' || kind === 'number') ? 'number' : 'text';
 };

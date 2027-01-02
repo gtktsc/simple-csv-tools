@@ -110,7 +110,6 @@ export const normalizeTypedNumber = (value: string, locale = 'en_US'): Normalize
   const hasDisallowedLeadingZeroes =
     normalized.length > 1 && normalized[0] === '0' && normalized[1] !== '.';
   normalized = translateUnicodeDecimalDigits(normalized);
-  normalized = normalized.replaceAll('_', '');
   if (/^[+-]?nan\d*$/i.test(normalized)) {
     return {
       normalized: normalized.startsWith('+') ? normalized.slice(1) : normalized,

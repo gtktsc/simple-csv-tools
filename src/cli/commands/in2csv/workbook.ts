@@ -1,7 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 import { extname, isAbsolute, resolve } from 'node:path';
 
-import { type XlsSheet, type XlsWorkbook } from '@adapters/xls';
+import { type ParsedXlsWorkbook, type XlsSheet } from '@adapters/xls';
 import { type XlsxSheet, type XlsxWorkbook } from '@adapters/xlsx';
 import {
   finalizeIn2csv,
@@ -15,11 +15,7 @@ import { makeDefaultHeaders } from '@helpers/default-headers';
 import { isJsonObject, jsonGet, jsonHas } from '@helpers/json-values';
 import { formatTypedCsvRows, inferTypedColumnTypes } from '@services/inference/typed';
 
-export {
-  formatWorkbookNames,
-  xlsWriteWarnings,
-  xlsxExtensionWarning,
-} from './workbook-messages.js';
+export { formatWorkbookNames, xlsxExtensionWarning } from './workbook-messages.js';
 
 /**
  * Selects a named JSON member while preserving iterable roots unchanged.
@@ -109,14 +105,14 @@ export const writeWorkbookSheets = async (
 /**
  * Writes selected legacy XLS sheets beside the source using deterministic suffixes.
  *
- * @param {XlsWorkbook} workbook - Parsed XLS workbook.
+ * @param {ParsedXlsWorkbook} workbook - Parsed XLS workbook.
  * @param {In2csvArgs} args - Sheet selection and output options.
  * @param {string | undefined} file - Source path used to derive output names.
  * @param {string} cwd - Working directory for relative outputs.
  * @returns {Promise<void>}
  */
 export const writeXlsWorkbookSheets = async (
-  workbook: XlsWorkbook,
+  workbook: ParsedXlsWorkbook,
   args: In2csvArgs,
   file: string | undefined,
   cwd: string,
@@ -211,11 +207,14 @@ export const excelCsvRows = (rows: readonly string[][], args: In2csvArgs): strin
 
   if (args.noHeaderRow) {
     const width = Math.max(0, ...skippedRows.map((row) => row.length));
-    return [makeDefaultHeaders(width), ...formatExcelDataRows(skippedRows, width, args)];
+    return [
+      makeDefaultHeaders(width),
+      ...formatExcelDataRows(skippedRows, makeDefaultHeaders(width), args),
+    ];
   }
 
   const [headers = [], ...dataRows] = skippedRows;
-  return [headers, ...formatExcelDataRows(dataRows, headers.length, args)];
+  return [headers, ...formatExcelDataRows(dataRows, headers, args)];
 };
 
 /**
@@ -263,18 +262,12 @@ const xlsNoInferenceCellText = (value: string, datetime: boolean): string => {
 
 const formatExcelDataRows = (
   rows: readonly string[][],
-  width: number,
+  headers: readonly string[],
   args: In2csvArgs,
 ): string[][] => {
-  if (args.noInference) {
-    return rows.map((row) => Array.from({ length: width }, (_value, index) => row[index] ?? ''));
-  }
-
-  return formatTypedCsvRows(
-    rows,
-    inferTypedColumnTypes(rows, width, in2csvInferenceOptions(args)),
-    in2csvInferenceOptions(args),
-  );
+  if (args.noInference) return rows.map((row) => headers.map((_, index) => row[index] ?? ''));
+  const options = in2csvInferenceOptions(args, headers);
+  return formatTypedCsvRows(rows, inferTypedColumnTypes(rows, headers.length, options), options);
 };
 
 export { in2csvInferenceOptions } from './dispatch.js';

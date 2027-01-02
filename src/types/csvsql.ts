@@ -16,6 +16,8 @@ export type QueryTable = {
   columnTypes: SqlColumnType[];
   /** Decimal scale by zero-based column index. */
   decimalScales: ReadonlyMap<number, number>;
+  /** Columns whose cells stay exact text. */
+  textColumns?: ReadonlySet<number>;
 };
 
 /** Record counters for schema-aware SQL imports. */

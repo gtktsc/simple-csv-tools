@@ -31,10 +31,13 @@ export const jsonNumberText = (value: JsonNumber): string => {
 /**
  * Format a JavaScript number using JSON-compatible float spelling.
  *
- * @param {number} value - Finite numeric value to serialize.
- * @returns {string} Decimal or normalized exponential representation.
+ * JSON has no token for NaN and infinity, so they become null.
+ *
+ * @param {number} value - Numeric value to serialize.
+ * @returns {string} Decimal, normalized exponential representation, or `null`.
  */
 export const jsonFloatText = (value: number): string => {
+  if (!Number.isFinite(value)) return 'null';
   const absolute = Math.abs(value);
   if (Object.is(value, -0)) {
     return '-0.0';

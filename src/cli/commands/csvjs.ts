@@ -12,7 +12,12 @@ import {
 } from '@cli/commands/helpers';
 import { CliError, formatCliError } from '@cli/errors';
 import { readCommandInput } from '@cli/input';
-import { addCommonOptions, commonDialect, type CommonOptions } from '@cli/options';
+import {
+  addCommonOptions,
+  commonDialect,
+  commonInferenceOptions,
+  type CommonOptions,
+} from '@cli/options';
 import { isBrokenPipe, writeChunk } from '@cli/output';
 import type { CliContext, CliResult } from '@cli/run';
 import { inferTypedColumnTypes } from '@services/inference/typed';
@@ -137,7 +142,7 @@ const prepareCsvjsSession = async (argv: string[], context: CliContext): Promise
     ),
     columnTypes: args.noInference
       ? parsed.headers.map(() => 'text')
-      : inferTypedColumnTypes(parsed.rows, parsed.headers.length, args),
+      : inferTypedColumnTypes(parsed.rows, parsed.headers.length, commonInferenceOptions(args)),
   };
 
   const variable = args.typed ? 'table' : 'reader';

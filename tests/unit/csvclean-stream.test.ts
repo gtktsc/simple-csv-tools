@@ -174,7 +174,7 @@ describe('csvcleanStream', () => {
     expect(decoded.stdout).toBe('a,b\nAndr\xe9,1\n');
   });
 
-  it('preserves the join-and-length-mismatch list removal failure contract', async () => {
+  it('joins short rows together with a length check', async () => {
     await expect(
       runCommand(csvclean, ['--join-short-rows', '--length-mismatch'], {
         cwd: process.cwd(),
@@ -182,9 +182,9 @@ describe('csvcleanStream', () => {
         stdin: 'a,b,c\n1,cat\ndog,c\n',
       }),
     ).resolves.toEqual({
-      exitCode: 1,
-      stdout: 'a,b,c\n1,cat\n',
-      stderr: 'ValueError: list.remove(x): x not in list\n',
+      exitCode: 0,
+      stdout: 'a,b,c\n1,cat\n1,"cat\ndog",c\n',
+      stderr: '',
     });
   });
 

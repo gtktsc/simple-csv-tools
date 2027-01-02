@@ -1,5 +1,3 @@
-import { fileURLToPath } from 'node:url';
-
 import { describe, expect, it } from 'vitest';
 
 import { missingValueError } from '@cli/commands/argparse-errors';
@@ -358,11 +356,14 @@ describe('command helper outputs', () => {
     const result = normalizeTypedHeaders(['', 'named', '', 'named'], process.cwd());
 
     expect(result.headers).toEqual(['a', 'named', 'c', 'named_2']);
-    expect(result.stderr).toContain('Column 0 has no name. Using "a".');
-    expect(result.stderr).toContain('Column 2 has no name. Using "c".');
-    expect(result.stderr).toContain('Column name "named" already exists');
-    expect(result.stderr).toContain(
-      fileURLToPath(new URL('../../src/cli/commands/helpers.ts', import.meta.url)),
+    expect(result.stderr).toBe(
+      [
+        'column 1 has no name; it is called "a" in the output.',
+        'column 3 has no name; it is called "c" in the output.',
+        'column name "named" is repeated; the later one is renamed to "named_2".',
+      ]
+        .map((message) => `simple-csv-tools: warning: ${message}\n`)
+        .join(''),
     );
   });
 

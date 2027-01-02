@@ -1,5 +1,6 @@
 import type { Example } from '@csv-types/examples';
-import { parseCsv, parseCsvObjects, stringifyCsv } from '@services/csv';
+import { parseCsv, stringifyCsv } from '@services/csv';
+import { parseCsvObjects } from '@services/csv-objects';
 
 const SOURCE_CSV = 'name,score\nAda,10\nGrace,12\n';
 

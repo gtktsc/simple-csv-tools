@@ -3,6 +3,8 @@ import type { CliCommand } from '@csv-types/examples';
 const CLI_COMMAND_NAMES = {
   csvclean: 'simple-csv-clean',
   csvcut: 'simple-csv-cut',
+  csvdedupe: 'simple-csv-dedupe',
+  csvdiff: 'simple-csv-diff',
   csvformat: 'simple-csv-format',
   csvgrep: 'simple-csv-grep',
   csvjoin: 'simple-csv-join',

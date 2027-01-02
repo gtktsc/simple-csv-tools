@@ -1,5 +1,6 @@
-import { rowsWithLineNumbers } from '@cli/commands/helpers';
-import { resolveColumnIds } from '@services/columns';
+import { lastOptionValue } from '@cli/options';
+import { usageError } from '@cli/usage-error';
+import { ColumnIdentifierError, resolveColumnIds } from '@services/columns';
 import { type CsvTable, stringifyCsv, valueAt } from '@services/parsing/csv';
 
 import { parseCsvcutArgs } from './arguments.js';
@@ -34,24 +35,83 @@ export const csvcutSelectedColumns = (headers: readonly string[], args: CsvcutAr
 };
 
 /**
- * Projects one row and optionally prepends its output line number.
+ * Applies `--rename` pairs and the line-number heading to the selected headers.
  *
- * @param {readonly string[]} row - Source header or data row.
+ * @param {readonly string[]} headers - Effective table headers.
  * @param {readonly number[]} selected - Source indexes in output order.
- * @param {CsvcutArgs} args - Parsed line-number options.
- * @param {number} rowNumber - One-based number for a data row.
- * @param {boolean} header - Whether the row is the header.
- * @returns {string[]} Newly allocated output row.
+ * @param {CsvcutArgs} args - Parsed rename, numbering, and line-number options.
+ * @returns {string[]} Output header row.
+ * @throws {CliError | ColumnIdentifierError} When a pair is malformed or names a column that is not written.
  */
-export const csvcutOutputRow = (
-  row: readonly string[],
+export const csvcutOutputHeaders = (
+  headers: readonly string[],
   selected: readonly number[],
   args: CsvcutArgs,
-  rowNumber: number,
-  header: boolean,
 ): string[] => {
-  const cells = selected.map((index) => valueAt(row, index));
-  return args.linenumbers ? [header ? 'line_number' : String(rowNumber), ...cells] : cells;
+  const names = new Map<number, string>();
+  for (const pair of args.rename ?? []) {
+    const { source, name } = renamePair(pair);
+    const [index, ...others] = resolveColumnIds([...headers], source, { zero: args.zero });
+    if (others.length > 0)
+      throw usageError('simple-csv-cut', `argument --rename: '${source}' is more than one column`);
+    if (!selected.includes(index))
+      throw new ColumnIdentifierError(`Column '${headers[index]}' is in --rename but not written.`);
+    names.set(index, name);
+  }
+  const output = selected.map((index) => names.get(index) ?? headers[index]);
+  return args.linenumbers ? ['line_number', ...output] : output;
+};
+
+const renamePair = (pair: string): { source: string; name: string } => {
+  const match = /^("(?:[^"]|"")*"|[^=]+)=(.+)$/su.exec(pair);
+  if (!match)
+    throw usageError('simple-csv-cut', `argument --rename: expected OLD=NEW, got '${pair}'`);
+  return { source: match[1], name: match[2] };
+};
+
+/** Selects, filters, and numbers data rows in source order. */
+export type CsvcutRowProjector = {
+  /** Whether no later row can be written. */
+  finished(): boolean;
+  /** Returns the output row, or undefined for a row that is left out. */
+  project(row: readonly string[]): string[] | undefined;
+};
+
+/**
+ * Creates the row filter for `--delete-empty-rows`, `--offset`, and `--limit`.
+ *
+ * Line numbers count skipped rows too, so a number still points to its data row.
+ *
+ * @param {readonly number[]} selected - Source indexes in output order.
+ * @param {CsvcutArgs} args - Parsed row options.
+ * @returns {CsvcutRowProjector} Stateful projector for one pass over the input.
+ */
+export const csvcutRowProjector = (
+  selected: readonly number[],
+  args: CsvcutArgs,
+): CsvcutRowProjector => {
+  const offset = rowCount(args.offset, '--offset') ?? 0;
+  const end = offset + (rowCount(args.limit, '--limit') ?? Number.POSITIVE_INFINITY);
+  let position = 0;
+  return {
+    finished: () => position >= end,
+    project: (row) => {
+      const cells = selected.map((index) => valueAt(row, index));
+      if (args.deleteEmptyRows && cells.every((value) => value.length === 0)) return undefined;
+      position += 1;
+      if (position <= offset || position > end) return undefined;
+      return args.linenumbers ? [String(position), ...cells] : cells;
+    },
+  };
+};
+
+const rowCount = (value: number | undefined, option: string): number | undefined => {
+  const count = lastOptionValue(value);
+  if (count === undefined || count >= 0) return count;
+  throw usageError(
+    'simple-csv-cut',
+    `argument ${option}: expected 0 or a positive number, got ${count}`,
+  );
 };
 
 /**
@@ -66,11 +126,11 @@ export const csvcutStdout = (table: CsvTable, args: CsvcutArgs): string => {
     ...args,
     noHeaderRow: table.defaultHeaders,
   });
-  const headers = selected.map((index) => table.headers[index]);
-  const rows = table.rows
-    .map((row) => selected.map((index) => valueAt(row, index)))
-    .filter((row) => !args.deleteEmptyRows || row.some((value) => value.length > 0));
-  const output = args.linenumbers ? rowsWithLineNumbers(headers, rows, 1) : { headers, rows };
-
-  return stringifyCsv([output.headers, ...output.rows], { addBom: args.addBom });
+  const headers = csvcutOutputHeaders(table.headers, selected, args);
+  const projector = csvcutRowProjector(selected, args);
+  const rows = table.rows.flatMap((row) => {
+    const output = projector.project(row);
+    return output ? [output] : [];
+  });
+  return stringifyCsv([headers, ...rows], { addBom: args.addBom });
 };

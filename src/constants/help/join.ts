@@ -6,7 +6,7 @@ export const HELP_TEXT_JOIN: Readonly<Record<string, string>> = {
                [--date-format DATE_FORMAT] [--datetime-format DATETIME_FORMAT]
                [--no-leading-zeroes] [-H] [-K SKIP_LINES] [-v] [-l]
                [--add-bom] [--zero] [-V] [-c COLUMNS] [--outer] [--left]
-               [--right] [-y SNIFF_LIMIT] [-I]
+               [--right] [-y SNIFF_LIMIT] [-I] [--text-columns COLUMNS]
                [FILE ...]
 
 Execute a SQL-like join to merge CSV files on a specified column or columns.
@@ -92,6 +92,10 @@ options:
   -I, --no-inference    Disable type inference (and --locale, --date-format,
                         --datetime-format, --no-leading-zeroes) when parsing
                         the input.
+  --text-columns COLUMNS
+                        Comma-separated list of columns (indices, names or
+                        ranges) whose cells stay exact text, so codes such as
+                        007 and NA are kept. May be repeated.
 
 Note that the join operation requires reading all files into memory. Don't try
 this on very large files.

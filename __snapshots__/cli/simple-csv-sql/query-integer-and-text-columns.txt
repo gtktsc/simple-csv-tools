@@ -1,0 +1,14 @@
+$ simple-csv-sql --integers --text-columns 'id,code' --query 'SELECT id, code, qty / 2 AS half, typeof(price) AS kind FROM stdin'
+stdin:
+id,code,qty,price
+007,NA,1,"1,000"
+012,PL,2,2.5
+
+exit code: 0
+stdout:
+id,code,half,kind
+007,NA,0,real
+012,PL,1,real
+
+stderr:
+<empty>

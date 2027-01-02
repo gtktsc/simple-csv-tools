@@ -1,0 +1,13 @@
+$ simple-csv-diff tests/fixtures/diff_before.csv -
+stdin:
+id,name,city,age
+1,Ann,Rome,20
+
+exit code: 0
+stdout:
+change,id,name,city,age
+removed,2,Bob,Paris,30
+removed,3,Cid,Oslo,
+
+stderr:
+<empty>

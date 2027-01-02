@@ -11,5 +11,4 @@ stdout:
 | Ada  | 10    |
 
 stderr:
-<package>: RuntimeWarning: Error sniffing CSV dialect: Could not determine delimiter
-  kwargs['dialect'] = csv.Sniffer().sniff(sample)
+<empty>

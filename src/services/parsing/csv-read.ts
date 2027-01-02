@@ -7,6 +7,7 @@ import type {
 } from '@csv-types/csv';
 import { normalizeCsvInputText } from '@helpers/csv-newlines';
 import { makeDefaultHeaders } from '@helpers/default-headers';
+import { toolWarning } from '@helpers/warnings';
 import { validateCsvReadDialect } from '@services/parsing/csv-dialect';
 import { CsvParseError, PositionedCsvParseError } from '@services/parsing/csv-errors';
 import { CsvFieldSizeLimitError, enforceCsvFieldSizeLimit } from '@services/parsing/csv-field-size';
@@ -16,11 +17,11 @@ import { parseQuoteNoneRecords } from '@services/parsing/csv-read-quote-none';
 import { parseQuoteStringsRecords } from '@services/parsing/csv-read-quote-strings';
 import { csvSource } from '@services/parsing/csv-read-state';
 import {
-  csvSourcePath,
   dropInitialCsvLines,
+  hasAmbiguousDelimiter,
   resolveDelimiter,
-  sniffDelimiter,
 } from '@services/parsing/csv-sniff';
+import { assertStrictCsv } from '@services/parsing/csv-strict';
 
 /**
  * Parses a complete CSV document into headers, rows, and header provenance.
@@ -55,6 +56,7 @@ export const parseCsvRecords = (
 ): CsvRecordsResult => {
   validateCsvReadDialect(options);
   const prepared = prepareCsvRead(text, options);
+  assertStrictCsv(prepared.source, options, prepared.options.delimiter);
   let records: string[][] | undefined;
   let parseError: CsvParseError | undefined;
   try {
@@ -165,11 +167,13 @@ export const csvTableFromRecords = (
 };
 
 /**
- * Reports a warning when delimiter sniffing lacks usable evidence.
+ * Reports a warning when the sample contains delimiters but none of them fits.
+ *
+ * One-column and empty inputs are unambiguous, so they stay silent.
  *
  * @param {string} text - Original CSV source document.
  * @param {CsvSniffWarningOptions} options - Sniff limit and skipped-line behavior.
- * @returns {string} Empty text when sniffing succeeds, otherwise warning text.
+ * @returns {string} Empty text when the delimiter is clear, otherwise warning text.
  */
 export const csvSniffWarning = (text: string, options: CsvSniffWarningOptions): string => {
   const sniffLimit = options.snifflimit ?? options.sniffLimit ?? 1024;
@@ -177,26 +181,11 @@ export const csvSniffWarning = (text: string, options: CsvSniffWarningOptions): 
     return '';
   }
 
-  if (options.sniffBeforeSkipLines && (options.skipLines ?? 0) > 0 && text.length > 0) {
-    return sniffWarning();
-  }
-
-  const sniffOptions: CsvSniffWarningOptions = {
-    ...options,
-    snifflimit: sniffLimit,
-    ...(options.sniffBeforeSkipLines ? { skipLines: 0 } : {}),
-  };
-  if (text.length > 0 && sniffDelimiter(text, sniffOptions) !== undefined) {
-    return '';
-  }
-
-  return sniffWarning();
-};
-
-const sniffWarning = (): string => {
-  return `${csvSourcePath}:83: RuntimeWarning: Error sniffing CSV dialect: Could not determine delimiter
-  kwargs['dialect'] = csv.Sniffer().sniff(sample)
-`;
+  return hasAmbiguousDelimiter(text, { ...options, snifflimit: sniffLimit })
+    ? toolWarning(
+        'could not detect the delimiter, using ",". Set it with -d, or pass -y 0 to skip detection.',
+      )
+    : '';
 };
 
 const parseRecordsUnchecked = (

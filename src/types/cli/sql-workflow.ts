@@ -51,6 +51,8 @@ export type CsvsqlArgs = {
   db?: string;
   /** Inline query text or query-file-compatible arguments. */
   query?: string | string[];
+  /** Whether columns of whole numbers become integer columns. */
+  integers?: boolean;
   /** Whether rows are inserted into a database. */
   insert?: boolean;
   /** Whether CREATE TABLE is omitted. */

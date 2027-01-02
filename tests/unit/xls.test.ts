@@ -62,6 +62,7 @@ describe('OLE XLS adapter', () => {
         },
         { name: 'Unicode', rows: [['other'], ['ʤ']] },
       ],
+      warnings: '',
       tableWarnings: '',
       namesWarnings: '',
     });
@@ -207,6 +208,7 @@ describe('OLE XLS adapter', () => {
         { name: 'Empty', rows: [] },
         { name: 'Missing', rows: [] },
       ],
+      warnings: '',
       tableWarnings: '',
       namesWarnings: '',
     });
@@ -355,15 +357,17 @@ describe('raw BIFF2 XLS adapter', () => {
   });
 
   it('returns empty rows and warnings without data or a codepage', async () => {
+    const warnings =
+      'simple-csv-tools: warning: the workbook does not say which encoding it uses; reading it as iso-8859-1. Set another one with --encoding-xls.\n';
     await expect(
       readXlsWorkbook('-', process.cwd(), undefined, {
         stdinBuffer: biff2Workbook([]),
       }),
     ).resolves.toEqual({
       sheets: [{ name: 'Sheet 1', rows: [] }],
-      tableWarnings:
-        "*** WARNING: on_demand is not supported for this Excel version.\n*** Setting on_demand to False.\n*** No CODEPAGE record, no encoding_override: will use 'iso-8859-1'\n",
-      namesWarnings: "*** No CODEPAGE record, no encoding_override: will use 'iso-8859-1'\n",
+      warnings,
+      tableWarnings: warnings,
+      namesWarnings: '',
     });
   });
 

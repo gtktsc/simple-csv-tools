@@ -222,7 +222,7 @@ describe('raw csvjson conversion', () => {
     expect(result.stdout).toContain('first\\n\\nsecond');
   });
 
-  it('returns deterministic errors for empty and invalid numeric input', () => {
+  it('accepts empty input and reports invalid numeric input', () => {
     const empty = rawCsvjsonResult(
       '',
       dialect({ quoting: 2 }),
@@ -230,8 +230,7 @@ describe('raw csvjson conversion', () => {
       [],
       context,
     );
-    expect(empty).toMatchObject({ exitCode: 1, stdout: '\uFEFF' });
-    expect(empty.stderr).toContain('StopIteration');
+    expect(empty).toEqual({ exitCode: 0, stdout: '\uFEFF', stderr: '' });
 
     const invalid = rawCsvjsonResult(
       '"value"\nnot-a-number\n',
@@ -246,7 +245,7 @@ describe('raw csvjson conversion', () => {
 
   it('creates raw GeoJSON points, ids, properties, and null geometries', () => {
     const result = rawCsvjsonResult(
-      '"id","lat","lon","name","score","empty"\n1,50,20,"A",5,0\n2,0,20,"B",0,0\n',
+      '"id","lat","lon","name","score","empty"\n1,50,20,"A",0,""\n2,,20,"B",0,0\n',
       dialect({ quoting: 2 }),
       args({ lat: 'lat', lon: 'lon', key: 'id' }),
       [],
@@ -255,7 +254,7 @@ describe('raw csvjson conversion', () => {
     const lines = result.stdout.trim().split('\n').map(parseObject);
     expect(lines[0]).toEqual({
       type: 'Feature',
-      properties: { name: 'A', score: 5 },
+      properties: { name: 'A', score: 0 },
       id: 1,
       geometry: { type: 'Point', coordinates: [20, 50] },
     });
@@ -298,10 +297,11 @@ describe('raw csvjson conversion', () => {
       [],
       context,
     );
-    expect(nullGeometry.stderr).toContain('JSONDecodeError: Expecting value');
+    expect(nullGeometry.exitCode).toBe(0);
+    expect(parseObject(nullGeometry.stdout).geometry).toBeNull();
   });
 
-  it('reports missing coordinates and wider truthy rows after prior output', () => {
+  it('accepts missing coordinates and reports wider rows after prior output', () => {
     const missingCoordinate = rawCsvjsonResult(
       'id,lat,lon\n1,50\n',
       dialect({ quoting: 5 }),
@@ -309,7 +309,7 @@ describe('raw csvjson conversion', () => {
       [],
       context,
     );
-    expect(missingCoordinate.stderr).toContain('IndexError');
+    expect(parseObject(missingCoordinate.stdout).geometry).toBeNull();
 
     const wider = rawCsvjsonResult(
       'id,lat,lon\n1,50,20\n2,51,21,extra\n',

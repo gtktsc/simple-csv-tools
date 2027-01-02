@@ -28,6 +28,8 @@ export type CsvDialectOptions = {
   sniffBeforeSkipLines?: boolean;
   /** Apply standard-input newline normalization. */
   stdinTextMode?: boolean;
+  /** Reject open quotes, text after a closing quote, and ragged records. */
+  strict?: boolean;
 };
 
 /** Parsed CSV headers and rows. */
@@ -87,6 +89,8 @@ export type CsvWriteOptions = {
   quoting?: number;
   /** Escape quote characters by doubling them. */
   doublequote?: boolean;
+  /** Write carriage returns inside cells unchanged instead of as line feeds. */
+  keepCarriageReturns?: boolean;
 };
 
 /** Marker retaining an exact numeric spelling during serialization. */

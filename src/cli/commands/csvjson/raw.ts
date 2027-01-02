@@ -15,7 +15,9 @@ import {
 } from '@cli/commands/csvjson/standard';
 import { asErrorMessage, formatCliError } from '@cli/errors';
 import type { CliContext, CliResult } from '@cli/run';
+import { requireTextColumns } from '@cli/text-columns';
 import type { CsvjsonArgs, CsvjsonValue, OrderedJsonObject } from '@csv-types/csvjson';
+import { makeDefaultHeaders } from '@helpers/default-headers';
 import { jsonFloatText } from '@helpers/json-values';
 import { stringRepr } from '@helpers/value-repr';
 import { parseNumericFloat } from '@services/inference/number-format';
@@ -77,11 +79,16 @@ export const rawCsvjsonResult = (
   }
 
   if (records.length === 0) {
-    return rawCsvjsonError(parseError ?? new Error('StopIteration: '), args, argv, context);
+    return parseError
+      ? rawCsvjsonError(parseError, args, argv, context)
+      : { exitCode: 0, stdout: withCsvjsonBom('', args), stderr: '' };
   }
 
-  const [rawHeaders, ...rows] = records;
-  const headers = rawHeaders.map(rawHeaderName);
+  const headers = args.noHeaderRow
+    ? makeDefaultHeaders(records[0].length)
+    : records[0].map(rawHeaderName);
+  const rows = args.noHeaderRow ? records : records.slice(1);
+  requireTextColumns(args, [headers]);
   const result =
     args.lat && args.lon
       ? rawGeoJsonResult(headers, rows, args)
@@ -89,7 +96,7 @@ export const rawCsvjsonResult = (
           exitCode: 0,
           stdout: withCsvjsonBom(
             rows
-              .map((row) => jsonStringify(rawRowToObject(headers, row), args.indent))
+              .map((row) => jsonStringify(rawRowToObject(headers, row)))
               .join('\n')
               .concat(rows.length > 0 ? '\n' : ''),
             args,
@@ -279,7 +286,7 @@ const rawGeoJsonResult = (
   let stdout = '';
   for (const row of rows) {
     try {
-      stdout += `${jsonStringify(rawGeoJsonFeature(headers, row, selectors), args.indent)}\n`;
+      stdout += `${jsonStringify(rawGeoJsonFeature(headers, row, selectors))}\n`;
     } catch (error) {
       return {
         exitCode: 1,
@@ -310,7 +317,7 @@ const rawGeoJsonFeature = (
       feature.id = rawCsvjsonValue(value);
       return;
     }
-    if (rawCsvCellTruthy(value)) {
+    if (value !== '') {
       const header = headers[index];
       if (header === undefined) {
         throw new Error('IndexError: list index out of range');
@@ -329,9 +336,9 @@ const rawGeoJsonGeometry = (
 ): unknown => {
   if (selectors.geometry !== undefined) {
     const value = rawCsvCellAt(row, selectors.geometry);
+    if (value === null || value === '') return null;
     if (typeof value !== 'string') {
-      const type = value === null ? 'NoneType' : 'float';
-      throw new Error(`TypeError: the JSON object must be str, bytes or bytearray, not ${type}`);
+      throw new Error('TypeError: the JSON object must be str, bytes or bytearray, not float');
     }
     return parseGeoJsonGeometry(value);
   }
@@ -341,23 +348,15 @@ const rawGeoJsonGeometry = (
     return null;
   }
   const lat = geoJsonCoordinate(rawCsvCellAt(row, selectors.lat));
-  if (lat === undefined || lon === 0 || lat === 0) {
+  if (lat === undefined) {
     return null;
   }
   return { type: 'Point', coordinates: [jsonFloat(lon), jsonFloat(lat)] };
 };
 
-const rawCsvCellAt = (row: readonly RawCsvCell[], index: number | undefined): RawCsvCell => {
-  if (index === undefined || index >= row.length) {
-    throw new Error('IndexError: list index out of range');
-  }
-  return row[index] ?? null;
-};
+const rawCsvCellAt = (row: readonly RawCsvCell[], index: number | undefined): RawCsvCell =>
+  index === undefined ? null : (row[index] ?? null);
 
 const rawCsvjsonValue = (value: RawCsvCell): CsvjsonValue => {
   return typeof value === 'number' ? rawJson(jsonFloatText(value), jsonFloatText(value)) : value;
-};
-
-const rawCsvCellTruthy = (value: Exclude<RawCsvCell, null>): boolean => {
-  return typeof value === 'number' ? value !== 0 : value.length > 0;
 };
